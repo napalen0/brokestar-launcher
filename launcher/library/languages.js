@@ -273,3 +273,33 @@ for (const [tag,labels] of Object.entries(updateLabels)) {
     if (values.length!==updateKeys.length) throw Error("Incomplete update labels: "+tag);
     if (locales.has(tag)) updateKeys.forEach((key,i)=>locales.get(tag).words[key]=values[i]);
 }
+
+// The update card's other lines: under the notes, while installing, after a failure, for a launcher that cannot update
+// itself (its folder is read-only).
+const updateMoreKeys=["updateKeep","updateRestart","updateRetry","updateAll"];
+const updateMoreLabels = {
+    "en-US":"Your saves and settings stay as they are.|The launcher will restart by itself.|Try again|Release page",
+    "ru-RU":"Сохранения и настройки останутся как есть.|Лаунчер перезапустится сам.|Повторить|Страница релиза",
+    "de-DE":"Spielstände und Einstellungen bleiben erhalten.|Der Launcher startet von selbst neu.|Erneut versuchen|Release-Seite",
+    "fr-FR":"Vos sauvegardes et réglages sont conservés.|Le lanceur redémarrera tout seul.|Réessayer|Page de la version",
+    "es-ES":"Tus partidas guardadas y ajustes se conservan.|El lanzador se reiniciará solo.|Reintentar|Página de la versión",
+    "es-MX":"Tus partidas guardadas y ajustes se conservan.|El launcher se reiniciará solo.|Reintentar|Página de la versión",
+    "pt-BR":"Seus saves e configurações continuam como estão.|O launcher vai reiniciar sozinho.|Tentar de novo|Página da versão",
+    "pt-PT":"Os teus jogos guardados e definições mantêm-se.|O launcher vai reiniciar sozinho.|Tentar de novo|Página da versão",
+    "ja-JP":"セーブデータと設定はそのまま残ります。|ランチャーは自動で再起動します。|再試行|リリースページ",
+    "it-IT":"Salvataggi e impostazioni restano invariati.|Il launcher si riavvierà da solo.|Riprova|Pagina della release",
+    "ko-KR":"저장 데이터와 설정은 그대로 유지됩니다.|런처가 자동으로 다시 시작됩니다.|다시 시도|릴리스 페이지",
+    "pl-PL":"Zapisy i ustawienia pozostaną bez zmian.|Launcher uruchomi się ponownie sam.|Spróbuj ponownie|Strona wydania",
+    "zh-CN":"存档和设置将保持不变。|启动器将自动重启。|重试|发布页面",
+    "zh-TW":"存檔與設定將保持不變。|啟動器將自動重新啟動。|重試|發布頁面",
+    "uk-UA":"Збереження й налаштування залишаться як є.|Лаунчер перезапуститься сам.|Повторити|Сторінка релізу",
+    "tr-TR":"Kayıtlarınız ve ayarlarınız olduğu gibi kalır.|Başlatıcı kendiliğinden yeniden başlayacak.|Tekrar dene|Sürüm sayfası",
+    "ar-SA":"ستبقى ملفات الحفظ والإعدادات كما هي.|سيُعاد تشغيل المشغّل تلقائيًا.|إعادة المحاولة|صفحة الإصدار",
+    "nl-NL":"Je saves en instellingen blijven zoals ze zijn.|De launcher start vanzelf opnieuw.|Opnieuw proberen|Releasepagina",
+    "hi-IN":"आपकी सेव और सेटिंग्स जैसी हैं वैसी ही रहेंगी।|लॉन्चर अपने आप फिर से शुरू होगा।|फिर से कोशिश करें|रिलीज़ पेज"
+};
+for (const [tag,labels] of Object.entries(updateMoreLabels)) {
+    const values=labels.split("|");
+    if (values.length!==updateMoreKeys.length) throw Error("Incomplete update labels: "+tag);
+    if (locales.has(tag)) updateMoreKeys.forEach((key,i)=>locales.get(tag).words[key]=values[i]);
+}

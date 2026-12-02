@@ -478,22 +478,26 @@ function renderUpdate() {
     const u=state.update, box=$("update");
     box.hidden=!u||!state.language;
     if (box.hidden) return;
-    const fill=(key)=>word(key).replace("{v}",u.version).replace("{c}",u.current).replace("{p}",u.percent);
-    const busy=u.phase==="downloading"||u.phase==="installing";
+    const mb=n=>new Intl.NumberFormat(language.tag,{style:"unit",unit:"megabyte",maximumFractionDigits:0}).format(n/1048576);
+    const phase=u.phase, busy=phase==="downloading"||phase==="installing";
+    const pct=phase==="installing"?100:u.percent;
     box.classList.toggle("busy",busy);
-    $("updateTitle").textContent=fill("updateTitle");
-    $("updateLead").textContent=u.phase==="downloading"?fill("updateDownloading"):u.phase==="installing"?word("updateInstalling")
-        :u.phase==="failed"?word("updateFailed"):u.phase==="manual"?word("updateManual"):fill("updateLead");
-    $("updateBar").style.width=(u.phase==="installing"?100:u.percent)+"%";
-    $("updateNow").textContent=word("updateNow");
+    box.classList.toggle("failed",phase==="failed");
+    $("updateTitle").textContent=word("updateTitle").replace("{v}",u.version);
+    $("updateLead").textContent=phase==="downloading"?(u.size?mb(u.size*pct/100)+" / "+mb(u.size):pct+"%")
+        :phase==="installing"?word("updateInstalling")+" "+word("updateRestart")
+        :phase==="failed"?word("updateFailed"):phase==="manual"?word("updateManual")
+        :u.current+" → "+u.version+(u.size?" · "+mb(u.size):"");
+    $("updateBar").style.width=pct+"%";
+    $("updateNow").textContent=phase==="manual"?word("updateAll"):phase==="failed"?word("updateRetry"):word("updateNow");
     $("updateNow").disabled=busy||Boolean(state.phase);
-    $("updateNow").onclick=()=>send(u.phase==="manual"?"update:page":"update:install");
+    $("updateNow").onclick=()=>send(phase==="manual"?"update:page":"update:install");
     $("updateNotes").textContent=word("updateNotes");
-    $("updateNotes").hidden=!u.page||busy;
+    $("updateNotes").hidden=!u.page||phase==="manual";
     $("updateNotes").onclick=()=>send("update:page");
-    $("updateLater").textContent=word("updateLater");
-    $("updateLater").hidden=busy;
-    $("updateLater").onclick=()=>send("update:later");
+    $("updateClose").hidden=busy;
+    $("updateClose").title=word("updateLater"); $("updateClose").setAttribute("aria-label",word("updateLater"));
+    $("updateClose").onclick=()=>send("update:later");
 }
 function receive(data) {
     state=data;

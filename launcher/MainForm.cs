@@ -2074,7 +2074,8 @@ namespace Foxhound
 				{ "current", Updater.CurrentText },
 				{ "phase", phase },
 				{ "percent", percent },
-				{ "page", updateRelease.Page.Length > 0 }
+				{ "page", updateRelease.Page.Length > 0 },
+				{ "size", updateRelease.Size }
 			};
 			Publish();
 		}
