@@ -1790,8 +1790,16 @@ namespace Foxhound
 					libraryReady = true;
 					if (!updateChecked)
 					{
+						// At the start, then every 15 minutes while the launcher is open (GitHub allows 60 an hour).
 						updateChecked = true;
 						CheckUpdate();
+						System.Windows.Forms.Timer updateTimer = new System.Windows.Forms.Timer();
+						updateTimer.Interval = 900000;
+						updateTimer.Tick += delegate
+						{
+							CheckUpdate();
+						};
+						updateTimer.Start();
 					}
 					break;
 				case "update:install":
@@ -2041,8 +2049,9 @@ namespace Foxhound
 				{
 					r = Updater.Check(store);
 				}
-				catch (Exception)
+				catch (Exception ex)
 				{
+					Updater.Log("check failed: " + ex.Message);
 				}
 				if (r == null || IsDisposed)
 				{
@@ -2052,6 +2061,11 @@ namespace Foxhound
 				{
 					BeginInvoke((Action)delegate
 					{
+						// One already on the card stays as it is (and one being installed is never swapped).
+						if (updateInfo != null && updateRelease != null && (updateRelease.Tag == r.Tag || (string)updateInfo["phase"] == "downloading" || (string)updateInfo["phase"] == "installing"))
+						{
+							return;
+						}
 						updateRelease = r;
 						if (store.Get("update_skipped", "") == r.Tag)
 						{
