@@ -20,6 +20,34 @@ namespace Foxhound
 				Check.Run(card);
 				return;
 			}
+			if (argv.Length > 2 && argv[0] == "update")
+			{
+				// The launcher's own update against a feed (a JSON like GitHub's), installed into a test folder.
+				Store u = Store.Load();
+				u.Set("update_feed", argv[1]);
+				Console.WriteLine("current " + Updater.CurrentText);
+				Updater.Release r = Updater.Check(u);
+				if (r == null)
+				{
+					Console.WriteLine("no newer release");
+					return;
+				}
+				Console.WriteLine("release " + r.Tag + " version " + r.Version + " zip " + r.Url + " sha " + r.Sha256 + " page " + r.Page + " installable " + Updater.Installable(r, argv[2]));
+				try
+				{
+					int last = -1;
+					string zip = Updater.Download(r, delegate(int p) { if (p / 25 != last / 25) { last = p; Console.WriteLine("  " + p + "%"); } });
+					Updater.Install(zip, argv[2]);
+					Console.WriteLine("installed; old files listed: " + File.Exists(Path.Combine(argv[2], ".update-old.txt")));
+					Updater.CleanUp(argv[2]);
+					Console.WriteLine("cleaned: " + !File.Exists(Path.Combine(argv[2], ".update-old.txt")));
+				}
+				catch (Exception ex)
+				{
+					Console.WriteLine("failed: " + ex.Message);
+				}
+				return;
+			}
 			if (argv.Length > 0 && argv[0] == "paths")
 			{
 				// Where each engine keeps its files (DataLayout.cs), and that each has its own settings.

@@ -37,6 +37,7 @@ function selectLanguage(tag) {
     requestAnimationFrame(placeInk);
     all("[data-label]").forEach(el => { el.title=word(el.dataset.label); el.setAttribute("aria-label",el.title); });
     $("longLocale").replaceChildren(flag(language), document.createTextNode(language.name));
+    if (typeof state!=="undefined"&&state.update) setTimeout(renderUpdate);
     const countryNames=new Intl.DisplayNames([language.tag],{type:"region"});
     for (const el of $("languages").children) {
         el.setAttribute("aria-pressed",String(el.dataset.tag===tag));
@@ -472,10 +473,33 @@ function openLanguage() {
     $("langClose").hidden=false;
     if (!$("languageDialog").open) $("languageDialog").showModal();
 }
+// The launcher's own update: offered, downloading, installing, failed, or one to take from the release page.
+function renderUpdate() {
+    const u=state.update, box=$("update");
+    box.hidden=!u||!state.language;
+    if (box.hidden) return;
+    const fill=(key)=>word(key).replace("{v}",u.version).replace("{c}",u.current).replace("{p}",u.percent);
+    const busy=u.phase==="downloading"||u.phase==="installing";
+    box.classList.toggle("busy",busy);
+    $("updateTitle").textContent=fill("updateTitle");
+    $("updateLead").textContent=u.phase==="downloading"?fill("updateDownloading"):u.phase==="installing"?word("updateInstalling")
+        :u.phase==="failed"?word("updateFailed"):u.phase==="manual"?word("updateManual"):fill("updateLead");
+    $("updateBar").style.width=(u.phase==="installing"?100:u.percent)+"%";
+    $("updateNow").textContent=word("updateNow");
+    $("updateNow").disabled=busy||Boolean(state.phase);
+    $("updateNow").onclick=()=>send(u.phase==="manual"?"update:page":"update:install");
+    $("updateNotes").textContent=word("updateNotes");
+    $("updateNotes").hidden=!u.page||busy;
+    $("updateNotes").onclick=()=>send("update:page");
+    $("updateLater").textContent=word("updateLater");
+    $("updateLater").hidden=busy;
+    $("updateLater").onclick=()=>send("update:later");
+}
 function receive(data) {
     state=data;
     if (language.tag!==state.language&&locales.has(state.language)) selectLanguage(state.language);
     view();
+    renderUpdate();
     if (!state.language && !greeted) { greeted=true; tab="settings"; view(); openLanguage(); }
 }
 all("[data-i]").forEach(el=>el.append(icon(el.dataset.i)));

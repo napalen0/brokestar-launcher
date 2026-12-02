@@ -139,6 +139,13 @@ namespace Foxhound
 
 		private LoadingForm loading;
 
+		// The launcher's own update (Updater.cs): what the page shows of it, null while there is none.
+		private Updater.Release updateRelease;
+
+		private Dictionary<string, object> updateInfo;
+
+		private bool updateChecked;
+
 		private MenuForm menu;
 
 		private Process game;
@@ -1781,7 +1788,30 @@ namespace Foxhound
 				{
 				case "ready":
 					libraryReady = true;
+					if (!updateChecked)
+					{
+						updateChecked = true;
+						CheckUpdate();
+					}
 					break;
+				case "update:install":
+					InstallUpdate();
+					return;
+				case "update:later":
+					if (updateRelease != null)
+					{
+						store.Set("update_skipped", updateRelease.Tag);
+						store.Save();
+					}
+					updateInfo = null;
+					Publish();
+					return;
+				case "update:page":
+					if (updateRelease != null && updateRelease.Page.Length > 0)
+					{
+						Process.Start(new ProcessStartInfo(updateRelease.Page) { UseShellExecute = true });
+					}
+					return;
 				case "min":
 					WindowState = FormWindowState.Minimized;
 					return;
@@ -1991,8 +2021,125 @@ namespace Foxhound
 				counters = counters,
 				canSkip = canSkip,
 				options = dictionary,
-				status = status.Text
+				status = status.Text,
+				update = updateInfo
 			}));
+		}
+
+		// A newer release on GitHub, looked for once per start (off the UI thread); one the player put off is not
+		// offered again.
+		private void CheckUpdate()
+		{
+			if (store.Get("update_check", "on") == "off")
+			{
+				return;
+			}
+			ThreadPool.QueueUserWorkItem(delegate
+			{
+				Updater.Release r = null;
+				try
+				{
+					r = Updater.Check(store);
+				}
+				catch (Exception)
+				{
+				}
+				if (r == null || IsDisposed)
+				{
+					return;
+				}
+				try
+				{
+					BeginInvoke((Action)delegate
+					{
+						updateRelease = r;
+						if (store.Get("update_skipped", "") == r.Tag)
+						{
+							return;
+						}
+						UpdateState(Updater.Installable(r, here) ? "available" : "manual", 0);
+					});
+				}
+				catch (InvalidOperationException)
+				{
+				}
+			});
+		}
+
+		private void UpdateState(string phase, int percent)
+		{
+			updateInfo = new Dictionary<string, object>
+			{
+				{ "version", updateRelease.Version },
+				{ "current", Updater.CurrentText },
+				{ "phase", phase },
+				{ "percent", percent },
+				{ "page", updateRelease.Page.Length > 0 }
+			};
+			Publish();
+		}
+
+		// Download, check, swap the files, start the new launcher, close this one. Not while a game or its preparation
+		// runs: the engines' files are in use then.
+		private void InstallUpdate()
+		{
+			if (updateRelease == null || !Updater.Installable(updateRelease, here) || game != null || loading != null || tool != null)
+			{
+				return;
+			}
+			if (updateInfo != null && (string)updateInfo["phase"] == "downloading")
+			{
+				return;
+			}
+			Updater.Release r = updateRelease;
+			UpdateState("downloading", 0);
+			int shown = 0;
+			ThreadPool.QueueUserWorkItem(delegate
+			{
+				string error = null;
+				try
+				{
+					string zip = Updater.Download(r, delegate(int p)
+					{
+						if (p < shown + 2 || IsDisposed)
+						{
+							return;
+						}
+						shown = p;
+						BeginInvoke((Action)delegate
+						{
+							UpdateState("downloading", p);
+						});
+					});
+					BeginInvoke((Action)delegate
+					{
+						UpdateState("installing", 100);
+					});
+					Updater.Install(zip, here);
+				}
+				catch (Exception ex)
+				{
+					error = ex.Message;
+				}
+				try
+				{
+					BeginInvoke((Action)delegate
+					{
+						if (error != null)
+						{
+							Updater.Log("update " + r.Tag + " failed: " + error);
+							UpdateState("failed", 0);
+							return;
+						}
+						Updater.Log("updated to " + r.Tag);
+						Updater.Restart(here);
+						Close();
+					});
+				}
+				catch (InvalidOperationException)
+				{
+				}
+			});
 		}
 
 		private object About()

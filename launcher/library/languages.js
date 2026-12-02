@@ -244,3 +244,32 @@ for (const [tag,labels] of Object.entries(aboutLabels)) {
     if (values.length!==aboutKeys.length) throw Error("Incomplete About labels: "+tag);
     if (locales.has(tag)) aboutKeys.forEach((key,i)=>locales.get(tag).words["about_"+key]=values[i]);
 }
+
+// The launcher's own update (Updater.cs). {v} the new version, {c} this one, {p} the percent downloaded.
+const updateKeys=["updateTitle","updateLead","updateNow","updateLater","updateNotes","updateDownloading","updateInstalling","updateFailed","updateManual"];
+const updateLabels = {
+    "en-US":"Version {v} is available|You have {c}. Your saves and settings stay as they are.|Update|Later|What’s new|Downloading… {p}%|Installing…|The update failed. Try again later or download it from the release page.|Download it from the release page.",
+    "ru-RU":"Доступна версия {v}|У вас {c}. Сохранения и настройки останутся как есть.|Обновить|Позже|Что нового|Загрузка… {p}%|Установка…|Обновить не получилось. Попробуйте позже или скачайте со страницы релиза.|Скачайте её со страницы релиза.",
+    "de-DE":"Version {v} ist verfügbar|Du hast {c}. Spielstände und Einstellungen bleiben erhalten.|Aktualisieren|Später|Neuerungen|Wird heruntergeladen… {p} %|Wird installiert…|Das Update ist fehlgeschlagen. Versuche es später erneut oder lade es von der Release-Seite.|Lade sie von der Release-Seite herunter.",
+    "fr-FR":"La version {v} est disponible|Vous avez la {c}. Vos sauvegardes et réglages sont conservés.|Mettre à jour|Plus tard|Nouveautés|Téléchargement… {p} %|Installation…|La mise à jour a échoué. Réessayez plus tard ou téléchargez-la depuis la page de la version.|Téléchargez-la depuis la page de la version.",
+    "es-ES":"La versión {v} está disponible|Tienes la {c}. Tus partidas guardadas y ajustes se conservan.|Actualizar|Más tarde|Novedades|Descargando… {p} %|Instalando…|No se pudo actualizar. Inténtalo más tarde o descárgala desde la página de la versión.|Descárgala desde la página de la versión.",
+    "es-MX":"La versión {v} está disponible|Tienes la {c}. Tus partidas guardadas y ajustes se conservan.|Actualizar|Más tarde|Novedades|Descargando… {p}%|Instalando…|No se pudo actualizar. Inténtalo más tarde o descárgala desde la página de la versión.|Descárgala desde la página de la versión.",
+    "pt-BR":"A versão {v} está disponível|Você tem a {c}. Seus saves e configurações continuam como estão.|Atualizar|Depois|Novidades|Baixando… {p}%|Instalando…|Não foi possível atualizar. Tente mais tarde ou baixe pela página da versão.|Baixe pela página da versão.",
+    "pt-PT":"A versão {v} está disponível|Tens a {c}. Os teus jogos guardados e definições mantêm-se.|Atualizar|Mais tarde|Novidades|A transferir… {p}%|A instalar…|Não foi possível atualizar. Tenta mais tarde ou transfere-a na página da versão.|Transfere-a na página da versão.",
+    "ja-JP":"バージョン {v} が利用可能です|現在のバージョンは {c} です。セーブデータと設定はそのまま残ります。|アップデート|後で|新機能|ダウンロード中… {p}%|インストール中…|アップデートに失敗しました。後でもう一度試すか、リリースページからダウンロードしてください。|リリースページからダウンロードしてください。",
+    "it-IT":"È disponibile la versione {v}|Hai la {c}. Salvataggi e impostazioni restano invariati.|Aggiorna|Più tardi|Novità|Download… {p}%|Installazione…|Aggiornamento non riuscito. Riprova più tardi o scaricala dalla pagina della release.|Scaricala dalla pagina della release.",
+    "ko-KR":"버전 {v} 업데이트가 있습니다|현재 버전은 {c}입니다. 저장 데이터와 설정은 그대로 유지됩니다.|업데이트|나중에|새로운 기능|다운로드 중… {p}%|설치 중…|업데이트하지 못했습니다. 나중에 다시 시도하거나 릴리스 페이지에서 받으세요.|릴리스 페이지에서 받으세요.",
+    "pl-PL":"Dostępna jest wersja {v}|Masz wersję {c}. Zapisy i ustawienia pozostaną bez zmian.|Aktualizuj|Później|Co nowego|Pobieranie… {p}%|Instalowanie…|Aktualizacja się nie powiodła. Spróbuj później lub pobierz ją ze strony wydania.|Pobierz ją ze strony wydania.",
+    "zh-CN":"新版本 {v} 可用|当前版本为 {c}。存档和设置将保持不变。|更新|稍后|新功能|正在下载… {p}%|正在安装…|更新失败。请稍后重试，或从发布页面下载。|请从发布页面下载。",
+    "zh-TW":"新版本 {v} 可用|目前版本為 {c}。存檔與設定將保持不變。|更新|稍後|新功能|正在下載… {p}%|正在安裝…|更新失敗。請稍後再試，或從發布頁面下載。|請從發布頁面下載。",
+    "uk-UA":"Доступна версія {v}|У вас {c}. Збереження й налаштування залишаться як є.|Оновити|Пізніше|Що нового|Завантаження… {p}%|Встановлення…|Не вдалося оновити. Спробуйте пізніше або завантажте зі сторінки релізу.|Завантажте її зі сторінки релізу.",
+    "tr-TR":"{v} sürümü kullanılabilir|Sizdeki sürüm {c}. Kayıtlarınız ve ayarlarınız olduğu gibi kalır.|Güncelle|Sonra|Yenilikler|İndiriliyor… %{p}|Yükleniyor…|Güncelleme başarısız oldu. Daha sonra tekrar deneyin veya sürüm sayfasından indirin.|Sürüm sayfasından indirin.",
+    "ar-SA":"الإصدار {v} متاح|لديك الإصدار {c}. ستبقى ملفات الحفظ والإعدادات كما هي.|تحديث|لاحقًا|ما الجديد|جارٍ التنزيل… {p}%|جارٍ التثبيت…|تعذّر التحديث. حاول لاحقًا أو نزّله من صفحة الإصدار.|نزّله من صفحة الإصدار.",
+    "nl-NL":"Versie {v} is beschikbaar|Je hebt {c}. Je saves en instellingen blijven zoals ze zijn.|Bijwerken|Later|Wat is er nieuw|Downloaden… {p}%|Installeren…|Bijwerken is mislukt. Probeer het later opnieuw of download het van de releasepagina.|Download het van de releasepagina.",
+    "hi-IN":"संस्करण {v} उपलब्ध है|आपके पास {c} है। आपकी सेव और सेटिंग्स जैसी हैं वैसी ही रहेंगी।|अपडेट करें|बाद में|नया क्या है|डाउनलोड हो रहा है… {p}%|इंस्टॉल हो रहा है…|अपडेट नहीं हो सका। बाद में फिर कोशिश करें या रिलीज़ पेज से डाउनलोड करें।|रिलीज़ पेज से डाउनलोड करें।"
+};
+for (const [tag,labels] of Object.entries(updateLabels)) {
+    const values=labels.split("|");
+    if (values.length!==updateKeys.length) throw Error("Incomplete update labels: "+tag);
+    if (locales.has(tag)) updateKeys.forEach((key,i)=>locales.get(tag).words[key]=values[i]);
+}

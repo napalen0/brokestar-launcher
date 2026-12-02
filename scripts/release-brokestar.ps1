@@ -89,4 +89,21 @@ if ($Zip) {
     if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
     Compress-Archive -Path (Join-Path $out '*') -DestinationPath $zipPath -CompressionLevel Optimal
     Write-Host ("Zip: {0} ({1:0} MB)" -f $zipPath, ((Get-Item $zipPath).Length / 1MB))
+
+    # For the launchers out there (Updater.cs): a GitHub release tagged v<version> with this zip attached. Its
+    # SHA-256 goes in the notes too, for the launcher to check the download against (GitHub gives one as well).
+    $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath $zipPath).Hash.ToLowerInvariant()
+    Set-Content -LiteralPath "$zipPath.sha256" -Value "$sha  $(Split-Path $zipPath -Leaf)" -Encoding ascii
+    $notes = @"
+Brokestar Launcher $version
+
+(what is new)
+
+SHA-256: $sha
+"@
+    Set-Content -LiteralPath "$out-notes.md" -Value $notes -Encoding utf8
+    if (-not (Split-Path $zipPath -Leaf).StartsWith('Brokestar-Launcher')) {
+        Write-Warning 'The launcher updates only from a zip named Brokestar-Launcher-*.zip.'
+    }
+    Write-Host "Publish: a GitHub release tagged v$version, $(Split-Path $zipPath -Leaf) attached, the notes from $out-notes.md"
 }

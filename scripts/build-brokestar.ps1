@@ -14,7 +14,7 @@ $out = (New-Item -ItemType Directory -Force $OutputFolder).FullName
 $lib = Join-Path $repo 'lib'
 $sources = @(Get-ChildItem (Join-Path $repo 'launcher') -Filter *.cs | ForEach-Object FullName)
 $refs = @("-r:$lib\Microsoft.Web.WebView2.Core.dll", "-r:$lib\Microsoft.Web.WebView2.WinForms.dll",
-    '-r:System.Drawing.dll', '-r:System.Windows.Forms.dll', '-r:System.Web.Extensions.dll', '-r:System.Management.dll')
+    '-r:System.Drawing.dll', '-r:System.Windows.Forms.dll', '-r:System.Web.Extensions.dll', '-r:System.Management.dll', '-r:System.IO.Compression.dll', '-r:System.IO.Compression.FileSystem.dll')
 
 & $csc -nologo -optimize+ -define:BROKESTAR -target:winexe -platform:x64 "-win32icon:$repo\launcher\app.ico" `
     "-out:$out\Brokestar Launcher.exe" @refs @sources
