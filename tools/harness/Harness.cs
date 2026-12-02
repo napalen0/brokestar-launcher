@@ -1,0 +1,139 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using System.Web.Script.Serialization;
+
+namespace Foxhound
+{
+	internal static class Harness
+	{
+		[STAThread]
+		private static void Main(string[] argv)
+		{
+			Console.OutputEncoding = Encoding.UTF8;
+			// Never the player's launcher.ini: every mode works on copies in memory.
+			Store.Frozen = true;
+			Card card = Card.Detect();
+			if (argv.Length > 0 && argv[0] == "check")
+			{
+				Check.Run(card);
+				return;
+			}
+			if (argv.Length > 0 && argv[0] == "paths")
+			{
+				// Where each engine keeps its files (DataLayout.cs), and that each has its own settings.
+				Store p = Store.Load();
+				p.Set("engine", "leonida");
+				p.Set("lx_fps", "40");
+				Dictionary<string, string> le;
+				Leonida.Command(p, card, p.Get("game_exe", ""), "C:\fx", out le);
+				Console.WriteLine("leonida cache=" + le["LEONIDA_CACHE_DIR"] + " saves=" + le["LEONIDA_DATA_DIR"]);
+				p.Set("engine", "sandbar");
+				p.Set("lx_fps", "60");
+				Console.WriteLine("sandbar home=" + SandBar.Home(p) + " cache=" + SandBar.CacheDir(p) + " lx_fps=" + p.Get("lx_fps", ""));
+				p.Set("engine", "leonida");
+				Console.WriteLine("leonida lx_fps=" + p.Get("lx_fps", ""));
+				return;
+			}
+			if (argv.Length > 0 && argv[0] == "fgmatrix")
+			{
+				string[] array = new string[2] { "leonida", "sandbar" };
+				foreach (string text in array)
+				{
+					string[] array2 = new string[2] { "series-s", "series-x" };
+					foreach (string text2 in array2)
+					{
+						string[] array3 = new string[3] { "dlss", "fsr", "native" };
+						foreach (string text3 in array3)
+						{
+							Store store = Store.Load();
+							store.Set("engine", text);
+							store.Set("lx_console", text2);
+							store.Set("lx_upscaler", text3);
+							store.Set("lx_rt", "off");
+							List<string> list = Leonida.Unavailable(store, card, "lx_fg");
+							string text4 = Leonida.Effective(store, card, "lx_upscaler");
+							Leonida.Pick(store, card, "lx_fg", "dlss3");
+							Console.WriteLine(text + " " + text2 + " " + text3 + " (as " + text4 + "): fg greyed " + ((list.Count == 7) ? "ALL" : ((list.Count == 0) ? "none" : string.Join(",", list.ToArray()))) + " | pick DLSS 3x -> fg " + Leonida.Effective(store, card, "lx_fg") + ", upscaler " + Leonida.Effective(store, card, "lx_upscaler"));
+						}
+					}
+				}
+				return;
+			}
+			if (argv.Length > 0 && argv[0] == "about")
+			{
+				string[] array = new string[3] { "leonida", "sandbar", "foxhound" };
+				foreach (string text in array)
+				{
+					Store store2 = Store.Load();
+					store2.Set("engine", text);
+					string key;
+					object obj = MainForm.AboutFor(store2, "C:\r\nope\victory.exe", null, out key);
+					Console.WriteLine(text + " -> " + new JavaScriptSerializer().Serialize(obj));
+				}
+				return;
+			}
+			if (argv.Length > 0 && argv[0] == "sb")
+			{
+				Store store3 = Store.Load();
+				store3.Set("engine", "sandbar");
+				Console.WriteLine("chosen=" + SandBar.Chosen(store3) + " exe=" + SandBar.Exe(store3) + " mfg=" + SandBar.MfgThere(store3));
+				Dictionary<string, string> env;
+				Console.WriteLine(SandBar.Arguments(store3, card, store3.Get("game_exe", ""), Path.Combine("C:", "none"), out env));
+				foreach (KeyValuePair<string, string> item in env)
+				{
+					Console.WriteLine("  env " + item.Key + "=" + item.Value);
+				}
+				string[] array = new string[3] { "lx_upscaler", "lx_quality", "lx_fg" };
+				foreach (string key in array)
+				{
+					Console.WriteLine("  " + key + " = " + Leonida.Effective(store3, card, key) + " greyed: " + string.Join(",", Leonida.Unavailable(store3, card, key).ToArray()));
+				}
+				return;
+			}
+			if (argv.Length > 0)
+			{
+				Store store4 = Store.Load();
+				store4.Set("launcher_language", argv[0]);
+				if (argv.Length > 1)
+				{
+					store4.Set("lx_rt", "on");
+					store4.Set("lx_fg", "off");
+				}
+				File.WriteAllText(Path.Combine("D:\\Claude", "tmp-codex", "options-" + argv[0]) + ".json", JsonDump.Options(store4, card));
+				return;
+			}
+			Console.WriteLine("card=" + card.Name + " nvidia=" + card.Nvidia + " fgNative=" + card.FgNative + " rtx50=" + card.Rtx50 + " unlocker=" + Settings.MfgUnlockerThere() + " fsrFiles=" + Settings.FsrThere());
+			string[][] array4 = new string[8][]
+			{
+				new string[6] { "series-s", "dlss", "quality", "dlss2", "30", "off" },
+				new string[6] { "series-s", "dlss", "ultra", "dlss3", "60", "off" },
+				new string[6] { "series-s", "dlss", "dlaa", "off", "40", "off" },
+				new string[6] { "series-s", "fsr", "ultra", "dlss2", "30", "off" },
+				new string[6] { "series-s", "native", "performance", "fsr2", "30", "off" },
+				new string[6] { "series-x", "dlss", "balanced", "dlss2", "30", "on" },
+				new string[6] { "series-x", "fsr", "quality", "off", "30", "off" },
+				new string[6] { "series-x", "native", "dlaa", "off", "30", "off" }
+			};
+			string[][] array5 = array4;
+			foreach (string[] array6 in array5)
+			{
+				Store store5 = Store.Load();
+				store5.Set("lx_console", array6[0]);
+				store5.Set("lx_upscaler", array6[1]);
+				store5.Set("lx_quality", array6[2]);
+				store5.Set("lx_fg", array6[3]);
+				store5.Set("lx_fps", array6[4]);
+				store5.Set("lx_rt", array6[5]);
+				Dictionary<string, string> env2;
+				string text5 = Leonida.Command(store5, card, store5.Get("game_exe", ""), "C:\\fx", out env2);
+				int num = text5.IndexOf("-Exe");
+				text5 = text5.Substring(text5.IndexOf(' ', text5.IndexOf("game_scarlett")) + 1);
+				Console.WriteLine("== " + string.Join(" ", array6) + "  mfg=" + Leonida.MfgMultiplier(store5, card) + "  render=" + Leonida.RenderSize(store5, card, Leonida.Effective(store5, card, "lx_quality")));
+				Console.WriteLine("   " + text5.Replace("LEONIDA_", ""));
+				Console.WriteLine("   fg greyed: " + string.Join(",", Leonida.Unavailable(store5, card, "lx_fg").ToArray()) + " | up greyed: " + string.Join(",", Leonida.Unavailable(store5, card, "lx_upscaler").ToArray()));
+			}
+		}
+	}
+}

@@ -1,0 +1,6 @@
+# Build outputs (scriptsuild-brokestar.ps1 -OutputFolder) and local leftovers
+out/
+build/
+*.exe
+*.pdb
+data/

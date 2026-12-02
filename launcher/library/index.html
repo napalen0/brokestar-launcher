@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'"><title>Brokestar Launcher</title><link rel="stylesheet" href="library.css"></head>
+<body>
+<div id="app">
+<aside>
+ <div class="brand" aria-hidden="true"><img class="mark" src="art/brokestar.png" alt=""></div>
+ <div class="shelf"><h2 data-t="library"></h2>
+ <button class="game selected" data-game="story" aria-label="Grand Theft Auto VI"><img src="art/vi-mark.png" alt=""><span>Grand Theft Auto VI</span></button>
+ <button class="game" data-game="online" aria-label="Grand Theft Auto Online II"><img src="art/gta-online.svg" alt=""><span>Grand Theft Auto Online&nbsp;II</span></button></div>
+ <nav class="settings-nav" aria-labelledby="settingsNavTitle" hidden><h2 id="settingsNavTitle" data-t="settings"></h2>
+   <button data-group="general" data-t="general"></button>
+   <button data-group="graphics" data-t="graphics"></button>
+   <button data-group="controls" data-t="controls"></button>
+   <button data-group="diagnostics" data-t="logs"></button>
+   <button data-group="about" data-t="about"></button>
+ </nav>
+ <button id="collapse" class="icon sidefoot" data-i="panel-left-close" data-label="library" aria-expanded="true"></button>
+</aside>
+<main>
+ <div class="backdrop story" aria-hidden="true"></div><div class="backdrop online" aria-hidden="true"></div>
+ <div class="windowbar"><button data-act="min" data-i="minus" aria-label="Minimize"></button><button data-act="max" data-i="square" aria-label="Maximize"></button><button data-act="close" data-i="x" aria-label="Close"></button></div>
+ <header><nav><button data-tab="games" data-t="games"></button><button data-tab="donate" data-t="donate"></button><button data-tab="socials" data-t="socials"></button><button data-tab="settings" data-t="settings"></button><span class="tab-ink" aria-hidden="true"></span></nav></header>
+ <section id="games" class="scene"><div class="hero"><img id="heroLogo" src="art/vi.png" alt="Grand Theft Auto VI"><img id="onlineLogo" src="art/gta-online.svg" alt="Grand Theft Auto Online" hidden><button id="primary"></button></div>
+ </section>
+ <section id="donate" class="page showcase" hidden>
+   <h1 data-t="donate"></h1>
+   <div class="row"><img class="brand-icon" src="brands/donationalerts.svg" alt=""><strong>DonationAlerts</strong><button class="pill" data-act="link:donationalerts" data-t="donateNow"></button></div>
+   <h2 class="group" data-t="cryptoTitle"></h2>
+   <div class="row coin"><img class="brand-icon" src="brands/btc.svg" alt=""><strong>Bitcoin</strong><code class="address" data-address="bc1qcqrl8jfk4w94gq8wz04q6vgaphpg8dp4ezjk9k" data-t="addressSoon"></code><button class="pill copy" disabled data-t="copy"></button></div>
+   <div class="row coin"><img class="brand-icon" src="brands/usdt.svg" alt=""><strong>Tether (TRC-20)</strong><code class="address" data-address="TCjiFjFGooYEroL48jwV816ztuxSU2Q7T8" data-t="addressSoon"></code><button class="pill copy" disabled data-t="copy"></button></div>
+ </section>
+ <section id="socials" class="page showcase" hidden>
+   <h1 data-t="socials"></h1>
+   <div class="row"><img class="brand-icon" src="brands/telegram.svg" alt=""><strong>Telegram</strong><button class="pill" data-act="link:telegram" data-t="join"></button></div>
+   <div class="row"><img class="brand-icon" src="brands/fluxer.svg" alt=""><strong>Fluxer</strong><button class="pill" data-act="link:fluxer" data-t="join"></button></div>
+ </section>
+ <section id="settings" class="page" hidden>
+   <div class="settings-content" id="general">
+     <div class="setting"><strong id="languageLabel" data-t="language"></strong><button class="field" id="setLanguage" popovertarget="languageList" aria-haspopup="listbox" aria-controls="languageList" aria-expanded="false" aria-labelledby="languageLabel longLocale"><span id="longLocale"></span><i data-i="chevron-down" aria-hidden="true"></i></button></div>
+     <div id="conceptPreferences" hidden>
+       <label class="setting"><span><strong data-t="startup"></strong><small data-t="startupHint"></small></span><input type="checkbox"></label>
+       <label class="setting"><span><strong data-t="hibernate"></strong><small data-t="hibernateHint"></small></span><input type="checkbox"></label>
+       <label class="setting"><span><strong data-t="minimize"></strong><small data-t="minimizeHint"></small></span><input type="checkbox"></label>
+     </div>
+     <div class="setting"><span><strong data-t="path"></strong><small id="pathValue"></small></span><button class="pill" id="setPath" data-act="path" data-t="select"></button></div>
+     <div class="setting"><span><strong data-t="cachePath"></strong><small id="cacheValue"></small></span><button class="pill" id="setCache" data-act="cache" data-t="select"></button></div>
+     <div class="setting"><span><strong data-t="streamlinePath"></strong><small id="streamlineValue"></small></span><button class="pill" id="setStreamline" data-act="streamline" data-t="select"></button></div>
+   </div>
+   <div class="settings-content" id="graphics" hidden>
+     <div class="setting"><strong data-t="recommended"></strong><button class="pill" id="setRecommended" data-act="recommend" data-t="apply"></button></div>
+     <div id="quick"></div>
+     <div class="setting extra"><strong data-t="extra"></strong><textarea id="extraBox" spellcheck="false" rows="4"></textarea></div>
+   </div>
+   <div class="settings-content" id="controls" hidden>
+     <div class="clusters">
+       <section class="cluster"><h2 class="group" data-t="movement"></h2><div class="pad" id="padMove"></div></section>
+       <section class="cluster"><h2 class="group" data-t="camera"></h2><div class="pad" id="padLook"></div></section>
+     </div>
+     <div id="bindings"></div>
+     <h2 class="group" data-t="mouse"></h2>
+     <label class="setting"><strong data-t="mouseLook"></strong><input type="checkbox" id="ctlMouse"></label>
+     <div class="setting"><strong data-t="sensitivity"></strong><span class="slider"><input type="range" id="ctlSens" min="0.2" max="3" step="0.05"><output id="ctlSensOut"></output></span></div>
+     <label class="setting"><strong data-t="invertY"></strong><input type="checkbox" id="ctlInvert"></label>
+     <h2 class="group" data-t="gamepad"></h2>
+     <div class="setting"><strong data-t="deadzone"></strong><span class="slider"><input type="range" id="ctlDead" min="0" max="0.6" step="0.01"><output id="ctlDeadOut"></output></span></div>
+     <div class="setting"><span></span><button class="pill" data-act="ctl:reset" data-t="reset"></button></div>
+   </div>
+   <div class="settings-content" id="about" hidden>
+     <div class="about-head"><img src="art/brokestar.png" alt=""><span><strong>Brokestar Launcher</strong><small id="aboutVersion"></small></span></div>
+     <div class="setting"><strong data-t="engineBuild"></strong><small class="value" id="aboutEngine"></small></div>
+     <div class="setting"><strong data-t="basedOn"></strong><small class="value" id="aboutBase"></small></div>
+     <h2 class="group" data-t="fixes"></h2>
+     <ul class="fixes" id="fixList"></ul>
+     <h2 class="group" data-t="devices"></h2>
+     <div class="devices">
+       <span><img src="brands/windows.svg" alt="">Windows 10 / 11</span>
+       <span><img src="brands/nvidia.svg" alt="">NVIDIA GeForce RTX</span>
+       <span><img src="brands/amd.svg" alt="">AMD Radeon</span>
+     </div>
+     <div class="setting"><span><strong data-t="checkUpdates"></strong><small data-t="soon"></small></span><button class="pill" disabled data-t="check"></button></div>
+     <p class="credits" id="credits"></p>
+   </div>
+   <div class="settings-content" id="diagnostics" hidden><div class="setting"><strong data-t="logs"></strong><button class="pill" data-act="logs" data-t="logs"></button></div></div>
+ </section>
+ <footer id="activity" hidden>
+   <div class="meter"><div class="meter-head"><strong id="footTitle" aria-live="polite"></strong><strong id="percent"></strong></div>
+   <div id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div></div></div>
+   <div class="meter-readout"><span id="fraction"></span><span id="footDetail"></span></div></div>
+   <div class="activity-actions"><button id="skip" data-act="skip" data-t="skip" hidden></button><button id="cancel" class="icon" data-act="cancel" data-i="x" data-label="cancel" hidden></button><button id="activityLogs" class="icon" data-act="logs" data-i="scroll-text" data-label="logs" hidden></button></div>
+ </footer>
+</main></div>
+<div id="languageList" class="option-list" popover="auto" role="listbox" aria-labelledby="languageLabel"></div>
+<dialog id="languageDialog" aria-labelledby="languageHeading"><div class="languagewrap"><div class="dialoghead"><h2 id="languageHeading" data-t="choose"></h2><button id="langClose" class="icon" data-i="x" data-label="close"></button></div><div id="languages"></div></div></dialog>
+<script src="languages.js"></script><script src="library.js"></script></body></html>
