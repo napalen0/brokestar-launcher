@@ -20,7 +20,15 @@
  <div class="backdrop story" aria-hidden="true"></div><div class="backdrop online" aria-hidden="true"></div>
  <div class="windowbar"><button data-act="min" data-i="minus" aria-label="Minimize"></button><button data-act="max" data-i="square" aria-label="Maximize"></button><button data-act="close" data-i="x" aria-label="Close"></button></div>
  <header><nav><button data-tab="games" data-t="games"></button><button data-tab="donate" data-t="donate"></button><button data-tab="socials" data-t="socials"></button><button data-tab="settings" data-t="settings"></button><span class="tab-ink" aria-hidden="true"></span></nav></header>
- <section id="games" class="scene"><div class="hero"><img id="heroLogo" src="art/vi.png" alt="Grand Theft Auto VI"><img id="onlineLogo" src="art/gta-online.svg" alt="Grand Theft Auto Online" hidden><button id="primary"></button></div>
+ <section id="games" class="scene"><div class="hero"><img id="heroLogo" src="art/vi.png" alt="Grand Theft Auto VI"><img id="onlineLogo" src="art/gta-online.svg" alt="Grand Theft Auto Online" hidden><form id="mpForm" class="mp" hidden autocomplete="off"><label class="mp-field"><i data-i="server" aria-hidden="true"></i><input id="mpServer" spellcheck="false" maxlength="120" data-ph="mpServer" data-label="mpServer"></label><label class="mp-field"><i data-i="lock" aria-hidden="true"></i><input id="mpPassword" type="password" maxlength="64" data-ph="mpPassword" data-label="mpPassword"></label></form><button id="primary" class="cta"></button></div>
+ <section id="mpBrowser" class="browser" hidden aria-labelledby="mpServersTitle">
+  <div class="browser-head"><h2 id="mpServersTitle"><span data-t="mpServers"></span><span id="mpCount" class="count"></span></h2><span id="mpTotals" class="totals"></span>
+   <label class="browser-search"><i data-i="search" aria-hidden="true"></i><input id="mpSearch" type="search" spellcheck="false" data-ph="mpSearch" data-label="mpSearch"></label>
+   <button id="mpRefresh" class="icon" data-i="refresh-cw" data-label="mpRefresh"></button></div>
+  <div class="browser-cols"><button data-sort="name" data-t="mpColName"></button><button data-sort="mode" data-t="mpColMode"></button><button data-sort="players" data-t="mpColPlayers"></button><button data-sort="ping" data-t="mpColPing"></button></div>
+  <div id="mpRows" class="browser-rows" role="listbox" aria-labelledby="mpServersTitle"></div>
+  <div class="browser-foot"><span id="mpMasterDot" class="dot"></span><span id="mpMasterState"></span><button id="mpAccount" class="foot-link" type="button" data-t="mpAccount"></button></div>
+ </section>
  </section>
  <section id="donate" class="page showcase" hidden>
    <h1 data-t="donate"></h1>
@@ -45,6 +53,7 @@
      <div class="setting"><span><strong data-t="path"></strong><small id="pathValue"></small></span><button class="pill" id="setPath" data-act="path" data-t="select"></button></div>
      <div class="setting"><span><strong data-t="cachePath"></strong><small id="cacheValue"></small></span><button class="pill" id="setCache" data-act="cache" data-t="select"></button></div>
      <div class="setting"><span><strong data-t="streamlinePath"></strong><small id="streamlineValue"></small></span><button class="pill" id="setStreamline" data-act="streamline" data-t="select"></button></div>
+     <div class="setting"><span><strong data-t="mpMaster"></strong><small data-t="mpMasterHint"></small></span><input id="mpMasterInput" class="text-field" spellcheck="false" maxlength="200" placeholder="host:port" data-label="mpMaster"></div>
    </div>
    <div class="settings-content" id="graphics" hidden>
      <div class="setting"><strong data-t="recommended"></strong><button class="pill" id="setRecommended" data-act="recommend" data-t="apply"></button></div>
@@ -52,6 +61,9 @@
      <div class="setting extra"><strong data-t="extra"></strong><textarea id="extraBox" spellcheck="false" rows="4"></textarea></div>
    </div>
    <div class="settings-content" id="controls" hidden>
+     <div id="larpControls" hidden></div>
+     <div id="padControls">
+     <p class="why" id="keysWhy" hidden></p>
      <div class="clusters">
        <section class="cluster"><h2 class="group" data-t="movement"></h2><div class="pad" id="padMove"></div></section>
        <section class="cluster"><h2 class="group" data-t="camera"></h2><div class="pad" id="padLook"></div></section>
@@ -64,6 +76,7 @@
      <h2 class="group" data-t="gamepad"></h2>
      <div class="setting"><strong data-t="deadzone"></strong><span class="slider"><input type="range" id="ctlDead" min="0" max="0.6" step="0.01"><output id="ctlDeadOut"></output></span></div>
      <div class="setting"><span></span><button class="pill" data-act="ctl:reset" data-t="reset"></button></div>
+     </div>
    </div>
    <div class="settings-content" id="about" hidden>
      <div class="about-head"><img src="art/brokestar.png" alt=""><span><strong>Brokestar Launcher</strong><small id="aboutVersion"></small></span></div>
@@ -77,7 +90,7 @@
        <span><img src="brands/nvidia.svg" alt="">NVIDIA GeForce RTX</span>
        <span><img src="brands/amd.svg" alt="">AMD Radeon</span>
      </div>
-     <div class="setting"><span><strong data-t="checkUpdates"></strong><small data-t="soon"></small></span><button class="pill" disabled data-t="check"></button></div>
+     <div class="setting"><span><strong data-t="checkUpdates"></strong><small id="updateCheckState"></small></span><button class="pill" id="updateCheck" data-act="update:check" data-t="check"></button></div>
      <p class="credits" id="credits"></p>
    </div>
    <div class="settings-content" id="diagnostics" hidden><div class="setting"><strong data-t="logs"></strong><button class="pill" data-act="logs" data-t="logs"></button></div></div>
@@ -97,4 +110,4 @@
 </main></div>
 <div id="languageList" class="option-list" popover="auto" role="listbox" aria-labelledby="languageLabel"></div>
 <dialog id="languageDialog" aria-labelledby="languageHeading"><div class="languagewrap"><div class="dialoghead"><h2 id="languageHeading" data-t="choose"></h2><button id="langClose" class="icon" data-i="x" data-label="close"></button></div><div id="languages"></div></div></dialog>
-<script src="languages.js"></script><script src="library.js"></script></body></html>
+<script src="languages.js"></script><script src="larp-labels.js"></script><script src="larp-controls.js"></script><script src="library.js"></script></body></html>

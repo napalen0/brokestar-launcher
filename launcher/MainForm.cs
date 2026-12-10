@@ -20,7 +20,7 @@ using Microsoft.Web.WebView2.WinForms;
 
 namespace Foxhound
 {
-	internal class MainForm : ScaledForm
+	internal partial class MainForm : ScaledForm
 	{
 		private sealed class WorkerJob : IDisposable
 		{
@@ -133,6 +133,9 @@ namespace Foxhound
 
 		private readonly Label status;
 
+		// The Graphics page's line under its settings: what the latest choice (or the game's F1 menu) moved, and why.
+		private string optionNote = "";
+
 		private readonly OptionsPanel panel;
 
 		private readonly System.Windows.Forms.Timer watch = new System.Windows.Forms.Timer();
@@ -147,6 +150,13 @@ namespace Foxhound
 		private bool updateChecked;
 
 		private MenuForm menu;
+
+		// Multiplayer (Leonida's brokestar-mp): the server the next Play joins, null for single player.
+		private string mpServer;
+
+		private string mpName;
+
+		private string mpPassword;
 
 		private Process game;
 
@@ -171,10 +181,11 @@ namespace Foxhound
 		private bool quitting;
 
 		private readonly bool playAtOnce;
+		private readonly string connectAtOnce;
 
 		private readonly bool prepareOnly;
 
-		private readonly JavaScriptSerializer json = new JavaScriptSerializer();
+		private readonly JavaScriptSerializer json = new JavaScriptSerializer { MaxJsonLength = 32 * 1024 * 1024 };
 
 		private readonly HashSet<string> languages = new HashSet<string>("en-US ru-RU de-DE fr-FR es-ES es-MX pt-BR pt-PT ja-JP it-IT ko-KR pl-PL zh-CN zh-TW uk-UA tr-TR ar-SA nl-NL hi-IN".Split(' '));
 
@@ -214,6 +225,12 @@ namespace Foxhound
 
 		private bool leonidaDefaulted;
 
+		// The About page's check for a newer launcher: "", checking, latest, failed (a newer one shows its card).
+		private string updateCheckState = "";
+
+		// The engine whose F1 menu was last taken in (Publish).
+		private string menuImportedFor;
+
 		private string aboutKey = "";
 
 		private Process leonidaScript;
@@ -223,6 +240,9 @@ namespace Foxhound
 		private bool leonidaShown;
 
 		private static readonly Regex ShadersLine = new Regex("^\\s*(\\d+) shaders in the cache");
+
+		// Darner's preload: "25000 shaders in the cache, file 812 of 2410 (...)".
+		private static readonly Regex ShaderFiles = new Regex("shaders in the cache, file (\\d+) of (\\d+)");
 
 		private static readonly Regex PipelinesOf = new Regex("^\\s*(\\d+) of (\\d+)");
 
@@ -244,6 +264,11 @@ namespace Foxhound
 			{
 				if (args[i] == "--play")
 				{
+					playAtOnce = true;
+				}
+				else if (args[i] == "--connect" && i + 1 < args.Length)
+				{
+					connectAtOnce = args[++i];
 					playAtOnce = true;
 				}
 				else if (args[i] == "--prepare")
@@ -453,7 +478,7 @@ namespace Foxhound
 			string text = store.Get("game_exe", "");
 			if (text.Length == 0 || !File.Exists(text))
 			{
-				MessageBox.Show(this, "Welcome.\n\nChoose the folder that holds your own copy of the title (the folder with its .exe). It is asked once.", "Foxhound", MessageBoxButtons.OK, MessageBoxIcon.Asterisk);
+				MessageBox.Show(this, "Welcome.\n\nChoose the folder that holds your own copy of the title (the folder with its .exe). It is asked once.", "Brokestar Launcher", MessageBoxButtons.OK, MessageBoxIcon.Asterisk);
 				PickGame();
 			}
 			if (store.Get("shortcut_made", "0") != "1" && File.Exists(store.Get("game_exe", "")))
@@ -477,7 +502,7 @@ namespace Foxhound
 			}
 			if (playAtOnce && File.Exists(store.Get("game_exe", "")))
 			{
-				Play();
+				StartRequestedGame();
 			}
 		}
 
@@ -508,7 +533,7 @@ namespace Foxhound
 						status.Text = "";
 						break;
 					}
-					if (MessageBox.Show(this, "The title's executable was not found in\n" + folderBrowserDialog.SelectedPath + "\n(nor one folder below). Choose another folder?", "Foxhound", MessageBoxButtons.RetryCancel, MessageBoxIcon.Exclamation) != DialogResult.Retry)
+					if (MessageBox.Show(this, "The title's executable was not found in\n" + folderBrowserDialog.SelectedPath + "\n(nor one folder below). Choose another folder?", "Brokestar Launcher", MessageBoxButtons.RetryCancel, MessageBoxIcon.Exclamation) != DialogResult.Retry)
 					{
 						break;
 					}
@@ -581,7 +606,12 @@ namespace Foxhound
 			using (FolderBrowserDialog folderBrowserDialog = new FolderBrowserDialog())
 			{
 				string key;
-				if (SandBar.Chosen(store))
+				if (LarpInstalled) key = "larp_cache";
+				else if (Darner.Chosen(store))
+				{
+					key = "darner_cache";
+				}
+				else if (SandBar.Chosen(store))
 				{
 					key = "sandbar_cache";
 				}
@@ -590,7 +620,12 @@ namespace Foxhound
 					key = (Leonida.Chosen(store) ? "leonida_cache" : "cache_dir");
 				}
 				string text;
-				if (SandBar.Chosen(store))
+				if (LarpInstalled) text = Path.Combine(here, "larp-cache");
+				else if (Darner.Chosen(store))
+				{
+					text = DataLayout.Cache(store, "darner");
+				}
+				else if (SandBar.Chosen(store))
 				{
 					text = DataLayout.Cache(store, "sandbar");
 				}
@@ -624,7 +659,7 @@ namespace Foxhound
 				string text = InterposerFolder(folderBrowserDialog.SelectedPath, 3);
 				if (text == null)
 				{
-					MessageBox.Show(this, "No sl.interposer.dll in that folder or below it.", "Foxhound", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+					MessageBox.Show(this, "No sl.interposer.dll in that folder or below it.", "Brokestar Launcher", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
 					return;
 				}
 				store.Set("streamline_dir", text);
@@ -642,11 +677,11 @@ namespace Foxhound
 		{
 			try
 			{
-				string pszFileName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Foxhound.lnk");
+				string pszFileName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Brokestar.lnk");
 				IShellLinkW shellLinkW = (IShellLinkW)new ShellLinkObject();
 				shellLinkW.SetPath(Application.ExecutablePath);
 				shellLinkW.SetWorkingDirectory(here);
-				shellLinkW.SetDescription("Foxhound launcher");
+				shellLinkW.SetDescription("Brokestar Launcher");
 				((IPersistFile)shellLinkW).Save(pszFileName, false);
 				return true;
 			}
@@ -664,7 +699,7 @@ namespace Foxhound
 			}
 			store.Set("extra", extraBox.Text.Replace("\r", ""));
 			store.Save();
-			if (Leonida.Chosen(store) || SandBar.Chosen(store))
+			if (LarpInstalled || Leonida.Chosen(store) || SandBar.Chosen(store) || Darner.Chosen(store))
 			{
 				string text = store.Get("game_exe", "");
 				if (text.Length == 0 || !File.Exists(text))
@@ -676,9 +711,17 @@ namespace Foxhound
 						return;
 					}
 				}
-				if (SandBar.Chosen(store))
+				if (LarpInstalled)
 				{
-					PlaySandBar(text);
+					PlayLarp(text);
+				}
+				else if (Darner.Chosen(store))
+				{
+					PlaySandBar(text, true);
+				}
+				else if (SandBar.Chosen(store))
+				{
+					PlaySandBar(text, false);
 				}
 				else
 				{
@@ -702,12 +745,12 @@ namespace Foxhound
 				}
 			}
 			string text2 = MemoryCheck.Warning();
-			if (text2 != null && MessageBox.Show(this, text2, "Foxhound", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+			if (text2 != null && MessageBox.Show(this, text2, "Brokestar Launcher", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
 			{
 				return;
 			}
 			bool fetchD3d12 = D3d12Check.Missing(here);
-			if (fetchD3d12 && MessageBox.Show(this, "This is Windows 10. Its own Direct3D 12 refuses the root signatures the game's translated shaders need, and the game would stop at the start.\n\nMicrosoft's newer runtime (the D3D12 Agility SDK, D3D12Core.dll) takes them. Download it now from nuget.org (about 20 MB, once)?\n\nIt goes into the D3D12 folder beside victory.exe and is kept only when Microsoft signed it. It is Microsoft's, under Microsoft's licence (saved beside it).", "Foxhound", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+			if (fetchD3d12 && MessageBox.Show(this, "This is Windows 10. Its own Direct3D 12 refuses the root signatures the game's translated shaders need, and the game would stop at the start.\n\nMicrosoft's newer runtime (the D3D12 Agility SDK, D3D12Core.dll) takes them. Download it now from nuget.org (about 20 MB, once)?\n\nIt goes into the D3D12 folder beside victory.exe and is kept only when Microsoft signed it. It is Microsoft's, under Microsoft's licence (saved beside it).", "Brokestar Launcher", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
 			{
 				status.Text = "On Windows 10 the game needs Microsoft's Direct3D 12 runtime beside victory.exe.";
 				return;
@@ -1326,6 +1369,7 @@ namespace Foxhound
 
 		private void BackToLauncher(string text)
 		{
+			if (gamePage != null) gamePage.Dispose();
 			watch.Stop();
 			if (loading != null)
 			{
@@ -1681,7 +1725,8 @@ namespace Foxhound
 				core.SetVirtualHostNameToFolderMapping(new Uri("https://library.brokestar.invalid").Host, Path.Combine(here, "library"), CoreWebView2HostResourceAccessKind.DenyCors);
 				core.NavigationStarting += (object s, CoreWebView2NavigationStartingEventArgs e) =>
 				{
-					if (e.Uri != "https://library.brokestar.invalid/index.html")
+					// The library, and its account pages (Account.cs).
+					if (e.Uri != "https://library.brokestar.invalid/index.html" && !IsAccountPage(e.Uri))
 					{
 						e.Cancel = true;
 					}
@@ -1694,7 +1739,19 @@ namespace Foxhound
 				{
 					if (e.Source == "https://library.brokestar.invalid/index.html")
 					{
-						Dispatch(e.TryGetWebMessageAsString());
+						string message = e.TryGetWebMessageAsString();
+						if (message.StartsWith("acct-open:", StringComparison.Ordinal))
+						{
+							AccountMessage(message);
+						}
+						else
+						{
+							Dispatch(message);
+						}
+					}
+					else if (IsAccountPage(e.Source))
+					{
+						AccountMessage(e.TryGetWebMessageAsString());
 					}
 				};
 				core.Navigate("https://library.brokestar.invalid/index.html");
@@ -1715,19 +1772,50 @@ namespace Foxhound
 				{
 					store.Set("launcher_language", text);
 					store.Save();
+					// LARP's menu follows the launcher's language at once (the game's own at its next start).
+					if (LarpInstalled && loading == null && game == null)
+					{
+						try { Larp.Set(store, here, "language", Larp.MenuLanguage(text)); } catch (Exception) { }
+					}
 				}
 			}
-			else if (action.StartsWith("option:") && loading == null && game == null)
+			else if (action.StartsWith("option:") && LarpInstalled)
+			{
+				string[] array = action.Split(new char[] { ':' }, 3);
+				if (array.Length == 3 && loading == null && game == null)
+				{
+					try
+					{
+						Larp.Set(store, here, array[1], array[2]);
+						optionNote = null;
+					}
+					catch (Exception ex) { status.Text = "LARP settings: " + ex.Message; }
+				}
+			}
+			else if (action.StartsWith("option:") && ((loading == null && game == null) || Darner.Chosen(store)))
 			{
 				string[] array = action.Split(':');
 				if (array.Length == 3 && array[1].StartsWith("lx_", StringComparison.Ordinal))
 				{
-					Leonida.Pick(store, card, array[1], array[2]);
+					// What the choice moved elsewhere, and why (the build's rules), under the settings.
+					bool darner = Darner.Chosen(store);
+					if (darner) Darner.Import(store);
+					List<string> moved = Leonida.Pick(store, card, array[1], array[2]);
+					if (darner && Leonida.Get(store, array[1]) == array[2])
+					{
+						try { Darner.Write(store, card, array[1]); }
+						catch (IOException ex) { status.Text = ex.Message; }
+					}
+					optionNote = string.Join("\n", moved.ToArray());
 				}
 				else if (array.Length == 3 && (Array.IndexOf(GraphicsKeys, array[1]) >= 0 || Array.IndexOf(Leonida.Keys, array[1]) >= 0))
 				{
 					panel.PickValue(array[1], array[2]);
 				}
+			}
+			else if (action.StartsWith("mp:"))
+			{
+				Multiplayer(action);
 			}
 			else if (action.StartsWith("extra:"))
 			{
@@ -1735,6 +1823,11 @@ namespace Foxhound
 				extraBox.Text = text2.Replace("\n", "\r\n");
 				store.Set("extra", text2);
 				store.Save();
+			}
+			else if (action.StartsWith("ctl:larp:"))
+			{
+				try { LarpControls.Handle(here, action.Split(new char[] { ':' }, 5)); }
+				catch (Exception ex) { status.Text = "controls.ini: " + ex.Message; }
 			}
 			else if (action.StartsWith("ctl:"))
 			{
@@ -1802,6 +1895,10 @@ namespace Foxhound
 						updateTimer.Start();
 					}
 					break;
+				case "update:check":
+					updateCheckState = "checking";
+					CheckUpdate(true);
+					break;
 				case "update:install":
 					InstallUpdate();
 					return;
@@ -1853,6 +1950,8 @@ namespace Foxhound
 					if (loading == null && game == null && File.Exists(store.Get("game_exe", "")))
 					{
 						status.Text = "";
+						mpServer = null;
+						mpTicket = null;
 						Play();
 					}
 					break;
@@ -1883,7 +1982,12 @@ namespace Foxhound
 					break;
 				}
 				case "recommend":
-					if (loading == null && game == null && (Leonida.Chosen(store) || SandBar.Chosen(store)))
+					if (loading == null && game == null && LarpInstalled)
+					{
+						try { optionNote = Larp.Recommend(store, here, card); }
+						catch (Exception ex) { status.Text = "LARP settings: " + ex.Message; }
+					}
+					else if (loading == null && game == null && (Leonida.Chosen(store) || SandBar.Chosen(store) || Darner.Chosen(store)))
 					{
 						status.Text = Leonida.Recommend(store, card);
 						panel.Fill();
@@ -1899,9 +2003,16 @@ namespace Foxhound
 			Publish();
 			if (playAtOnce && !cliStarted && languages.Contains(store.Get("launcher_language", "")) && File.Exists(store.Get("game_exe", "")))
 			{
-				cliStarted = true;
-				Play();
+				StartRequestedGame();
 			}
+		}
+
+		private void StartRequestedGame()
+		{
+			if (cliStarted) return;
+			cliStarted = true;
+			if (connectAtOnce != null) Multiplayer("mp:connect:" + Uri.EscapeDataString(connectAtOnce));
+			else Play();
 		}
 
 		private void Publish()
@@ -1915,15 +2026,28 @@ namespace Foxhound
 				leonidaDefaulted = true;
 				DataLayout.Migrate(store);
 				Leonida.MakeDefaultOnce(store);
+				panel.Fill();
+			}
+			// The game's F1 menu of the engine chosen, into that engine's settings only: the settings are each engine's
+			// own (<engine>.lx_*, Store.cs), and the other engine's menu imported now went into the chosen one's (SandBar's
+			// menu file overwrote Leonida's Graphics page). The other's waits until it is chosen (its file stays newer).
+			string engineNow = Darner.Chosen(store) ? "darner" : (SandBar.Chosen(store) ? "sandbar" : (Leonida.Chosen(store) ? "leonida" : ""));
+			if (engineNow != menuImportedFor)
+			{
+				menuImportedFor = engineNow;
 				try
 				{
-					if (Leonida.There(store))
+					if (engineNow == "leonida")
 					{
-						Leonida.ImportMenu(store);
+						ImportGameMenu();
 					}
-					if (SandBar.There(store))
+					else if (engineNow == "sandbar")
 					{
 						SandBar.Import(store);
+					}
+					else if (engineNow == "darner")
+					{
+						Darner.Import(store);
 					}
 				}
 				catch (Exception)
@@ -1935,64 +2059,80 @@ namespace Foxhound
 			Dictionary<string, object> dictionary = new Dictionary<string, object>();
 			bool flag = Settings.DlssUsable(store, card);
 			Opt[] array = Settings.Options(card);
-			bool flag2 = SandBar.Chosen(store);
+			bool flag2 = SandBar.Chosen(store) || Darner.Chosen(store);
 			bool flag3 = Leonida.Chosen(store) || flag2;
 			if (flag3 && Leonida.Normalize(store, card))
 			{
 				store.Save();
 			}
-			string[] array2 = (flag3 ? Leonida.Keys : GraphicsKeys);
-			foreach (string key in array2)
+			// The build's description: what it cannot take together (greyed, with why) and what a choice costs.
+			Rules rules = Rules.For(store);
+			// One batch for the page: the build's description and the PC's facts read once for all its settings.
+			Rules.Batch batch = Rules.Batch.Open(store, card);
+			try
 			{
-				if (flag2 && Array.IndexOf(SandBar.Hidden, key) >= 0)
+				if (LarpInstalled) LarpOptions(dictionary);
+				string[] array2 = LarpInstalled ? new string[0] : (flag3 ? Leonida.Keys : GraphicsKeys);
+				foreach (string key in array2)
 				{
-					continue;
-				}
-				if (key.StartsWith("lx_", StringComparison.Ordinal))
-				{
-					dictionary[key] = new
+					if (flag3 && (rules.Hidden.Contains(key) || (flag2 && Array.IndexOf(SandBar.Hidden, key) >= 0)))
 					{
-						values = Leonida.Values(key),
-						names = Leonida.Names(store, card, key),
-						missing = new List<string>(),
-						disabled = Leonida.Unavailable(store, card, key),
-						current = Leonida.Effective(store, card, key),
-						enabled = (!(key == "lx_fg") || !(Leonida.Get(store, "lx_rt") == "on")),
-						group = Leonida.Group(key),
-						title = Leonida.Title(store, key),
-						labels = true,
-						control = Leonida.Control(key),
-						on = Leonida.ToggleOn(key),
-						order = Leonida.Order(key, Leonida.Values(key)),
-						info = Leonida.Info(store, card, key)
-					};
-					continue;
-				}
-				Opt opt = Array.Find(array, (Opt o) => o.Key == key);
-				if (opt != null && (!(opt.Key == "build") || Settings.DiagThere()))
-				{
-					List<string> list = new List<string>();
-					if (key == "framegen" && !Settings.FsrThere())
-					{
-						list.Add("fsr");
+						continue;
 					}
-					dictionary[opt.Key] = new
+					if (key.StartsWith("lx_", StringComparison.Ordinal))
 					{
-						values = opt.Values,
-						names = opt.Names,
-						missing = list,
-						disabled = new List<string>(),
-						current = store.Get(opt.Key, opt.Otherwise),
-						enabled = ((opt.Key != "dlss" && opt.Key != "dlss_preset") || flag),
-						group = (flag3 ? Leonida.Group(opt.Key) : ""),
-						title = (string)null,
-						labels = false,
-						control = (flag3 ? Leonida.Control(opt.Key) : "list"),
-						on = (string)null,
-						order = opt.Values,
-						info = new Dictionary<string, string>()
-					};
+						dictionary[key] = new
+						{
+							values = Leonida.Values(key),
+							names = Leonida.Names(store, card, key),
+							missing = new List<string>(),
+							disabled = Leonida.Unavailable(store, card, key),
+							why = Leonida.Reasons(store, card, key),
+							notes = Leonida.NotesFor(store, card, key),
+							current = Leonida.Effective(store, card, key),
+							enabled = true,
+							group = Leonida.Group(key),
+							title = Leonida.Title(store, key),
+							labels = true,
+							control = Leonida.Control(key),
+							on = Leonida.ToggleOn(key),
+							order = Leonida.Order(key, Leonida.Values(key)),
+							info = Leonida.Info(store, card, key)
+						};
+						continue;
+					}
+					Opt opt = Array.Find(array, (Opt o) => o.Key == key);
+					if (opt != null && (!(opt.Key == "build") || Settings.DiagThere()))
+					{
+						List<string> list = new List<string>();
+						if (key == "framegen" && !Settings.FsrThere())
+						{
+							list.Add("fsr");
+						}
+						dictionary[opt.Key] = new
+						{
+							values = opt.Values,
+							names = opt.Names,
+							missing = list,
+							disabled = (flag3 ? Leonida.Unavailable(store, card, opt.Key) : new List<string>()),
+							why = (flag3 ? Leonida.Reasons(store, card, opt.Key) : new Dictionary<string, string>()),
+							notes = (flag3 ? Leonida.NotesFor(store, card, opt.Key) : new List<string>()),
+							current = store.Get(opt.Key, opt.Otherwise),
+							enabled = ((opt.Key != "dlss" && opt.Key != "dlss_preset") || flag) && (!flag3 || Leonida.Unavailable(store, card, opt.Key).Count < opt.Values.Length),
+							group = (flag3 ? Leonida.Group(opt.Key) : ""),
+							title = (string)null,
+							labels = false,
+							control = (flag3 ? Leonida.Control(opt.Key) : "list"),
+							on = (string)null,
+							order = opt.Values,
+							info = new Dictionary<string, string>()
+						};
+					}
 				}
+			}
+			finally
+			{
+				batch.Dispose();
 			}
 			CoreWebView2 coreWebView = browser.CoreWebView2;
 			JavaScriptSerializer javaScriptSerializer = json;
@@ -2000,7 +2140,12 @@ namespace Foxhound
 			string path = text;
 			bool installed = File.Exists(text);
 			string cache;
-			if (SandBar.Chosen(store))
+			if (LarpInstalled) cache = LarpCache;
+			else if (Darner.Chosen(store))
+			{
+				cache = Darner.CacheDir(store);
+			}
+			else if (SandBar.Chosen(store))
 			{
 				cache = SandBar.CacheDir(store);
 			}
@@ -2021,37 +2166,399 @@ namespace Foxhound
 				streamline = Settings.StreamlineDir(store),
 				extra = store.Get("extra", ""),
 				controls = Controls_(),
+				larpControls = LarpInstalled ? LarpControls.State(here) : null,
 				about = About(),
 				phase = phase,
+				darnerGraphics = Darner.Chosen(store),
 				current = current,
 				maximum = maximum,
 				metric = metric,
 				counters = counters,
 				canSkip = canSkip,
 				options = dictionary,
+				// The rows' order: WebView2 hands the page a JSON object with its keys sorted (Chromium's dictionary),
+				// which put Dark areas first and the console's cards in the middle.
+				optionOrder = new List<string>(dictionary.Keys),
+				// Launcher features the chosen build does not read (controls.keys: the key bindings), with why.
+				unsupported = Unsupported(rules, language, flag3),
+				build = new { name = (flag3 ? rules.Build : ""), file = (flag3 ? rules.File : ""), error = (flag3 ? rules.Error : "") },
 				status = status.Text,
-				update = updateInfo
+				updateCheck = updateCheckState,
+				moved = optionNote,
+				update = updateInfo,
+				mp = new
+				{
+					server = store.Get("mp_server", ""),
+					master = store.Get("mp_master", ""),
+					available = (LarpInstalled || Leonida.Chosen(store) || Darner.Chosen(store)) && File.Exists(MpTool("brokestar-agent.exe")),
+					// The list needs only the agent; joining needs LARP (or the Darner engine) too.
+					browser = File.Exists(MpTool("brokestar-agent.exe")),
+					browsing = mpBrowsing,
+					found = mpFound
+				}
 			}));
+		}
+
+		// LARP's settings as the page's rows (Larp.cs): read from the files the game and F10 use, at every publish.
+		private void LarpOptions(Dictionary<string, object> rows)
+		{
+			Larp.Migrate(store, here);
+			Larp.Snapshot snapshot = Larp.Open(here);
+			foreach (Larp.Def d in Larp.Defs)
+			{
+				Dictionary<string, string> why = Larp.Unavailable(here, card, snapshot, store, d);
+				rows[d.Key] = new
+				{
+					values = d.Values,
+					names = (string[])null,
+					missing = new List<string>(),
+					disabled = new List<string>(why.Keys),
+					why = why,
+					notes = new List<string>(),
+					current = Larp.Current(store, snapshot, d),
+					enabled = why.Count < d.Values.Length,
+					group = d.Group,
+					title = (string)null,
+					labels = false,
+					larp = true,
+					control = d.Control,
+					on = d.On,
+					order = d.Values,
+					info = new Dictionary<string, string>()
+				};
+			}
+		}
+
+		private static Dictionary<string, string> Unsupported(Rules rules, string language, bool engine)
+		{
+			Dictionary<string, string> d = new Dictionary<string, string>();
+			if (engine)
+			{
+				foreach (KeyValuePair<string, Dictionary<string, string>> kv in rules.Unsupported)
+				{
+					d[kv.Key] = Rules.Text(kv.Value, language);
+				}
+			}
+			return d;
+		}
+
+		// The game's F1 menu saved settings: into the launcher's, and the Extra box shown again (Play saves the box
+		// over the store first, so it must hold what the menu put there).
+		private void ImportGameMenu()
+		{
+			if (Leonida.ImportMenu(store, card))
+			{
+				optionNote = "@imported";
+				extraBox.Text = store.Get("extra", "").Replace("\n", "\r\n");
+			}
+		}
+
+		// Leonida's multiplayer programs, beside its leonida.exe.
+		private string MpTool(string name)
+		{
+			// The Darner build ships the multiplayer programs in online\ beside the launcher.
+			string online = Path.Combine(here, "online", name);
+			if (Darner.Chosen(store) || File.Exists(online))
+			{
+				return online;
+			}
+			string dir = Leonida.Dir(store);
+			return (dir.Length > 0) ? Path.Combine(dir, "target", "diag", name) : "";
+		}
+
+		// "mp:<verb>:<argument>" from the library page. connect: the address and the password, one a line, escaped
+		// as a URI component (a name and logging in are the server's scripts' business). refresh: the server browser
+		// again. master: the master server's address. Servers are not started from the launcher: they run on their
+		// owners' machines from the server image and are listed by the master server.
+		private void Multiplayer(string action)
+		{
+			string[] parts = action.Split(new char[1] { ':' }, 3);
+			string verb = (parts.Length > 1) ? parts[1] : "";
+			string argument = Uri.UnescapeDataString((parts.Length > 2) ? parts[2] : "");
+			if (verb == "refresh")
+			{
+				Browse();
+				return;
+			}
+			if (verb == "master")
+			{
+				store.Set("mp_master", argument.Trim());
+				store.Save();
+				Browse();
+				return;
+			}
+			if (loading != null || game != null)
+			{
+				return;
+			}
+			if (!LarpInstalled && !Leonida.Chosen(store) && !Darner.Chosen(store))
+			{
+				status.Text = "Online needs LARP: the larp folder beside the launcher is missing. Install the launcher again.";
+				return;
+			}
+			if (!File.Exists(MpTool("brokestar-agent.exe")))
+			{
+				status.Text = "brokestar-agent.exe is not in the online folder beside the launcher: install the launcher again.";
+				return;
+			}
+			string[] fields = argument.Replace("\r", "").Split('\n');
+			string server = fields[0].Trim();
+			string password = (fields.Length > 1) ? fields[1] : "";
+			if (verb != "connect")
+			{
+				return;
+			}
+			if (server.Length == 0)
+			{
+				status.Text = "Enter a server address.";
+				return;
+			}
+			store.Set("mp_server", server);
+			Remember(server);
+			store.Save();
+			mpName = "";
+			mpPassword = password;
+			status.Text = "";
+			// Kept for a restart from the F1 menu; Play from the Story card clears it. The account's ticket first
+			// (Account.cs); without a session the game asks for the login over its world.
+			AccountJoin(server);
+		}
+
+		// The last servers joined, newest first: the browser asks them too.
+		private void Remember(string server)
+		{
+			List<string> recent = new List<string>();
+			recent.Add(server);
+			foreach (string s in store.Get("mp_recent", "").Split(','))
+			{
+				if (s.Length > 0 && !recent.Contains(s) && recent.Count < 8)
+				{
+					recent.Add(s);
+				}
+			}
+			store.Set("mp_recent", string.Join(",", recent.ToArray()));
+		}
+
+		// What `brokestar-agent browse` last found (its JSON, parsed), and whether one runs now.
+		private object mpFound;
+
+		private DateTime mpListedAt;
+
+		// The joined server's row of the server list as {name, count, max} (the login page's header before the game's
+		// own), asking the list again every 15 s while it is wanted; null when the list has no such server.
+		internal object ListedHeader()
+		{
+			if (mpTicketServer == null) return null;
+			if (DateTime.UtcNow - mpListedAt > TimeSpan.FromSeconds(15))
+			{
+				mpListedAt = DateTime.UtcNow;
+				Browse();
+			}
+			Dictionary<string, object> found = mpFound as Dictionary<string, object>;
+			object[] servers = (found != null && found.ContainsKey("servers")) ? found["servers"] as object[] : null;
+			if (servers == null) return null;
+			foreach (object o in servers)
+			{
+				Dictionary<string, object> s = o as Dictionary<string, object>;
+				if (s == null || !s.ContainsKey("address") || !SameServer(s["address"] as string, mpTicketServer)) continue;
+				string name = s.ContainsKey("name") ? s["name"] as string : null;
+				if (string.IsNullOrEmpty(name)) return null;
+				int count = s.ContainsKey("players") ? Convert.ToInt32(s["players"]) : 0;
+				int max = s.ContainsKey("max") ? Convert.ToInt32(s["max"]) : 0;
+				return new { name = name, count = count, max = max };
+			}
+			return null;
+		}
+
+		// "127.0.0.1:7788" and "localhost:7788" are one server; a missing port is the default 7788.
+		private static bool SameServer(string a, string b)
+		{
+			if (a == null || b == null) return false;
+			Func<string, string> norm = (string v) =>
+			{
+				v = v.Trim().ToLowerInvariant();
+				if (v.IndexOf(':') < 0) v += ":7788";
+				return v.Replace("localhost:", "127.0.0.1:");
+			};
+			return norm(a) == norm(b);
+		}
+
+		private volatile bool mpBrowsing;
+
+		// The server browser, off the UI thread: the master's list, the local network, the recent servers and the
+		// one hosted here, each asked for its state and round trip.
+		private void Browse()
+		{
+			string agent = MpTool("brokestar-agent.exe");
+			if (mpBrowsing || !File.Exists(agent))
+			{
+				return;
+			}
+			mpBrowsing = true;
+			Publish();
+			List<string> servers = new List<string>();
+			foreach (string s in store.Get("mp_recent", "").Split(','))
+			{
+				if (s.Length > 0)
+				{
+					servers.Add(s);
+				}
+			}
+			string args = "browse --wait 1500";
+			string master = store.Get("mp_master", "");
+			if (master.Length > 0)
+			{
+				args = args + " --master " + Quote(master);
+			}
+			if (servers.Count > 0)
+			{
+				args = args + " --servers " + Quote(string.Join(",", servers.ToArray()));
+			}
+			string exe = store.Get("game_exe", "");
+			if (File.Exists(exe))
+			{
+				args = args + " --game " + Quote(exe);
+			}
+			ThreadPool.QueueUserWorkItem(delegate
+			{
+				object found = null;
+				try
+				{
+					ProcessStartInfo info = new ProcessStartInfo(agent, args);
+					info.UseShellExecute = false;
+					info.CreateNoWindow = true;
+					info.RedirectStandardOutput = true;
+					info.StandardOutputEncoding = Encoding.UTF8;
+					using (Process p = Process.Start(info))
+					{
+						string text = p.StandardOutput.ReadToEnd();
+						p.WaitForExit(10000);
+						found = new JavaScriptSerializer { MaxJsonLength = 32 * 1024 * 1024 }.DeserializeObject(text);
+					}
+				}
+				catch (Exception)
+				{
+				}
+				try
+				{
+					BeginInvoke((Action)delegate
+					{
+						if (found != null)
+						{
+							mpFound = found;
+						}
+						mpBrowsing = false;
+						Publish();
+					});
+				}
+				catch (Exception)
+				{
+					mpBrowsing = false;
+				}
+			});
+		}
+
+		private static string Quote(string s)
+		{
+			return "\"" + s.Replace("\"", "") + "\"";
+		}
+
+		// The runtime creates a fresh session profile under the multiplayer data root (no story save in it); the
+		// player's settings come into it from the last session, or the first time from the story profile named here.
+		private void AddMultiplayer(Dictionary<string, string> env)
+		{
+			if (mpServer == null)
+			{
+				return;
+			}
+			env["BROKESTAR_MP_SERVER"] = mpServer;
+			env["BROKESTAR_MP_NAME"] = mpName ?? "";
+			env["BROKESTAR_MP_PASSWORD"] = mpPassword ?? "";
+			// The accounts service's join ticket for this server (protocol 8; Account.cs); the agent sends it.
+			env["BROKESTAR_MP_TICKET"] = mpTicket ?? "";
+			// Without one (or one the server refuses) the game asks for the login over its world and gets the ticket in
+			// this file (Account.cs IngameTicket).
+			env["BROKESTAR_MP_TICKET_FILE"] = NewTicketFile(mpServer);
+			string story;
+			if (env.TryGetValue("LEONIDA_DATA_DIR", out story) && story.Length > 0)
+			{
+				env["BROKESTAR_MP_SETTINGS_FROM"] = story;
+			}
+			env["LEONIDA_DATA_DIR"] = Path.Combine(DataLayout.Root(store), "mp-profiles");
+		}
+
+		// Darner's client (darner-brokestar) is Leonida's multiplayer module, which reads its own variables, as in
+		// Leonida (none begins with DARNER_, which `darner play` clears): the server, the agent in the online folder
+		// beside the launcher, the HUD's language; the agent reads the ticket (BROKESTAR_MP_TICKET). The game plays in
+		// a copy of the story profile made for the session under the multiplayer data root, so the story's saves are
+		// never written while online; the player's settings are kept there for the next session.
+		private void AddDarnerMultiplayer(Dictionary<string, string> env)
+		{
+			AddEngineMultiplayer(env, "DARNER_DATA_DIR", "darner");
+		}
+
+		private void AddEngineMultiplayer(Dictionary<string, string> env, string dataKey, string engine)
+		{
+			if (mpServer == null)
+			{
+				return;
+			}
+			env["BROKESTAR_MP_SERVER"] = mpServer;
+			env["BROKESTAR_MP_NAME"] = mpName ?? "";
+			env["BROKESTAR_MP_PASSWORD"] = mpPassword ?? "";
+			env["BROKESTAR_MP_AGENT"] = MpTool("brokestar-agent.exe");
+			env["BROKESTAR_MP_TICKET"] = mpTicket ?? "";
+			// Without one (or one the server refuses) the game asks for the login over its world and gets the ticket in
+			// this file (Account.cs IngameTicket).
+			env["BROKESTAR_MP_TICKET_FILE"] = NewTicketFile(mpServer);
+			string language = store.Get("launcher_language", "");
+			if (language.Length > 0)
+			{
+				env["BROKESTAR_MP_LANG"] = language.Split('-')[0].ToLowerInvariant();
+			}
+			string story;
+			if (env.TryGetValue(dataKey, out story) && story.Length > 0)
+			{
+				env["BROKESTAR_MP_SETTINGS_FROM"] = story;
+			}
+			env[dataKey] = Path.Combine(Path.Combine(DataLayout.Root(store), "mp-profiles"), engine);
 		}
 
 		// A newer release on GitHub, looked for once per start (off the UI thread); one the player put off is not
 		// offered again.
-		private void CheckUpdate()
+		private void CheckUpdate(bool asked = false)
 		{
-			if (store.Get("update_check", "on") == "off")
+			if (!asked && store.Get("update_check", "on") == "off")
 			{
 				return;
 			}
 			ThreadPool.QueueUserWorkItem(delegate
 			{
 				Updater.Release r = null;
+				bool failed = false;
 				try
 				{
 					r = Updater.Check(store);
 				}
 				catch (Exception ex)
 				{
+					failed = true;
 					Updater.Log("check failed: " + ex.Message);
+				}
+				if (asked && !IsDisposed)
+				{
+					try
+					{
+						BeginInvoke((Action)delegate
+						{
+							updateCheckState = failed ? "failed" : (r == null ? "latest" : "");
+							if (r != null) store.Set("update_skipped", "");
+							Publish();
+						});
+					}
+					catch (InvalidOperationException)
+					{
+					}
 				}
 				if (r == null || IsDisposed)
 				{
@@ -2173,8 +2680,16 @@ namespace Foxhound
 		{
 			bool flag = Leonida.Chosen(store);
 			bool flag2 = SandBar.Chosen(store);
+			bool darner = Darner.Chosen(store);
 			string text;
-			if (flag2)
+			string larpExe = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "larp", "larp.exe");
+			bool larp = File.Exists(larpExe);
+			if (larp) text = larpExe;
+			else if (darner)
+			{
+				text = Darner.Exe(store);
+			}
+			else if (flag2)
 			{
 				text = SandBar.Exe(store);
 			}
@@ -2182,7 +2697,7 @@ namespace Foxhound
 			{
 				text = (flag ? Path.Combine(Leonida.Dir(store), "target", "diag", "leonida.exe") : victory);
 			}
-			key = store.Get("engine", "leonida") + "|" + text + "|" + (File.Exists(text) ? File.GetLastWriteTimeUtc(text).Ticks.ToString() : "");
+			key = (darner ? "darner" : store.Get("engine", "leonida")) + "|" + text + "|" + (File.Exists(text) ? File.GetLastWriteTimeUtc(text).Ticks.ToString() : "");
 			if (key == known)
 			{
 				return null;
@@ -2206,7 +2721,12 @@ namespace Foxhound
 			}
 			string productVersion = Application.ProductVersion;
 			string text4;
-			if (flag2)
+			if (larp) text4 = LarpBuild(text);
+			else if (darner)
+			{
+				text4 = DarnerBuild(text);
+			}
+			else if (flag2)
 			{
 				text4 = "VIctory-SandBar" + Commit(Path.Combine(store.Get("sandbar_src", "D:\\sandbar-src"), ".git"));
 			}
@@ -2218,7 +2738,12 @@ namespace Foxhound
 			string base_ = text4;
 			string engine = text2;
 			string kind;
-			if (flag2)
+			if (larp) kind = "larp";
+			else if (darner)
+			{
+				kind = "darner";
+			}
+			else if (flag2)
 			{
 				kind = "sandbar";
 			}
@@ -2227,6 +2752,50 @@ namespace Foxhound
 				kind = (flag ? "leonida" : "foxhound");
 			}
 			return new { launcher, base_, engine, kind };
+		}
+
+		// LARP's release (BUILD-upstream.txt beside larp.exe: "LARP v1.2.3 (...)", from 1.2.4 "LarpCity v1.2.4 - Windows
+		// NVIDIA (FULL)") with Brokestar's client in it.
+		private static string LarpBuild(string exe)
+		{
+			string version = "LARP";
+			try
+			{
+				string f = Path.Combine(Path.GetDirectoryName(exe), "BUILD-upstream.txt");
+				if (File.Exists(f))
+				{
+					string first = File.ReadAllLines(f)[0];
+					int cut = first.IndexOf(" (");
+					int dash = first.IndexOf(" - ");
+					if (dash > 0 && (cut < 0 || dash < cut)) cut = dash;
+					version = (cut > 0 ? first.Substring(0, cut) : first).Trim();
+				}
+			}
+			catch (Exception)
+			{
+			}
+			// Shown as Brokestar's (2026-12-10, the user): "LarpCity v1.3.1-rc.3" reads "Brokestar v1.3.1-rc.3". LARP's
+			// licence and readme stay beside larp.exe (LICENSE, README-larp.txt).
+			if (version.StartsWith("LarpCity", StringComparison.OrdinalIgnoreCase)) version = "Brokestar" + version.Substring(8);
+			else if (version.StartsWith("LARP", StringComparison.OrdinalIgnoreCase)) version = "Brokestar" + version.Substring(4);
+			return version;
+		}
+
+		// What darner.exe says it is: darner-build.txt beside it (written by the release script), else the name.
+		private static string DarnerBuild(string exe)
+		{
+			try
+			{
+				string f = Path.Combine(Path.GetDirectoryName(exe), "darner-build.txt");
+				if (File.Exists(f))
+				{
+					return "Darner " + File.ReadAllText(f).Trim();
+				}
+			}
+			catch (Exception)
+			{
+			}
+			return "Darner";
 		}
 
 		private static string Commit(params string[] gits)
@@ -2337,7 +2906,7 @@ namespace Foxhound
 			}
 			try
 			{
-				Leonida.ImportMenu(store);
+				ImportGameMenu();
 				Leonida.MarkMenu(store);
 			}
 			catch (Exception)
@@ -2346,6 +2915,7 @@ namespace Foxhound
 			string fidelityDir = Path.Combine(here, "fidelityfx");
 			Dictionary<string, string> env;
 			string text = Leonida.Command(store, card, exe, fidelityDir, out env);
+			AddMultiplayer(env);
 			try
 			{
 				string text2 = Path.Combine(here, "game.ico");
@@ -2494,7 +3064,7 @@ namespace Foxhound
 						bool flag = !cancelled && File.Exists(Leonida.RelaunchFlag);
 						try
 						{
-							Leonida.ImportMenu(store);
+							ImportGameMenu();
 							Leonida.MarkMenu(store);
 							panel.Fill();
 						}
@@ -2663,45 +3233,102 @@ namespace Foxhound
 			}
 		}
 
-		private void PlaySandBar(string exe)
+		private bool restartFromDarnerMenu;
+
+		private void PlaySandBar(string exe, bool darner)
 		{
-			string flag = Path.Combine(Store.Dir, "sandbar-relaunch.flag");
+			string engineName = darner ? "Darner" : "SandBar";
+			string flag = darner ? Darner.RestartFlag : Path.Combine(Store.Dir, "sandbar-relaunch.flag");
 			try
 			{
 				if (File.Exists(flag))
 				{
 					File.Delete(flag);
 				}
-				File.WriteAllText(SandBar.RelaunchScript, "Set-Content -LiteralPath '" + flag.Replace("'", "''") + "' -Value restart\r\n", new UTF8Encoding(true));
+				File.WriteAllText(darner ? Darner.RelaunchScript : SandBar.RelaunchScript, "Set-Content -LiteralPath '" + flag.Replace("'", "''") + "' -Value restart\r\n", new UTF8Encoding(true));
 			}
 			catch (Exception)
 			{
 			}
 			try
 			{
-				SandBar.Import(store);
+				if (darner) Darner.Import(store); else SandBar.Import(store);
 			}
 			catch (Exception)
 			{
 			}
 			try
 			{
-				SandBar.Write(store, card);
+				if (darner)
+				{
+					bool keepMenu = restartFromDarnerMenu && File.Exists(Darner.MenuFile(store));
+					restartFromDarnerMenu = false;
+					if (!keepMenu) Darner.Write(store, card);
+				}
+				else SandBar.Write(store, card);
 			}
 			catch (Exception ex3)
 			{
-				status.Text = "SandBar's settings file was not written: " + ex3.Message;
+				status.Text = engineName + "'s settings file was not written: " + ex3.Message;
 			}
 			try
 			{
-				SandBar.PlaceMfg(store, card);
+				if (darner) Darner.PlaceMfg(store, card); else SandBar.PlaceMfg(store, card);
 			}
 			catch (Exception)
 			{
 			}
 			Dictionary<string, string> env;
-			string text = SandBar.Arguments(store, card, exe, Path.Combine(here, "fidelityfx"), out env);
-			string text2 = SandBar.Exe(store);
+			string text = darner ? Darner.Arguments(store, card, exe, Path.Combine(here, "fidelityfx"), out env) : SandBar.Arguments(store, card, exe, Path.Combine(here, "fidelityfx"), out env);
+			if (darner)
+			{
+				AddDarnerMultiplayer(env);
+			}
+			string text2 = darner ? Darner.Exe(store) : SandBar.Exe(store);
+			StartEngine(engineName, text2, text, env, flag, darner);
+		}
+
+		private bool LarpInstalled { get { return Directory.Exists(Path.Combine(here, "larp")); } }
+		private string LarpCache { get { string path = store.Get("larp_cache", ""); return path.Length > 0 ? path : Path.Combine(here, "larp-cache"); } }
+
+		private void PlayLarp(string exe)
+		{
+			string bin = Path.Combine(here, "larp");
+			string runtime = Path.Combine(bin, "larp.exe");
+			if (!File.Exists(runtime)) { BackToLauncher("LARP is missing: " + runtime); return; }
+			try
+			{
+				string profile = Path.Combine(here, "larp-data");
+				string cache = LarpCache;
+				Directory.CreateDirectory(profile);
+				Directory.CreateDirectory(cache);
+				var env = new Dictionary<string, string> {
+					{ "LARP_DATA_DIR", profile }, { "LARP_CACHE_DIR", cache },
+					{ "LARP_DLSS_PATH", Path.Combine(bin, "dlss") }, { "LARP_FSR_PATH", Path.Combine(bin, "fsr") }
+				};
+				if (Directory.Exists(Path.Combine(bin, "dittosr"))) env["LARP_DITTOSR_PATH"] = Path.Combine(bin, "dittosr");
+				// The console, the frame-rate cap and the rest come from LARP's own files (Larp.cs), as F10 left them:
+				// nothing here fixes them (a command line's --console or LARP_FRAME_RATE would lock F10's rows).
+				Larp.Migrate(store, here);
+				Larp.AddEnvironment(store, here, env);
+				AddEngineMultiplayer(env, "LARP_DATA_DIR", "larp");
+				if (mpServer != null)
+				{
+					// Online reads and writes the story's own settings file (2026-12-06): one set of settings for both,
+					// changed in either (F10). The online profile's own copy was made once and then drifted apart.
+					Directory.CreateDirectory(env["LARP_DATA_DIR"]);
+					Directory.CreateDirectory(Path.Combine(profile, "7952987A"));
+					env["BROKESTAR_LARP_SETTINGS"] = Path.Combine(profile, "7952987A", "settings.ini");
+					Larp.MirrorMenu(here, env["LARP_DATA_DIR"]);
+				}
+				StartEngine("LARP", runtime, Larp.Arguments(store, exe), env, null, false);
+			}
+			catch (Exception e) { BackToLauncher("LARP: " + e.Message); }
+		}
+
+		private void StartEngine(string engineName, string text2, string text, Dictionary<string, string> env, string flag, bool darner)
+		{
+			bool larp = flag == null;
 			cancelled = false;
 			skipped = false;
 			sandbarShown = false;
@@ -2715,11 +3342,11 @@ namespace Foxhound
 			loading.Cancelled += () =>
 			{
 				cancelled = true;
-				KillSandBar();
+				if (larp) KillPreparing(game); else KillSandBar();
 			};
 			if (libraryMode)
 			{
-				LibraryStage("Checking shader cache", "", -1, 0);
+				LibraryStage(larp ? "Starting the game" : "Checking shader cache", "", -1, 0);
 			}
 			else
 			{
@@ -2727,7 +3354,7 @@ namespace Foxhound
 				Hide();
 			}
 			Directory.CreateDirectory(Store.LogDir);
-			string logFile = Path.Combine(Store.LogDir, "sandbar-start-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".log");
+			string logFile = Path.Combine(Store.LogDir, engineName.ToLowerInvariant() + "-start-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".log");
 			StreamWriter w = new StreamWriter(logFile, false, new UTF8Encoding(false))
 			{
 				AutoFlush = true
@@ -2753,11 +3380,16 @@ namespace Foxhound
 						{
 						}
 					}
+					if (larp) return;
 					string data = e.Data;
 					Match match;
 					if (data.StartsWith("Preloading shaders", StringComparison.Ordinal))
 					{
 						Stage("Preparing shaders", "", -1, 0);
+					}
+					else if ((match = ShaderFiles.Match(data)).Success)
+					{
+						Stage("Preparing shaders", "", int.Parse(match.Groups[1].Value), int.Parse(match.Groups[2].Value));
 					}
 					else if ((match = ShadersLine.Match(data)).Success)
 					{
@@ -2787,7 +3419,7 @@ namespace Foxhound
 							}
 						});
 					}
-					else if (data.StartsWith("Shaders preloaded", StringComparison.Ordinal) || data.StartsWith("The preload stopped", StringComparison.Ordinal))
+					else if (data.StartsWith("Shaders preloaded", StringComparison.Ordinal) || data.StartsWith("The preload stopped", StringComparison.Ordinal) || data.StartsWith("The preload did not start", StringComparison.Ordinal))
 					{
 						Stage("Starting the game", "", -1, 0);
 					}
@@ -2822,9 +3454,21 @@ namespace Foxhound
 					else
 					{
 						bool flag2 = !cancelled && File.Exists(flag);
+						if (flag2 && darner)
+						{
+							restartFromDarnerMenu = true;
+							// What Darner's restart asks the next start to do first (play, preload or clear).
+							try
+							{
+								Darner.ClearNext = File.ReadAllText(flag).Contains("clear");
+							}
+							catch (Exception)
+							{
+							}
+						}
 						try
 						{
-							SandBar.Import(store);
+							if (darner) Darner.Import(store); else if (!larp) SandBar.Import(store);
 							panel.Fill();
 						}
 						catch (Exception)
@@ -2839,7 +3483,7 @@ namespace Foxhound
 						{
 						}
 						MainForm mainForm = this;
-						string text3 = (cancelled ? "Cancelled." : (flag2 ? "Restarting with the F1 menu's settings..." : (sandbarShown ? ("The title ended (code " + num + ").") : ("SandBar stopped before the game started: see " + Path.GetFileName(logFile) + " under Logs."))));
+						string text3 = (cancelled ? "Cancelled." : (flag2 ? "Restarting with the F1 menu's settings..." : (sandbarShown ? ("The title ended (code " + num + ").") : (engineName + " stopped before the game started: see " + Path.GetFileName(logFile) + " under Logs."))));
 						mainForm.BackToLauncher(text3);
 						if (flag2)
 						{
@@ -2857,7 +3501,7 @@ namespace Foxhound
 			}
 			catch (Exception ex5)
 			{
-				BackToLauncher("SandBar could not be started: " + ex5.Message);
+				BackToLauncher(engineName + " could not be started: " + ex5.Message);
 				return;
 			}
 			game = p;
@@ -2910,7 +3554,7 @@ namespace Foxhound
 		{
 			try
 			{
-				using (ManagementObjectSearcher managementObjectSearcher = new ManagementObjectSearcher("SELECT ProcessId, CommandLine FROM Win32_Process WHERE Name = 'victory.exe'"))
+				using (ManagementObjectSearcher managementObjectSearcher = new ManagementObjectSearcher("SELECT ProcessId, CommandLine FROM Win32_Process WHERE Name = 'victory.exe' OR Name = 'darner.exe'"))
 				{
 					foreach (ManagementObject item in managementObjectSearcher.Get())
 					{

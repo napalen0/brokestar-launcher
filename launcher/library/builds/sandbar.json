@@ -1,0 +1,115 @@
+{
+  "engine": "sandbar",
+  "build": "VIctory-SandBar 0.3.0 (e8d65e5)",
+  "rules": [
+    {
+      "id": "rt-fg",
+      "if": ["lx_rt=on"],
+      "block": { "lx_fg": ["fsr2", "dlss2", "dlss3", "dlss4", "dlss5", "dlss6"] },
+      "why": {
+        "ru": "Генерация кадров не работает вместе с трассировкой лучей.",
+        "en": "Frame generation does not work with ray tracing."
+      }
+    },
+    {
+      "id": "dlss-files",
+      "if": ["!dlss"],
+      "block": { "lx_upscaler": ["dlss"] },
+      "why": {
+        "ru": "Нужны видеокарта NVIDIA и файлы NVIDIA Streamline/DLSS (папка streamline рядом с лаунчером).",
+        "en": "Needs an NVIDIA card and NVIDIA's Streamline/DLSS files (a streamline folder beside the launcher)."
+      }
+    },
+    {
+      "id": "series-s-native",
+      "if": ["lx_console=series-s"],
+      "block": { "lx_upscaler": ["native"] },
+      "why": {
+        "ru": "В SandBar на Series S без DLSS кадр масштабирует FSR игры.",
+        "en": "In SandBar, Series S without DLSS is upscaled by the game's FSR."
+      }
+    },
+    {
+      "id": "series-x-fsr",
+      "if": ["lx_console=series-x"],
+      "block": { "lx_upscaler": ["fsr"] },
+      "why": {
+        "ru": "FSR игры есть только у Series S; на Series X — свой апскейлер игры («Отключен»).",
+        "en": "Only Series S upscales through the game's FSR; Series X uses the game's own upscaler (Off)."
+      }
+    },
+    {
+      "id": "quality-dlss",
+      "if": ["lx_upscaler!=dlss"],
+      "block": { "lx_quality": ["dlaa", "balanced", "performance", "ultra"] },
+      "why": {
+        "ru": "Без DLSS SandBar рисует кадр в родном размере консоли (Quality).",
+        "en": "Without DLSS, SandBar renders at the console's own size (Quality)."
+      }
+    },
+    {
+      "id": "series-s-dlaa",
+      "if": ["lx_console=series-s", "lx_upscaler=dlss"],
+      "block": { "lx_quality": ["dlaa"] },
+      "why": {
+        "ru": "У SandBar на Series S нет DLAA (кадр больше 720 строк).",
+        "en": "SandBar has no DLAA on Series S (no render above 720 lines)."
+      }
+    },
+    {
+      "id": "model-dlss",
+      "if": ["lx_upscaler!=dlss"],
+      "block": { "lx_model": ["F", "E", "K", "L", "M", "J"] },
+      "why": { "ru": "Модель выбирается только для DLSS.", "en": "The model applies to DLSS only." }
+    },
+    {
+      "id": "fg-dlss",
+      "if": ["lx_upscaler!=dlss"],
+      "block": { "lx_fg": ["fsr2", "dlss2", "dlss3", "dlss4", "dlss5", "dlss6"] },
+      "why": {
+        "ru": "SandBar генерирует кадры только вместе с DLSS.",
+        "en": "SandBar generates frames together with DLSS only."
+      }
+    },
+    {
+      "id": "fsr-fg-files",
+      "if": ["!fsr_fg_files"],
+      "block": { "lx_fg": ["fsr2"] },
+      "why": { "ru": "Нет файлов AMD FidelityFX (папка fidelityfx рядом с лаунчером).", "en": "AMD's FidelityFX files are missing (a fidelityfx folder beside the launcher)." }
+    },
+    {
+      "id": "dlss-fg-nvidia",
+      "if": ["!nvidia"],
+      "block": { "lx_fg": ["dlss2", "dlss3", "dlss4", "dlss5", "dlss6"] },
+      "why": { "ru": "Генерация кадров DLSS — только на видеокартах NVIDIA.", "en": "DLSS frame generation needs an NVIDIA card." }
+    },
+    {
+      "id": "fg-native-2x",
+      "if": ["nvidia", "!fg_native", "!mfg_unlocker"],
+      "block": { "lx_fg": ["dlss2", "dlss3", "dlss4", "dlss5", "dlss6"] },
+      "why": {
+        "ru": "Сама DLSS генерирует кадры только на RTX 40 и 50; для этой видеокарты нужен MFG Unlocker из папки SandBar.",
+        "en": "DLSS generates frames by itself on RTX 40 and 50 only; this card needs SandBar's MFG Unlocker."
+      }
+    },
+    {
+      "id": "fg-native-mfg",
+      "if": ["nvidia", "fg_native", "!rtx50", "!mfg_unlocker"],
+      "block": { "lx_fg": ["dlss3", "dlss4", "dlss5", "dlss6"] },
+      "why": {
+        "ru": "3×–6× сама DLSS делает только на RTX 50; для большего нужен MFG Unlocker.",
+        "en": "DLSS makes 3x-6x by itself on RTX 50 only; more needs the MFG Unlocker."
+      }
+    }
+  ],
+  "notes": [],
+  "fallback": {
+    "lx_upscaler": ["native", "fsr", "dlss"],
+    "lx_quality": ["quality", "performance", "balanced", "ultra", "dlaa"],
+    "lx_fg": ["off"],
+    "lx_model": ["auto"]
+  },
+  "hidden": ["lx_vignette", "lx_blur", "lx_smooth"],
+  "unsupported": {},
+  "game": {}
+}

@@ -108,11 +108,13 @@ namespace Foxhound
 			}
 		};
 
-		private static readonly string[] Governed = new string[27]
+		private static readonly string[] Governed = new string[]
 		{
 			"LEONIDA_UI_CONSOLE", "LEONIDA_UI_UPSCALER", "LEONIDA_UI_QUALITY", "LEONIDA_UI_FG", "LEONIDA_UI_FPS", "LEONIDA_UI_ADVANCED", "LEONIDA_DLSS_PRESET", "LEONIDA_BVH_BUILDER", "LEONIDA_FULLSCREEN", "LEONIDA_PANEL",
 			"LEONIDA_FPS_LINE", "LEONIDA_VIPATCH_NO_VIGNETTE", "LEONIDA_MENU_SMOOTH_MOTION", "LEONIDA_PIPELINE_WAIT_MS", "LEONIDA_UPSCALE", "LEONIDA_RENDER_SCALE", "LEONIDA_RENDER_SCALE_MIN", "LEONIDA_FRAME_GEN", "LEONIDA_FSR_FRAMEGEN", "LEONIDA_MENU_CONSOLE",
-			"LEONIDA_OWN_UPSCALER", "LEONIDA_FSR_UPSCALER", "LEONIDA_FPS_CAP", "LEONIDA_DLSS_SHARPNESS", "LEONIDA_OUTPUT", "LEONIDA_TITLE_30", "LEONIDA_MFG_UNLOCKER"
+			"LEONIDA_OWN_UPSCALER", "LEONIDA_FSR_UPSCALER", "LEONIDA_FPS_CAP", "LEONIDA_DLSS_SHARPNESS", "LEONIDA_OUTPUT", "LEONIDA_TITLE_30", "LEONIDA_MFG_UNLOCKER",
+			// The launcher's own (Dark areas, the language, the log): never left in the menu's file.
+			"LEONIDA_AMBIENT", "LEONIDA_LOCALE", "BROKESTAR_MP_LANG", "LEONIDA_LOG", "LEONIDA_RELAUNCH_FLAG"
 		};
 
 		public static string Dir(Store s)
@@ -140,7 +142,7 @@ namespace Foxhound
 
 		public static bool Chosen(Store s)
 		{
-			return There(s) && s.Get("engine", "leonida") != "sandbar";
+			return There(s) && s.Get("engine", "leonida") != "sandbar" && !Darner.Chosen(s);
 		}
 
 		public static string CacheDir(Store s)
@@ -302,200 +304,300 @@ namespace Foxhound
 			}
 		}
 
+		// The settings' values a build cannot take now, from its description (Rules.cs, library\builds\<engine>.json).
+		// strict is kept for callers from before the rules: both ways are the same now.
 		public static List<string> Unavailable(Store s, Card card, string key, bool strict = false)
 		{
-			if (SandBar.Chosen(s))
-			{
-				return UnavailableSandBar(s, card, key, strict);
-			}
-			List<string> list = new List<string>();
-			string text = Get(s, "lx_console");
-			string text2 = Effective(s, card, "lx_upscaler");
-			bool flag = Settings.DlssUsable(s, card);
-			bool flag2 = Settings.MfgUnlockerThere();
-			switch (key)
-			{
-			case "lx_upscaler":
-				if (!flag)
-				{
-					list.Add("dlss");
-				}
-				if (text == "series-x")
-				{
-					list.Add("fsr");
-				}
-				break;
-			case "lx_quality":
-			{
-				if (!(text2 == "fsr"))
-				{
-					break;
-				}
-				string[] array = Values(key);
-				foreach (string text3 in array)
-				{
-					if (text3 != "quality")
-					{
-						list.Add(text3);
-					}
-				}
-				break;
-			}
-			case "lx_model":
-			{
-				if (!(text2 != "dlss"))
-				{
-					break;
-				}
-				string[] array = Values(key);
-				foreach (string text4 in array)
-				{
-					if (text4 != "auto")
-					{
-						list.Add(text4);
-					}
-				}
-				break;
-			}
-			case "lx_fg":
-			{
-				bool flag3 = Get(s, "lx_rt") == "on";
-				bool flag4 = strict && text2 == "fsr";
-				if (flag3 || flag4 || !Settings.FsrThere())
-				{
-					list.Add("fsr2");
-				}
-				for (int i = 2; i <= 6; i++)
-				{
-					bool flag5 = card.FgNative && (i == 2 || card.Rtx50);
-					if (flag3 || flag4 || !card.Nvidia || !flag || (!flag5 && !flag2))
-					{
-						list.Add("dlss" + i);
-					}
-				}
-				break;
-			}
-			}
-			return list;
+			return new List<string>(BlockedBy(s, card, key).Keys);
 		}
 
-		private static List<string> UnavailableSandBar(Store s, Card card, string key, bool strict)
+		// Each value of key a rule takes away now, with that rule.
+		// (In a batch: the description and the facts read once for the whole question.)
+		public static Dictionary<string, Rules.Rule> BlockedBy(Store s, Card card, string key)
 		{
-			List<string> list = new List<string>();
-			string text = Get(s, "lx_console");
-			string text2 = Effective(s, card, "lx_upscaler");
-			bool flag = Settings.DlssUsable(s, card);
-			switch (key)
+			using (Rules.Batch.Open(s, card))
 			{
-			case "lx_upscaler":
-				if (!flag)
+				return BlockedByIn(s, card, key);
+			}
+		}
+
+		private static Dictionary<string, Rules.Rule> BlockedByIn(Store s, Card card, string key)
+		{
+			Rules rules = Rules.Of(s);
+			Dictionary<string, bool> facts = Rules.FactsOf(s, card);
+			return rules.Blocked(key, AllValues(key, card), facts, (string k) => Effective(s, card, k));
+		}
+
+		// The values of a setting: the Graphics page's own (lx_*), else the option's (ambient, textures, ...).
+		public static string[] AllValues(string key, Card card)
+		{
+			string[] values = Values(key);
+			if (values != null)
+			{
+				return values;
+			}
+			Opt opt = Array.Find(Settings.Options(card), (Opt o) => o.Key == key);
+			return (opt != null) ? opt.Values : null;
+		}
+
+		// Why each greyed value is greyed, in the launcher's language.
+		// (In a batch: the description and the facts read once for the whole question.)
+		public static Dictionary<string, string> Reasons(Store s, Card card, string key)
+		{
+			using (Rules.Batch.Open(s, card))
+			{
+				return ReasonsIn(s, card, key);
+			}
+		}
+
+		private static Dictionary<string, string> ReasonsIn(Store s, Card card, string key)
+		{
+			string language = s.Get("launcher_language", "");
+			Dictionary<string, string> reasons = new Dictionary<string, string>();
+			foreach (KeyValuePair<string, Rules.Rule> kv in BlockedBy(s, card, key))
+			{
+				reasons[kv.Key] = Rules.Text(kv.Value.Why, language);
+			}
+			return reasons;
+		}
+
+		// The build's quiet notes for a setting as it is now (what a choice costs).
+		// (In a batch: the description and the facts read once for the whole question.)
+		public static List<string> NotesFor(Store s, Card card, string key)
+		{
+			using (Rules.Batch.Open(s, card))
+			{
+				return NotesForIn(s, card, key);
+			}
+		}
+
+		private static List<string> NotesForIn(Store s, Card card, string key)
+		{
+			Rules rules = Rules.Of(s);
+			return rules.NotesFor(key, Effective(s, card, key), s.Get("launcher_language", ""), Rules.FactsOf(s, card), (string k) => Effective(s, card, k));
+		}
+
+		// The value a setting is used with: the one chosen, unless the build cannot take it now; then the first of the
+		// build's fallbacks for it that it can take (else the first of its values that it can).
+		[ThreadStatic]
+		private static HashSet<string> resolving;
+
+		// (In a batch: the description and the facts read once for the whole question.)
+		public static string Effective(Store s, Card card, string key)
+		{
+			using (Rules.Batch.Open(s, card))
+			{
+				return EffectiveIn(s, card, key);
+			}
+		}
+
+		private static string EffectiveIn(Store s, Card card, string key)
+		{
+			string text = key.StartsWith("lx_", StringComparison.Ordinal) ? Get(s, key) : s.Get(key, "");
+			if (resolving == null)
+			{
+				resolving = new HashSet<string>();
+			}
+			// A description whose rules lead back to the setting asked about: that setting as chosen.
+			if (!resolving.Add(key))
+			{
+				return text;
+			}
+			try
+			{
+				Dictionary<string, Rules.Rule> blocked = BlockedBy(s, card, key);
+				if (!blocked.ContainsKey(text))
 				{
-					list.Add("dlss");
+					return text;
 				}
-				list.Add((text == "series-s") ? "native" : "fsr");
-				break;
-			case "lx_quality":
-				if (text2 != "dlss")
+				string[] fallback;
+				Rules rules = Rules.Of(s);
+				if (rules.Fallback.TryGetValue(key, out fallback))
 				{
-					string[] array = Values(key);
-					foreach (string text3 in array)
+					foreach (string v in fallback)
 					{
-						if (text3 != "quality")
+						if (!blocked.ContainsKey(v))
 						{
-							list.Add(text3);
+							return v;
 						}
 					}
 				}
-				else if (text == "series-s")
+				string[] all = AllValues(key, card);
+				if (all != null)
 				{
-					list.Add("dlaa");
-				}
-				break;
-			case "lx_model":
-			{
-				if (!(text2 != "dlss"))
-				{
-					break;
-				}
-				string[] array = Values(key);
-				foreach (string text4 in array)
-				{
-					if (text4 != "auto")
+					foreach (string v in all)
 					{
-						list.Add(text4);
+						if (!blocked.ContainsKey(v))
+						{
+							return v;
+						}
 					}
 				}
-				break;
+				return text;
 			}
-			case "lx_fg":
+			finally
 			{
-				bool flag2 = Get(s, "lx_rt") == "on";
-				bool flag3 = (strict ? (text2 != "dlss") : (!flag));
-				if (flag2 || flag3 || !Settings.FsrThere())
-				{
-					list.Add("fsr2");
-				}
-				for (int i = 2; i <= 6; i++)
-				{
-					bool flag4 = card.FgNative && (i == 2 || card.Rtx50);
-					if (flag2 || flag3 || !card.Nvidia || (!flag4 && !SandBar.MfgThere(s)))
-					{
-						list.Add("dlss" + i);
-					}
-				}
-				break;
+				resolving.Remove(key);
 			}
-			}
-			return list;
 		}
 
-		public static string Effective(Store s, Card card, string key)
+		// What the rules changed: each other setting whose value moved, as a line for the status bar.
+		private static List<string> Moved(Store s, Card card, Dictionary<string, string> before, string except)
 		{
-			string text = Get(s, key);
-			switch (key)
+			List<string> lines = new List<string>();
+			foreach (string key in Keys)
 			{
-			case "lx_upscaler":
-			{
-				bool flag = Get(s, "lx_console") == "series-x";
-				if (text == "dlss" && !Settings.DlssUsable(s, card))
+				string was;
+				if (key == except || !key.StartsWith("lx_", StringComparison.Ordinal) || !before.TryGetValue(key, out was))
 				{
-					if (flag)
-					{
-						text = "native";
-					}
-					else
-					{
-						text = (SandBar.Chosen(s) ? "fsr" : "native");
-					}
+					continue;
 				}
-				if (text == "fsr" && flag)
+				string now = Effective(s, card, key);
+				if (now == was)
 				{
-					return "native";
+					continue;
 				}
-				if (text == "native" && !flag && SandBar.Chosen(s))
+				string[] names = Names(s, card, key);
+				int at = Array.IndexOf(Values(key), now);
+				string reason = "";
+				Rules.Rule rule;
+				// Why the old value went: the rule that takes it away now.
+				if (BlockedBy(s, card, key).TryGetValue(was, out rule))
 				{
-					return "fsr";
+					reason = Rules.Text(rule.Why, s.Get("launcher_language", ""));
 				}
-				return text;
+				lines.Add((Title(s, key) ?? key) + ": " + ((at >= 0) ? names[at] : now) + ((reason.Length > 0) ? (" — " + reason) : ""));
 			}
-			case "lx_quality":
+			return lines;
+		}
+
+		private static Dictionary<string, string> Snapshot(Store s, Card card)
+		{
+			Dictionary<string, string> d = new Dictionary<string, string>();
+			foreach (string key in Keys)
 			{
-				string text2 = Effective(s, card, "lx_upscaler");
-				if (text2 == "fsr" || (SandBar.Chosen(s) && text2 != "dlss"))
+				if (key.StartsWith("lx_", StringComparison.Ordinal))
 				{
-					return "quality";
+					d[key] = Effective(s, card, key);
 				}
-				if (SandBar.Chosen(s) && text == "dlaa" && Get(s, "lx_console") == "series-s")
-				{
-					return "quality";
-				}
-				return text;
 			}
-			case "lx_fg":
-			case "lx_model":
-				return Unavailable(s, card, key, true).Contains(text) ? Values(key)[0] : text;
-			default:
-				return text;
+			return d;
+		}
+
+		// (In a batch: the description and the facts read once for the whole question.)
+		public static bool Normalize(Store s, Card card)
+		{
+			using (Rules.Batch.Open(s, card))
+			{
+				return NormalizeIn(s, card);
+			}
+		}
+
+		private static bool NormalizeIn(Store s, Card card)
+		{
+			bool result = false;
+			for (int i = 0; i < 3; i++)
+			{
+				string[] keys = Keys;
+				foreach (string text in keys)
+				{
+					if (text.StartsWith("lx_", StringComparison.Ordinal))
+					{
+						string text2 = Effective(s, card, text);
+						if (s.Get(text, "") != text2)
+						{
+							s.Set(text, text2);
+							result = true;
+						}
+					}
+				}
+			}
+			return result;
+		}
+
+		// A choice from the Graphics page. A value the build cannot take now is refused; the latest choice wins over the
+		// others, which fall back as the build's description says. Returns a line for each other setting that moved.
+		// (In a batch: the description and the facts read once for the whole question.)
+		public static List<string> Pick(Store s, Card card, string key, string value)
+		{
+			using (Rules.Batch.Open(s, card))
+			{
+				return PickIn(s, card, key, value);
+			}
+		}
+
+		private static List<string> PickIn(Store s, Card card, string key, string value)
+		{
+			List<string> moved = new List<string>();
+			string[] array = Values(key);
+			if (array == null || Array.IndexOf(array, value) < 0 || Unavailable(s, card, key).Contains(value))
+			{
+				return moved;
+			}
+			Dictionary<string, string> before = Snapshot(s, card);
+			s.Set(key, value);
+			Normalize(s, card);
+			moved = Moved(s, card, before, key);
+			s.Save();
+			return moved;
+		}
+
+		// Values the game's F1 menu saved win over the launcher's older ones: where one of them is taken away by a rule
+		// whose condition is a setting the menu did not save, that setting is moved to a fallback the rule does not hold
+		// for (the game's ray tracing switched off for frame generation chosen in the game, not the other way round).
+		// (In a batch: the description and the facts read once for the whole question.)
+		private static void Prefer(Store s, Card card, ICollection<string> fresh)
+		{
+			using (Rules.Batch.Open(s, card))
+			{
+				PreferIn(s, card, fresh);
+			}
+		}
+
+		private static void PreferIn(Store s, Card card, ICollection<string> fresh)
+		{
+			Rules rules = Rules.Of(s);
+			Dictionary<string, bool> facts = Rules.FactsOf(s, card);
+			for (int pass = 0; pass < 3; pass++)
+			{
+				foreach (string key in fresh)
+				{
+					string value = Get(s, key);
+					Rules.Rule rule;
+					if (!BlockedBy(s, card, key).TryGetValue(value, out rule))
+					{
+						continue;
+					}
+					foreach (string clause in rule.If)
+					{
+						int eq = clause.IndexOf('=');
+						if (eq <= 0)
+						{
+							continue;
+						}
+						string other = clause.Substring(0, (clause[eq - 1] == '!') ? (eq - 1) : eq).Trim();
+						string[] options = Values(other);
+						if (options == null || fresh.Contains(other))
+						{
+							continue;
+						}
+						string[] order;
+						if (!rules.Fallback.TryGetValue(other, out order))
+						{
+							order = options;
+						}
+						foreach (string v in order)
+						{
+							string was = Get(s, other);
+							s.Set(other, v);
+							if (!Rules.Holds(clause, facts, (string k) => Effective(s, card, k)))
+							{
+								break;
+							}
+							s.Set(other, was);
+						}
+					}
+				}
 			}
 		}
 
@@ -811,69 +913,6 @@ namespace Foxhound
 			return dictionary;
 		}
 
-		public static bool Normalize(Store s, Card card)
-		{
-			bool result = false;
-			for (int i = 0; i < 3; i++)
-			{
-				string[] keys = Keys;
-				foreach (string text in keys)
-				{
-					if (text.StartsWith("lx_", StringComparison.Ordinal))
-					{
-						string text2 = Effective(s, card, text);
-						if (s.Get(text, "") != text2)
-						{
-							s.Set(text, text2);
-							result = true;
-						}
-					}
-				}
-			}
-			return result;
-		}
-
-		public static void Pick(Store s, Card card, string key, string value)
-		{
-			string[] array = Values(key);
-			if (array == null || Array.IndexOf(array, value) < 0 || Unavailable(s, card, key).Contains(value))
-			{
-				return;
-			}
-			s.Set(key, value);
-			if (key == "lx_rt" && value == "on")
-			{
-				s.Set("lx_fg", "off");
-			}
-			if (key == "lx_fg" && value != "off")
-			{
-				string text = Effective(s, card, "lx_upscaler");
-				bool flag = Settings.DlssUsable(s, card);
-				if (SandBar.Chosen(s) && text != "dlss" && flag)
-				{
-					s.Set("lx_upscaler", "dlss");
-				}
-				else if (!SandBar.Chosen(s) && text == "fsr")
-				{
-					s.Set("lx_upscaler", flag ? "dlss" : "native");
-				}
-			}
-			Normalize(s, card);
-			if (key == "lx_upscaler" && value == "fsr")
-			{
-				s.Set("lx_quality", "quality");
-			}
-			if (key == "lx_upscaler" && (value == "fsr" || (SandBar.Chosen(s) && value != "dlss")) && Get(s, "lx_fg") != "off")
-			{
-				s.Set("lx_fg", "off");
-			}
-			if (key == "lx_console" && value == "series-x" && Get(s, "lx_upscaler") == "fsr")
-			{
-				s.Set("lx_upscaler", "native");
-			}
-			s.Save();
-		}
-
 		public static string Recommend(Store s, Card card)
 		{
 			bool flag = Ru(s);
@@ -964,17 +1003,119 @@ namespace Foxhound
 				list3.Add("LEONIDA_BROKESTAR=1");
 				File.WriteAllText(path, string.Join("\r\n", list3.ToArray()) + "\r\n", new UTF8Encoding(false));
 			}
+			// The game was started with the file in place: if it is gone afterwards, the menu's RESET emptied it.
+			if (s.Get("leonida_menu_marked", "") != "1")
+			{
+				s.Set("leonida_menu_marked", "1");
+				s.Save();
+			}
 		}
 
-		public static void ImportMenu(Store s)
+		// The heading of the lines of the Extra box that came from the game's F1 menu (its testing switches and the
+		// graphics card): they go to the game with every start, as the menu's file did, and are seen and changed there.
+		public const string F1Heading = "# F1";
+
+		private static string ExtraKey(string line)
+		{
+			string t = line.Trim();
+			int eq = t.IndexOf('=');
+			if (eq <= 0 || t.StartsWith("#", StringComparison.Ordinal))
+			{
+				return null;
+			}
+			string k = t.Substring(0, eq).Trim().ToUpperInvariant();
+			if (k.StartsWith("VICTORY_", StringComparison.Ordinal))
+			{
+				k = k.Substring(8);
+			}
+			if (k.StartsWith("LEONIDA_", StringComparison.Ordinal))
+			{
+				k = k.Substring(8);
+			}
+			return k;
+		}
+
+		// One value from the menu into the Extra box: in place where the box has that setting, else under the F1 heading.
+		public static void SetExtra(Store s, string variable, string value)
+		{
+			List<string> lines = new List<string>(s.Get("extra", "").Replace("\r", "").Split('\n'));
+			if (lines.Count == 1 && lines[0].Length == 0)
+			{
+				lines.Clear();
+			}
+			string key = ExtraKey(variable + "=");
+			string line = variable + "=" + value;
+			int at = lines.FindIndex((string l) => ExtraKey(l) == key);
+			if (at >= 0)
+			{
+				lines[at] = line;
+			}
+			else
+			{
+				int heading = lines.IndexOf(F1Heading);
+				if (heading < 0)
+				{
+					while (lines.Count > 0 && lines[lines.Count - 1].Trim().Length == 0)
+					{
+						lines.RemoveAt(lines.Count - 1);
+					}
+					lines.Add(F1Heading);
+					lines.Add(line);
+				}
+				else
+				{
+					int end = heading + 1;
+					while (end < lines.Count && ExtraKey(lines[end]) != null)
+					{
+						end++;
+					}
+					lines.Insert(end, line);
+				}
+			}
+			s.Set("extra", string.Join("\n", lines.ToArray()));
+		}
+
+		// The menu's RESET: the lines under the F1 heading go (the rest of the box is the player's own).
+		public static bool DropF1Extras(Store s)
+		{
+			List<string> lines = new List<string>(s.Get("extra", "").Replace("\r", "").Split('\n'));
+			int heading = lines.IndexOf(F1Heading);
+			if (heading < 0)
+			{
+				return false;
+			}
+			int end = heading + 1;
+			while (end < lines.Count && ExtraKey(lines[end]) != null)
+			{
+				end++;
+			}
+			lines.RemoveRange(heading, end - heading);
+			s.Set("extra", string.Join("\n", lines.ToArray()).Trim('\n'));
+			return true;
+		}
+
+		// What the game's F1 menu saved, into the launcher: its Graphics page's settings (LEONIDA_UI_* and the others it
+		// governs) into the launcher's own, where they win over the launcher's older choices (Prefer); everything else
+		// it saved (testing switches, the card) into the Extra box under the F1 heading. The file keeps only its mark,
+		// so the launcher's values are what the next start (and the menu, which shows them) begins with.
+		// Returns whether the launcher's settings or Extra box changed.
+		public static bool ImportMenu(Store s, Card card)
 		{
 			string path = MenuFile(s);
 			if (!File.Exists(path))
 			{
-				return;
+				if (s.Get("leonida_menu_marked", "") != "1")
+				{
+					return false;
+				}
+				s.Set("leonida_menu_marked", "");
+				bool dropped = DropF1Extras(s);
+				s.Save();
+				return dropped;
 			}
 			List<string> list = new List<string>();
 			Dictionary<string, string> dictionary = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+			List<KeyValuePair<string, string>> others = new List<KeyValuePair<string, string>>();
 			string[] array = File.ReadAllLines(path);
 			foreach (string text in array)
 			{
@@ -984,14 +1125,14 @@ namespace Foxhound
 				{
 					dictionary[text2] = text.Substring(num + 1).Trim();
 				}
+				else if (text2.StartsWith("LEONIDA_", StringComparison.Ordinal) && text2 != "LEONIDA_BROKESTAR")
+				{
+					others.Add(new KeyValuePair<string, string>(text2, text.Substring(num + 1).Trim()));
+				}
 				else if (text.Trim().Length > 0)
 				{
 					list.Add(text);
 				}
-			}
-			if (dictionary.Count == 0)
-			{
-				return;
 			}
 			bool flag = list.Exists((string l) => l.StartsWith("LEONIDA_BROKESTAR=", StringComparison.Ordinal));
 			foreach (string key in dictionary.Keys)
@@ -1003,13 +1144,26 @@ namespace Foxhound
 			}
 			if (!flag)
 			{
+				// A file of the menu from before the launcher (no mark): its settings are not the launcher's to take,
+				// and the ones it governs go (as before); the rest stays in the file for play.ps1.
 				dictionary.Clear();
+				foreach (KeyValuePair<string, string> kv in others)
+				{
+					list.Add(kv.Key + "=" + kv.Value);
+				}
+				others.Clear();
 			}
+			if (dictionary.Count == 0 && others.Count == 0)
+			{
+				return false;
+			}
+			List<string> fresh = new List<string>();
 			Action<string, string> action = (string key, string value2) =>
 			{
 				if (Array.IndexOf(Values(key), value2) >= 0)
 				{
 					s.Set(key, value2);
+					fresh.Add(key);
 				}
 			};
 			string value;
@@ -1065,10 +1219,23 @@ namespace Foxhound
 			{
 				action("lx_wait", value);
 			}
-			if (Get(s, "lx_rt") == "on")
+			if (dictionary.TryGetValue("LEONIDA_AMBIENT", out value))
 			{
-				s.Set("lx_fg", "off");
+				// The menu's stand-in light, as the launcher's "Dark areas" (0.6 ... 1.6); 1 is 1.0. Off (0) has no place
+				// there (shade goes black without rays): left to the launcher's.
+				string ambient = (value == "1") ? "1.0" : value;
+				string[] levels = AllValues("ambient", card);
+				if (levels != null && Array.IndexOf(levels, ambient) >= 0)
+				{
+					s.Set("ambient", ambient);
+				}
 			}
+			foreach (KeyValuePair<string, string> kv in others)
+			{
+				SetExtra(s, kv.Key, kv.Value);
+			}
+			Prefer(s, card, fresh);
+			Normalize(s, card);
 			s.Save();
 			try
 			{
@@ -1077,6 +1244,7 @@ namespace Foxhound
 			catch (Exception)
 			{
 			}
+			return true;
 		}
 
 		public static int MfgMultiplier(Store s, Card card)
@@ -1201,7 +1369,7 @@ namespace Foxhound
 			{
 				list2.Add("-MotionBlur");
 			}
-			if (Get(s, "lx_smooth") == "off")
+			if (Effective(s, card, "lx_smooth") == "off")
 			{
 				list2.Add("-NoSmoothMotion");
 			}
@@ -1225,11 +1393,32 @@ namespace Foxhound
 			{
 				list2.Add("-DlssDir " + Q(text7));
 			}
-			if (s.Get("log", "full") == "full")
+			// The layer's log always goes to its file (without -Log every line of it went into the launcher's start
+			// log); "Warnings only" is its level there.
+			list2.Add("-Log");
+			if (s.Get("log", "full") == "warn")
 			{
-				list2.Add("-Log");
+				dictionary["LEONIDA_LOG"] = "warn";
 			}
-			dictionary["LEONIDA_AMBIENT"] = s.Get("ambient", "0.8");
+			// The stand-in light, with the rays off only: -RayTracing sets it to 0 (the title's own rays light the
+			// picture), and a value here in -More would win over that and lay the stand-in over the real light.
+			if (Get(s, "lx_rt") != "on")
+			{
+				dictionary["LEONIDA_AMBIENT"] = s.Get("ambient", "0.8");
+			}
+			// The launcher's language: the game's own (LEONIDA_LOCALE, what GetUserDefaultLocaleName tells the title,
+			// one of the game's languages by the build's description) and Brokestar's multiplayer interface
+			// (BROKESTAR_MP_LANG, ISO 639-1). Without a language chosen the game keeps Windows'.
+			string language = s.Get("launcher_language", "");
+			if (language.Length > 0)
+			{
+				string locale = Rules.For(s).GameLocale(language);
+				if (locale.Length > 0)
+				{
+					dictionary["LEONIDA_LOCALE"] = locale;
+				}
+				dictionary["BROKESTAR_MP_LANG"] = language.Split('-')[0].ToLowerInvariant();
+			}
 			if (s.Get("textures", "auto") == "ondemand")
 			{
 				dictionary["LEONIDA_LEVELS_ON_DEMAND"] = "1";

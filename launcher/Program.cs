@@ -31,7 +31,7 @@ namespace Foxhound
 				}
 				if (!createdNew)
 				{
-					MessageBox.Show("Brokestar Launcher is running already (press F1 in the game for its settings).", "Brokestar Launcher", MessageBoxButtons.OK, MessageBoxIcon.Asterisk);
+					MessageBox.Show("Brokestar Launcher is running already (press F10 in the game for its settings).", "Brokestar Launcher", MessageBoxButtons.OK, MessageBoxIcon.Asterisk);
 					return;
 				}
 				Updater.CleanUp(Path.GetDirectoryName(Application.ExecutablePath));

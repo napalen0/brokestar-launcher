@@ -1,0 +1,185 @@
+{
+  "engine": "leonida",
+  "build": "Leonida Continued d3d12 (ProjectLeonida/mandy) with the Brokestar patches, 2026-12-03",
+  "rules": [
+    {
+      "id": "rt-fg",
+      "if": ["lx_rt=on"],
+      "block": { "lx_fg": ["fsr2", "dlss2", "dlss3", "dlss4", "dlss5", "dlss6"] },
+      "why": {
+        "ru": "Не работает вместе с трассировкой лучей: скрипт запуска выключает генерацию кадров (вместе выходило 0,1 кадра в секунду).",
+        "en": "Does not work with ray tracing: the start script turns frame generation off (together they ran at 0.1 frames a second)."
+      },
+      "source": "scripts/play-nvidia.ps1: LEONIDA_BVH_BUILDER=1 removes LEONIDA_FRAME_GEN and LEONIDA_FSR_FRAMEGEN"
+    },
+    {
+      "id": "rt-ambient",
+      "if": ["lx_rt=on"],
+      "block": { "ambient": ["*"] },
+      "why": {
+        "ru": "С трассировкой лучей свет в тенях и комнатах считает сама игра: замена, которую настраивает этот ползунок, выключена.",
+        "en": "With ray tracing the game lights shade and rooms itself: the stand-in this slider sets is off."
+      },
+      "source": "scripts/play-nvidia.ps1: -RayTracing sets LEONIDA_AMBIENT=0 (crates/leonida-gpu/src/ambient.rs)"
+    },
+    {
+      "id": "dlss-files",
+      "if": ["!dlss"],
+      "block": { "lx_upscaler": ["dlss"] },
+      "why": {
+        "ru": "Нужны видеокарта NVIDIA и файлы NVIDIA Streamline/DLSS (папка streamline рядом с лаунчером или путь в «Основных»).",
+        "en": "Needs an NVIDIA card and NVIDIA's Streamline/DLSS files (a streamline folder beside the launcher, or its path under General)."
+      },
+      "source": "scripts/play-nvidia.ps1: without nvngx_dlss.dll the picture is stretched instead"
+    },
+    {
+      "id": "fsr-series-x",
+      "if": ["lx_console=series-x"],
+      "block": { "lx_upscaler": ["fsr"] },
+      "why": {
+        "ru": "FSR игры есть только у Series S. На Series X игра масштабирует своим апскейлером — это пункт «Отключен».",
+        "en": "Only Series S upscales through the game's FSR. On Series X the game uses its own upscaler: that is \"Off\"."
+      },
+      "source": "scripts/play-nvidia.ps1: Series X without DLSS keeps the title's own upscaler (LEONIDA_OWN_UPSCALER)"
+    },
+    {
+      "id": "fsr-quality",
+      "if": ["lx_upscaler=fsr"],
+      "block": { "lx_quality": ["dlaa", "balanced", "performance", "ultra"] },
+      "why": {
+        "ru": "FSR игры рисует кадр в родном размере Series S, 1280×720 (Quality): других размеров её библиотека не принимает.",
+        "en": "The game's FSR renders at Series S' own 1280×720 (Quality): its library takes no other size."
+      },
+      "source": "crates/leonida-hle/src/modules/ffx.rs: maxRenderSize must be 1280x720 or 1920x1080"
+    },
+    {
+      "id": "model-dlss",
+      "if": ["lx_upscaler!=dlss"],
+      "block": { "lx_model": ["F", "E", "K", "L", "M", "J"] },
+      "why": {
+        "ru": "Модель выбирается только для DLSS.",
+        "en": "The model applies to DLSS only."
+      },
+      "source": "launcher: LEONIDA_DLSS_PRESET is passed with DLSS only (crates/leonida-gpu/src/dlss.rs)"
+    },
+    {
+      "id": "fsr-upscaler-fg",
+      "if": ["lx_upscaler=fsr"],
+      "block": { "lx_fg": ["fsr2", "dlss2", "dlss3", "dlss4", "dlss5", "dlss6"] },
+      "why": {
+        "ru": "С FSR игры не проверено: генерация кадров берёт глубину и движение из апскейла Leonida (DLSS или «Отключен»), а FSR игры работает мимо него.",
+        "en": "Not tested with the game's FSR: frame generation takes depth and motion from Leonida's upscale (DLSS or Off), and the game's FSR bypasses it."
+      },
+      "source": "crates/leonida-gpu/src/fg.rs: tag() from the DLSS upscale, tag_plain() from a stretched one; G-buffer fallback untested on this path"
+    },
+    {
+      "id": "fsr-fg-files",
+      "if": ["!fsr_fg_files"],
+      "block": { "lx_fg": ["fsr2"] },
+      "why": {
+        "ru": "Нет файлов AMD FidelityFX (папка fidelityfx рядом с лаунчером).",
+        "en": "AMD's FidelityFX files are missing (a fidelityfx folder beside the launcher)."
+      },
+      "source": "scripts/play-nvidia.ps1: FSR 3 frame generation needs amd_fidelityfx_loader_dx12.dll and amd_fidelityfx_framegeneration_dx12.dll"
+    },
+    {
+      "id": "dlss-fg-nvidia",
+      "if": ["!nvidia"],
+      "block": { "lx_fg": ["dlss2", "dlss3", "dlss4", "dlss5", "dlss6"] },
+      "why": {
+        "ru": "Генерация кадров DLSS — только на видеокартах NVIDIA.",
+        "en": "DLSS frame generation needs an NVIDIA card."
+      },
+      "source": "crates/leonida-gpu/src/fg.rs (NVIDIA Streamline)"
+    },
+    {
+      "id": "dlss-fg-files",
+      "if": ["nvidia", "!dlss"],
+      "block": { "lx_fg": ["dlss2", "dlss3", "dlss4", "dlss5", "dlss6"] },
+      "why": {
+        "ru": "Нет файлов NVIDIA Streamline (папка streamline рядом с лаунчером или путь в «Основных»).",
+        "en": "NVIDIA's Streamline files are missing (a streamline folder beside the launcher, or its path under General)."
+      },
+      "source": "scripts/play-nvidia.ps1: Frame generation needs the Streamline files: left off"
+    },
+    {
+      "id": "fg-native-2x",
+      "if": ["nvidia", "dlss", "!fg_native", "!mfg_unlocker"],
+      "block": { "lx_fg": ["dlss2", "dlss3", "dlss4", "dlss5", "dlss6"] },
+      "why": {
+        "ru": "Сама DLSS генерирует кадры только на RTX 40 и 50. Для этой видеокарты нужен MFG Unlocker (папка mfg-unlocker рядом с лаунчером).",
+        "en": "DLSS generates frames by itself on RTX 40 and 50 only. This card needs the MFG Unlocker (an mfg-unlocker folder beside the launcher)."
+      },
+      "source": "crates/leonida-gpu/src/fg.rs: load_mfg_unlocker"
+    },
+    {
+      "id": "fg-native-mfg",
+      "if": ["nvidia", "dlss", "fg_native", "!rtx50", "!mfg_unlocker"],
+      "block": { "lx_fg": ["dlss3", "dlss4", "dlss5", "dlss6"] },
+      "why": {
+        "ru": "3×–6× сама DLSS делает только на RTX 50, RTX 40 — 2×. Для большего нужен MFG Unlocker (папка mfg-unlocker рядом с лаунчером).",
+        "en": "DLSS makes 3x-6x by itself on RTX 50 only, RTX 40 makes 2x. More needs the MFG Unlocker (an mfg-unlocker folder beside the launcher)."
+      },
+      "source": "crates/leonida-gpu/src/fg.rs: load_mfg_unlocker"
+    },
+    {
+      "id": "fg-smooth",
+      "if": ["lx_fg!=off"],
+      "block": { "lx_smooth": ["on"] },
+      "why": {
+        "ru": "Smooth Motion — второй генератор кадров: при включённой генерации кадров скрипт запуска его выключает.",
+        "en": "Smooth Motion is a second frame generator: the start script turns it off while frame generation is on."
+      },
+      "source": "scripts/play-nvidia.ps1: Smooth Motion is a second frame generator: off while DLSS frame generation is on"
+    }
+  ],
+  "notes": [
+    {
+      "id": "rt-prepare",
+      "key": "lx_rt",
+      "value": "on",
+      "text": {
+        "ru": "С трассировкой у игры другой набор шейдеров: первый запуск с ней заново переводит шейдеры и готовит пайплайны.",
+        "en": "Ray tracing is another set of shaders: the first start with it translates shaders and prepares pipelines again."
+      }
+    },
+    {
+      "id": "smooth-name",
+      "key": "lx_smooth",
+      "value": "on",
+      "text": {
+        "ru": "Нужен профиль Smooth Motion в NVIDIA App для leonida_sm.exe. Под этим именем у драйвера свой кэш: первый запуск заново готовит пайплайны.",
+        "en": "Needs a Smooth Motion profile in the NVIDIA App for leonida_sm.exe. The driver keeps a cache per name: the first start prepares pipelines again."
+      }
+    },
+    {
+      "id": "series-x-dlss",
+      "key": "lx_upscaler",
+      "value": "dlss",
+      "if": ["lx_console=series-x"],
+      "text": {
+        "ru": "Series X с DLSS экспериментальный: скрипт запуска предупреждает, что мир на этом пути может быть не освещён.",
+        "en": "Series X with DLSS is experimental: the start script warns that the world may be unlit on this path."
+      }
+    }
+  ],
+  "fallback": {
+    "lx_upscaler": ["native", "dlss", "fsr"],
+    "lx_quality": ["quality", "performance", "balanced", "ultra", "dlaa"],
+    "lx_fg": ["off"],
+    "lx_model": ["auto"],
+    "lx_smooth": ["off"]
+  },
+  "hidden": [],
+  "unsupported": {
+    "controls.keys": {
+      "ru": "Leonida не читает эти назначения клавиш: у неё своя раскладка клавиатуры. Работают обзор мышью, чувствительность, инверсия и мёртвая зона.",
+      "en": "Leonida does not read these key bindings: it has its own keyboard layout. Mouse look, sensitivity, invert and the dead zone work."
+    }
+  },
+  "game": {
+    "locales": ["en-US", "en-GB", "fr-FR", "fr-CA", "de-DE", "it-IT", "ko-KR", "pl-PL", "pt-PT", "pt-BR", "ru-RU", "es-ES", "es-MX", "zh-TW", "zh-HK", "zh-SG"],
+    "locale_map": { "zh-CN": "zh-SG" },
+    "source": "MicrosoftGame.Config of 1.0.2.1 (Resource Language list); the title reads GetUserDefaultLocaleName"
+  }
+}

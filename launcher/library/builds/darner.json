@@ -1,0 +1,115 @@
+{
+  "engine": "darner",
+  "build": "Darner",
+  "rules": [
+    {
+      "id": "darner-models",
+      "if": [],
+      "block": { "lx_model": ["F", "E"] },
+      "why": {
+        "ru": "\u0412 Darner \u043d\u0435\u0442 \u043c\u043e\u0434\u0435\u043b\u0435\u0439 DLSS F \u0438 E: \u0435\u0441\u0442\u044c K, J, M \u0438 L.",
+        "en": "Darner has no DLSS models F and E: it has K, J, M and L."
+      }
+    },
+    {
+      "id": "dlss-files",
+      "if": ["!dlss"],
+      "block": { "lx_upscaler": ["dlss"] },
+      "why": {
+        "ru": "\u041d\u0443\u0436\u043d\u044b \u0432\u0438\u0434\u0435\u043e\u043a\u0430\u0440\u0442\u0430 NVIDIA \u0438 \u0444\u0430\u0439\u043b\u044b NVIDIA Streamline/DLSS (\u043f\u0430\u043f\u043a\u0430 streamline \u0440\u044f\u0434\u043e\u043c \u0441 \u043b\u0430\u0443\u043d\u0447\u0435\u0440\u043e\u043c).",
+        "en": "Needs an NVIDIA card and NVIDIA's Streamline/DLSS files (a streamline folder beside the launcher)."
+      }
+    },
+    {
+      "id": "series-s-native",
+      "if": ["lx_console=series-s"],
+      "block": { "lx_upscaler": ["native"] },
+      "why": {
+        "ru": "\u0412 Darner \u043d\u0430 Series S \u0431\u0435\u0437 DLSS \u043a\u0430\u0434\u0440 \u043c\u0430\u0441\u0448\u0442\u0430\u0431\u0438\u0440\u0443\u0435\u0442 FSR \u0438\u0433\u0440\u044b.",
+        "en": "In Darner, Series S without DLSS is upscaled by the game's FSR."
+      }
+    },
+    {
+      "id": "series-x-fsr",
+      "if": ["lx_console=series-x"],
+      "block": { "lx_upscaler": ["fsr"] },
+      "why": {
+        "ru": "FSR \u0438\u0433\u0440\u044b \u0435\u0441\u0442\u044c \u0442\u043e\u043b\u044c\u043a\u043e \u0443 Series S; \u043d\u0430 Series X \u2014 \u0441\u0432\u043e\u0439 \u0430\u043f\u0441\u043a\u0435\u0439\u043b\u0435\u0440 \u0438\u0433\u0440\u044b (\u00ab\u041e\u0442\u043a\u043b\u044e\u0447\u0435\u043d\u00bb).",
+        "en": "Only Series S upscales through the game's FSR; Series X uses the game's own upscaler (Off)."
+      }
+    },
+    {
+      "id": "quality-dlss",
+      "if": ["lx_upscaler!=dlss"],
+      "block": { "lx_quality": ["dlaa", "balanced", "performance", "ultra"] },
+      "why": {
+        "ru": "\u0411\u0435\u0437 DLSS Darner \u0440\u0438\u0441\u0443\u0435\u0442 \u043a\u0430\u0434\u0440 \u0432 \u0440\u043e\u0434\u043d\u043e\u043c \u0440\u0430\u0437\u043c\u0435\u0440\u0435 \u043a\u043e\u043d\u0441\u043e\u043b\u0438 (Quality).",
+        "en": "Without DLSS, Darner renders at the console's own size (Quality)."
+      }
+    },
+    {
+      "id": "series-s-dlaa",
+      "if": ["lx_console=series-s", "lx_upscaler=dlss"],
+      "block": { "lx_quality": ["dlaa"] },
+      "why": {
+        "ru": "\u0423 Darner \u043d\u0430 Series S \u043d\u0435\u0442 DLAA (\u043a\u0430\u0434\u0440 \u0431\u043e\u043b\u044c\u0448\u0435 720 \u0441\u0442\u0440\u043e\u043a).",
+        "en": "Darner has no DLAA on Series S (no render above 720 lines)."
+      }
+    },
+    {
+      "id": "model-dlss",
+      "if": ["lx_upscaler!=dlss"],
+      "block": { "lx_model": ["F", "E", "K", "L", "M", "J"] },
+      "why": { "ru": "\u041c\u043e\u0434\u0435\u043b\u044c \u0432\u044b\u0431\u0438\u0440\u0430\u0435\u0442\u0441\u044f \u0442\u043e\u043b\u044c\u043a\u043e \u0434\u043b\u044f DLSS.", "en": "The model applies to DLSS only." }
+    },
+    {
+      "id": "fg-dlss",
+      "if": ["lx_upscaler!=dlss"],
+      "block": { "lx_fg": ["fsr2", "dlss2", "dlss3", "dlss4", "dlss5", "dlss6"] },
+      "why": {
+        "ru": "Darner \u0433\u0435\u043d\u0435\u0440\u0438\u0440\u0443\u0435\u0442 \u043a\u0430\u0434\u0440\u044b \u0442\u043e\u043b\u044c\u043a\u043e \u0432\u043c\u0435\u0441\u0442\u0435 \u0441 DLSS.",
+        "en": "Darner generates frames together with DLSS only."
+      }
+    },
+    {
+      "id": "fsr-fg-files",
+      "if": ["!fsr_fg_files"],
+      "block": { "lx_fg": ["fsr2"] },
+      "why": { "ru": "\u041d\u0435\u0442 \u0444\u0430\u0439\u043b\u043e\u0432 AMD FidelityFX (\u043f\u0430\u043f\u043a\u0430 fidelityfx \u0440\u044f\u0434\u043e\u043c \u0441 \u043b\u0430\u0443\u043d\u0447\u0435\u0440\u043e\u043c).", "en": "AMD's FidelityFX files are missing (a fidelityfx folder beside the launcher)." }
+    },
+    {
+      "id": "dlss-fg-nvidia",
+      "if": ["!nvidia"],
+      "block": { "lx_fg": ["dlss2", "dlss3", "dlss4", "dlss5", "dlss6"] },
+      "why": { "ru": "\u0413\u0435\u043d\u0435\u0440\u0430\u0446\u0438\u044f \u043a\u0430\u0434\u0440\u043e\u0432 DLSS \u2014 \u0442\u043e\u043b\u044c\u043a\u043e \u043d\u0430 \u0432\u0438\u0434\u0435\u043e\u043a\u0430\u0440\u0442\u0430\u0445 NVIDIA.", "en": "DLSS frame generation needs an NVIDIA card." }
+    },
+    {
+      "id": "fg-native-2x",
+      "if": ["nvidia", "!fg_native", "!mfg_unlocker"],
+      "block": { "lx_fg": ["dlss2", "dlss3", "dlss4", "dlss5", "dlss6"] },
+      "why": {
+        "ru": "\u0421\u0430\u043c\u0430 DLSS \u0433\u0435\u043d\u0435\u0440\u0438\u0440\u0443\u0435\u0442 \u043a\u0430\u0434\u0440\u044b \u0442\u043e\u043b\u044c\u043a\u043e \u043d\u0430 RTX 40 \u0438 50; \u0434\u043b\u044f \u044d\u0442\u043e\u0439 \u0432\u0438\u0434\u0435\u043e\u043a\u0430\u0440\u0442\u044b \u043d\u0443\u0436\u0435\u043d MFG Unlocker \u0438\u0437 \u043f\u0430\u043f\u043a\u0438 Darner.",
+        "en": "DLSS generates frames by itself on RTX 40 and 50 only; this card needs Darner's MFG Unlocker."
+      }
+    },
+    {
+      "id": "fg-native-mfg",
+      "if": ["nvidia", "fg_native", "!rtx50", "!mfg_unlocker"],
+      "block": { "lx_fg": ["dlss3", "dlss4", "dlss5", "dlss6"] },
+      "why": {
+        "ru": "3\u00d7\u20136\u00d7 \u0441\u0430\u043c\u0430 DLSS \u0434\u0435\u043b\u0430\u0435\u0442 \u0442\u043e\u043b\u044c\u043a\u043e \u043d\u0430 RTX 50; \u0434\u043b\u044f \u0431\u043e\u043b\u044c\u0448\u0435\u0433\u043e \u043d\u0443\u0436\u0435\u043d MFG Unlocker.",
+        "en": "DLSS makes 3x-6x by itself on RTX 50 only; more needs the MFG Unlocker."
+      }
+    }
+  ],
+  "notes": [],
+  "fallback": {
+    "lx_upscaler": ["native", "fsr", "dlss"],
+    "lx_quality": ["quality", "performance", "balanced", "ultra", "dlaa"],
+    "lx_fg": ["off"],
+    "lx_model": ["auto"]
+  },
+  "hidden": ["lx_vignette", "lx_blur", "lx_smooth"],
+  "unsupported": {},
+  "game": {}
+}

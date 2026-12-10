@@ -44,7 +44,8 @@ foreach ($f in 'LICENSE', 'README.md', 'leonida.example.toml', 'Get-D3D12.cmd', 
 }
 New-Item -ItemType Directory -Force (Join-Path $leonida 'scripts') | Out-Null
 Copy-Item (Join-Path $LeonidaRoot 'scripts\*.ps1'), (Join-Path $LeonidaRoot 'scripts\*.txt') (Join-Path $leonida 'scripts') -Force
-foreach ($f in 'leonida.exe', 'built-with.txt') { Copy-Into (Join-Path $LeonidaRoot "target\diag\$f") (Join-Path $leonida "target\diag\$f") }
+# Multiplayer (brokestar-mp): the network agent leonida.exe starts, and the server the launcher's Host starts.
+foreach ($f in 'leonida.exe', 'built-with.txt', 'brokestar-agent.exe', 'brokestar-server.exe', 'brokestar-master.exe') { Copy-Into (Join-Path $LeonidaRoot "target\diag\$f") (Join-Path $leonida "target\diag\$f") }
 Copy-Into (Join-Path $repo 'launcher\game.ico') (Join-Path $leonida 'target\diag\game.ico')
 $tools = Join-Path (Split-Path $LeonidaRoot) 'tools\prompt_glyph_movies.py'
 if (Test-Path $tools) { Copy-Into $tools (Join-Path $out 'leonida\tools\prompt_glyph_movies.py') }
@@ -58,6 +59,9 @@ $mandy = Split-Path $LeonidaRoot
 New-Item -ItemType Directory -Force (Join-Path $out 'source') | Out-Null
 $patch = git -C $mandy diff HEAD
 if ($LASTEXITCODE -ne 0) { throw 'git diff failed' }
+# Files of ours that are new to Leonida (the multiplayer crates) are not in `git diff HEAD`: added as new files.
+$new = git -C $mandy ls-files --others --exclude-standard -- d3d12/crates d3d12/apps
+foreach ($f in $new) { $patch += @(git -C $mandy diff --no-index -- /dev/null $f) }
 [IO.File]::WriteAllText((Join-Path $out 'source\leonida-brokestar.patch'), (($patch -join "`n") + "`n"), (New-Object Text.UTF8Encoding($false)))
 
 $commit = { param($dir) try { (git -C $dir rev-parse --short HEAD 2>$null) } catch { '' } }

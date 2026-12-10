@@ -102,6 +102,25 @@ namespace Foxhound
 				}
 				return;
 			}
+			if (argv.Length > 0 && argv[0] == "darner")
+			{
+				// Darner (darner\darner.exe beside this exe): what the launcher would start, nothing written.
+				Store sd = Store.Load();
+				Console.WriteLine("beside=" + Darner.Beside() + " chosen=" + Darner.Chosen(sd) + " leonida=" + Leonida.Chosen(sd) + " sandbar=" + SandBar.Chosen(sd) + " rules=" + Rules.EngineOf(sd) + " exe=" + Darner.Exe(sd) + " mfg=" + Darner.MfgThere(sd));
+				Dictionary<string, string> envd;
+				Console.WriteLine(Darner.Arguments(sd, card, sd.Get("game_exe", ""), Path.Combine("C:", "none"), out envd));
+				foreach (KeyValuePair<string, string> item in envd)
+				{
+					Console.WriteLine("  env " + item.Key + "=" + item.Value);
+				}
+				string kd;
+				Console.WriteLine("about " + new JavaScriptSerializer().Serialize(MainForm.AboutFor(sd, "", null, out kd)));
+				foreach (string key in new string[] { "lx_upscaler", "lx_quality", "lx_fg", "lx_model" })
+				{
+					Console.WriteLine("  " + key + " = " + Leonida.Effective(sd, card, key) + " greyed: " + string.Join(",", Leonida.Unavailable(sd, card, key).ToArray()));
+				}
+				return;
+			}
 			if (argv.Length > 0 && argv[0] == "sb")
 			{
 				Store store3 = Store.Load();

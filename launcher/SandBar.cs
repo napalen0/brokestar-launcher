@@ -61,7 +61,7 @@ namespace Foxhound
 
 		public static bool Chosen(Store s)
 		{
-			return There(s) && s.Get("engine", "leonida") == "sandbar";
+			return There(s) && s.Get("engine", "leonida") == "sandbar" && !Darner.Chosen(s);
 		}
 
 		// Its folders: the launcher's setting, else its own in Brokestar's tree (DataLayout.cs).

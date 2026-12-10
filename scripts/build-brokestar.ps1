@@ -2,10 +2,14 @@
 # library pages and WebView2 beside it.
 #   scripts\build-brokestar.ps1 -OutputFolder D:\Claude\tmp-codex\fs-build\out
 #   scripts\build-brokestar.ps1 -OutputFolder <dir> -Harness     also tools\harness\harness.exe (the settings check)
+#   scripts\build-brokestar.ps1 -OutputFolder <dir> -PackFolder <a release folder>
+#       also the shared pack beside the exe (streamline, fidelityfx, mfg-unlocker), as the release puts it: without it
+#       the launcher finds no frame generation on cards without native DLSS-G and saves it as off (2026-12-03).
 # The sources were recovered from the built exe on 2026-12-02 (ILSpy) after the original tree was deleted.
 param(
     [Parameter(Mandatory)][string]$OutputFolder,
-    [switch]$Harness
+    [switch]$Harness,
+    [string]$PackFolder
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
@@ -14,7 +18,7 @@ $out = (New-Item -ItemType Directory -Force $OutputFolder).FullName
 $lib = Join-Path $repo 'lib'
 $sources = @(Get-ChildItem (Join-Path $repo 'launcher') -Filter *.cs | ForEach-Object FullName)
 $refs = @("-r:$lib\Microsoft.Web.WebView2.Core.dll", "-r:$lib\Microsoft.Web.WebView2.WinForms.dll",
-    '-r:System.Drawing.dll', '-r:System.Windows.Forms.dll', '-r:System.Web.Extensions.dll', '-r:System.Management.dll', '-r:System.IO.Compression.dll', '-r:System.IO.Compression.FileSystem.dll')
+    '-r:System.Drawing.dll', '-r:System.Windows.Forms.dll', '-r:System.Web.Extensions.dll', '-r:System.Management.dll', '-r:System.IO.Compression.dll', '-r:System.IO.Compression.FileSystem.dll', '-r:System.Security.dll')
 
 & $csc -nologo -optimize+ -define:BROKESTAR -target:winexe -platform:x64 "-win32icon:$repo\launcher\app.ico" `
     "-out:$out\Brokestar Launcher.exe" @refs @sources
@@ -32,4 +36,11 @@ Copy-Item "$repo\launcher\game.ico" $out -Force
 $library = Join-Path $out 'library'
 if (Test-Path -LiteralPath $library) { Remove-Item -LiteralPath $library -Recurse -Force }
 Copy-Item -LiteralPath (Join-Path $repo 'launcher\library') -Destination $library -Recurse
+if ($PackFolder) {
+    foreach ($f in 'streamline\*.dll', 'streamline\*.txt', 'fidelityfx\*.dll', 'fidelityfx\*.md', 'mfg-unlocker\MFGUnlocker.dll') {
+        $dir = Join-Path $out (Split-Path $f)
+        New-Item -ItemType Directory -Force $dir | Out-Null
+        Copy-Item (Join-Path $PackFolder $f) $dir -Force
+    }
+}
 Write-Host "Built: $out\Brokestar Launcher.exe"

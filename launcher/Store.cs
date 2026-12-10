@@ -75,6 +75,10 @@ namespace Foxhound
 			}
 			string engine;
 			values.TryGetValue("engine", out engine);
+			if (Darner.Beside() || engine == "darner")
+			{
+				return "darner." + key;
+			}
 			return ((engine == "sandbar") ? "sandbar." : "leonida.") + key;
 		}
 

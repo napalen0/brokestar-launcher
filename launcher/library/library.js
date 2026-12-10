@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 const all = sel => [...document.querySelectorAll(sel)];
 const host = location.origin === "https://library.brokestar.invalid" && window.chrome?.webview;
+let mpFilled=false, mpSelected="", mpSort={key:"",dir:1}, mpAsked=0, mpStamp="";
 let state = { language:"", installed:false, phase:"", status:"", counters:[] };
 let language = locales.get("en-US"), game = "story", tab = "games", greeted = false;
 let settingsGroup="general";
@@ -17,6 +18,8 @@ function send(action) {
         receive({...state,phase:"",metric:"",canSkip:false});
     }
     else if (action==="play") showPreviewProgress();
+    else if (action.startsWith("ctl:larp:")) { larpPreview(action); view(); }
+    else if (action==="recommend" && state.larpControls) { state.moved="@recommended"; view(); }
     else if (action.startsWith("option:")) {
         const [,key,value]=action.split(":");
         state.options[key].current=value; view();
@@ -34,6 +37,7 @@ function selectLanguage(tag) {
     document.documentElement.lang = language.tag;
     document.documentElement.dir = language.tag === "ar-SA" ? "rtl" : "ltr";
     all("[data-t]").forEach(el => el.textContent = word(el.dataset.t));
+    all("[data-ph]").forEach(el => el.placeholder = word(el.dataset.ph));
     requestAnimationFrame(placeInk);
     all("[data-label]").forEach(el => { el.title=word(el.dataset.label); el.setAttribute("aria-label",el.title); });
     $("longLocale").replaceChildren(flag(language), document.createTextNode(language.name));
@@ -52,7 +56,7 @@ let optionStamp="";
 function optionName(key,value,opt) {
     const missing=(opt?.missing||[]).includes(value) ? " · "+word("missing") : "";
     if (value==="0" || value==="off") return word("off");
-    if (key==="engine") return {leonida:"Leonida Continued", sandbar:"VIctory-SandBar", foxhound:"Foxhound v0.8.2"}[value]||value;
+    if (key==="engine") return {leonida:"Leonida Continued", sandbar:"VIctory-SandBar", darner:"Darner", foxhound:"Foxhound v0.8.2"}[value]||value;
     if (key==="resolution") return value==="4k" ? "4K · Series X" : value+"p · Series "+(value==="1080"?"S":"X");
     if (key==="framegen") {
         if (value.startsWith("mfg")) return "MFG "+value.slice(3)+"×";
@@ -106,6 +110,60 @@ function lxName(key,value,opt) {
     }
     return value;
 }
+// LARP's settings (Larp.cs): their values as the page names them (larp-labels.js).
+const onOff = v => word(v==="off"||v==="0" ? "off" : "on");
+function lpName(key,value) {
+    if (value==="default") return lp("v_default");
+    if (value==="auto") return lp("v_auto");
+    switch (key) {
+        case "console": return value==="series-s" ? "Xbox Series S" : "Xbox Series X";
+        case "resolution": return value.replace("x"," × ");
+        case "display_mode": return lp("v_"+value);
+        case "frame_rate": return value+" FPS";
+        case "sync_interval": return value==="1" ? lp("v_refresh1") : lpn("v_refreshn",value);
+        case "upscaler": return {off:lp("v_upscaler_off"),dlss:"NVIDIA DLSS",fsr:"AMD FSR",dittosr:"DittoSR"}[value]||value;
+        case "upscaler_mode": return lp("v_"+value.replace(" ","_"));
+        case "upscaler_sharpening": return value==="off" ? word("off") : Math.round(value*100)+"%";
+        case "scaling_mode": { const [a,b]=value.split("/"); return value+" · "+Math.round(100*a/b)+"%"; }
+        case "taa": return value==="0" ? word("off") : lp(value==="1"?"v_taa_on":"v_taa_strong");
+        case "frame_generation": return value==="off" ? word("off") : value.replace("x","×");
+        case "frame_generator": return {dlss:"NVIDIA DLSS",fsr:"AMD FSR",mvfg:"MVFG",ditto:"DittoSR"}[value]||value;
+        case "fg_backend": return value==="ngx" ? lp("v_ngx") : "NVIDIA Streamline";
+        case "reflex": return value==="boost" ? lp("v_boost") : onOff(value);
+        case "texture_detail": return lp({"full":"v_full","1 level down":"v_down1","2 levels down":"v_down2"}[value]);
+        case "exposure": return value+" EV";
+        case "gamma": return value+(value==="15" ? " · "+lp("v_standard") : "");
+        case "motion_blur_scale": return "× "+value;
+        case "language": try { const n=new Intl.DisplayNames([language.tag],{type:"language"}).of(value); return n.charAt(0).toLocaleUpperCase(language.tag)+n.slice(1); } catch (e) { return value; }
+        case "hud_placement": return lp(value==="centered"?"v_centered":"v_edges");
+        case "perf_overlay": return value==="0" ? word("off") : lp(value==="mini"?"v_small":"v_detailed");
+        case "stream_budget": case "card_budget": return lpn("v_mb",value);
+        case "preload_threads": return lp("v_"+value);
+        case "pipeline_wait": return value==="0" ? lp("v_wait0") : lpn("v_ms_frame",value);
+        case "hdr_paper_white": return lpn("v_nits",value);
+    }
+    if (["off","on","0","1"].includes(value)) return onOff(value);
+    return value;
+}
+// A row's label: its name, and for LARP's its hint under it.
+function rowLabel(key,opt,id) {
+    if (!opt.larp) { const s=document.createElement("strong"); if (id) s.id=id; s.textContent=opt.group ? lxTitle(key) : (key==="dlss"?"NVIDIA DLSS":word(key)); return s; }
+    const span=document.createElement("span"), s=document.createElement("strong"), small=document.createElement("small");
+    if (id) s.id=id; s.textContent=lp("o_"+key); small.textContent=lp("h_"+key)==="h_"+key ? "" : lp("h_"+key);
+    span.append(s); if (small.textContent) span.append(small);
+    return span;
+}
+// Why a value is greyed (the build's description, in the launcher's language) and what a choice costs: the reason
+// on the greyed value itself, and one quiet line under the row.
+const whyOf=(opt,value)=>{ const w=(opt.why||{})[value]||""; return opt.larp&&w ? lp(w) : w; };
+function whyLine(opt) {
+    // LARP's rows: only when nothing can be picked (a greyed value says why itself).
+    if (opt.larp && opt.enabled) return null;
+    const texts=[...new Set([...Object.values(opt.why||{}).map(w=>opt.larp?lp(w):w),...(opt.notes||[])])];
+    if (!texts.length) return null;
+    const p=document.createElement("p"); p.className="why"; p.textContent=texts.join(" ");
+    return p;
+}
 // Cards for a choice of a few (the console, the upscaler): a picture, the name and a chip beside it. The console's
 // group heading names its row; the upscaler's cards have their row's name above them.
 const cardArt = { "series-s":"art/series-s.png", "series-x":"art/series-x.png", dlss:"brands/nvidia-full.svg", fsr:"brands/amd-full.svg", native:"brands/native.svg" };
@@ -114,20 +172,23 @@ function cardsRow(key,opt,locked,big) {
     // (The group's heading names the row.)
     wrap.className="pick-row"+(big?" big":"");
     cards.className="pick"; cards.style.setProperty("--n",opt.values.length);
-    cards.setAttribute("role","radiogroup"); cards.setAttribute("aria-label",lx(key==="lx_console"?"g_console":"g_upscaler"));
+    cards.setAttribute("role","radiogroup"); cards.setAttribute("aria-label",opt.larp ? lp("o_"+key) : lx(key==="lx_console"?"g_console":"g_upscaler"));
     opt.values.forEach(value=>{
         const card=document.createElement("button"), art=document.createElement("span"), img=document.createElement("img");
         const meta=document.createElement("span"), name=document.createElement("strong"), chip=document.createElement("small");
         card.className="pick-card"; card.setAttribute("role","radio"); card.setAttribute("aria-checked",String(value===opt.current));
         card.disabled=locked||!opt.enabled||(opt.disabled||[]).includes(value);
+        if (whyOf(opt,value)) card.title=whyOf(opt,value);
         art.className="pick-art"; img.src=cardArt[value]; img.alt=""; art.append(img);
         // (Chips on the console's cards only.)
-        meta.className="pick-meta"; name.textContent=lxName(key,value,opt); chip.className="chip"; chip.textContent=lx(value==="series-s"?"c_faster":"c_experimental");
+        meta.className="pick-meta"; name.textContent=opt.larp ? lpName(key,value) : lxName(key,value,opt); chip.className="chip";
+        chip.textContent=opt.larp ? lp(value==="series-s"?"c_s":"c_x") : lx(value==="series-s"?"c_faster":"c_experimental");
         meta.append(name); if (big) meta.append(chip); card.append(art,meta);
         card.onclick=()=>{ if (value!==opt.current) send("option:"+key+":"+value); };
         cards.append(card);
     });
     wrap.append(cards);
+    if (opt.larp && lp("h_"+key)!=="h_"+key) { const p=document.createElement("p"); p.className="why"; p.textContent=lp("h_"+key); wrap.append(p); }
     return wrap;
 }
 // A slider: the choices in their order (opt.order), the one shown beside it; a step the PC cannot take is passed
@@ -135,49 +196,63 @@ function cardsRow(key,opt,locked,big) {
 function sliderRow(key,opt,locked) {
     const row=document.createElement("div"), label=document.createElement("strong"), box=document.createElement("span");
     const range=document.createElement("input"), out=document.createElement("output");
-    const order=opt.order||opt.values, name=v=>opt.labels ? lxName(key,v,opt) : optionName(key,v,opt);
+    const order=opt.order||opt.values, name=v=>opt.larp ? lpName(key,v) : opt.labels ? lxName(key,v,opt) : optionName(key,v,opt);
     const allowed=order.map(v=>!(opt.disabled||[]).includes(v));
     row.className="setting quick"; label.textContent=lxTitle(key);
+    const labelBox=opt.larp ? rowLabel(key,opt) : label;
     box.className="slider choice"; range.type="range"; range.min=0; range.max=order.length-1; range.step=1;
     range.value=Math.max(0,order.indexOf(opt.current)); range.disabled=locked||!opt.enabled||allowed.filter(Boolean).length<2;
+    range.title=[...new Set(order.map(v=>whyOf(opt,v)).filter(Boolean))].join(" ");
     const nearest=i=>{ for (let d=0; d<order.length; d++) { if (allowed[i-d]) return i-d; if (allowed[i+d]) return i+d; } return i; };
     out.textContent=name(opt.current);
     range.oninput=()=>{ const i=nearest(+range.value); range.value=i; out.textContent=name(order[i]); };
     range.onchange=()=>{ const v=order[nearest(+range.value)]; if (v!==opt.current) send("option:"+key+":"+v); };
-    box.append(range,out); row.append(label,box);
+    box.append(range,out); row.append(labelBox,box);
     return row;
 }
 // A switch: on stands for opt.on, off for the other value.
 function toggleRow(key,opt,locked) {
     const row=document.createElement("div"), label=document.createElement("strong"), sw=document.createElement("button");
     const off=opt.values.find(v=>v!==opt.on), checked=opt.current===opt.on;
-    row.className="setting quick"; label.textContent=lxTitle(key);
-    sw.className="switch"; sw.setAttribute("role","switch"); sw.setAttribute("aria-checked",String(checked));
+    row.className="setting quick"; label.textContent=opt.larp ? lp("o_"+key) : lxTitle(key);
+    sw.id=key+"Field"; sw.className="switch"; sw.setAttribute("role","switch"); sw.setAttribute("aria-checked",String(checked));
     sw.setAttribute("aria-label",label.textContent);
     sw.disabled=locked||!opt.enabled||(opt.disabled||[]).includes(checked?off:opt.on);
+    if (whyOf(opt,checked?off:opt.on)) sw.title=whyOf(opt,checked?off:opt.on);
     sw.onclick=()=>send("option:"+key+":"+(checked?off:opt.on));
-    row.append(label,sw);
+    row.append(opt.larp ? rowLabel(key,opt) : label,sw);
     return row;
 }
 function renderOptions(busy) {
-    const locked=Boolean(host && busy);
-    const stamp=JSON.stringify([language.tag,locked,state.options]);
+    const locked=Boolean(host && busy && !state.darnerGraphics);
+    const stamp=JSON.stringify([language.tag,locked,state.options,state.moved]);
     if (stamp===optionStamp) return;
-    const focused=$("quick").contains(document.activeElement) && document.activeElement.closest(".quick")?.querySelector(".field").id;
+    const focused=$("quick").contains(document.activeElement) && (document.activeElement.id || document.activeElement.closest(".quick")?.querySelector(".field")?.id);
     optionStamp=stamp; $("quick").replaceChildren();
+    // What the latest choice moved elsewhere and why, or that the game's F1 menu changed settings.
+    if (state.moved) {
+        const p=document.createElement("p"); p.className="why moved"; p.setAttribute("role","status");
+        p.textContent=state.moved==="@imported" ? (word("settingsImported")||locales.get("en-US").words.settingsImported)
+            : state.moved==="@recommended" ? lp("recommendedDone") : state.moved.split("\n").join(" · ");
+        $("quick").append(p);
+    }
+    const addWhy=opt=>{ const p=whyLine(opt); if (p) $("quick").append(p); };
     let group="";
-    for (const [key,opt] of Object.entries(state.options||{})) {
+    // In the launcher's order (optionOrder): the object's own keys arrive sorted.
+    const options=state.options||{}, keys=(state.optionOrder||Object.keys(options)).filter(k=>options[k]);
+    for (const key of keys) {
+        const opt=options[key];
         if (opt.group && opt.group!==group) {
             group=opt.group;
-            const h=document.createElement("h2"); h.className="group"; h.textContent=lx("g_"+group); $("quick").append(h);
+            const h=document.createElement("h2"); h.className="group"; h.textContent=opt.larp ? lp("g_"+group) : lx("g_"+group); $("quick").append(h);
         }
-        if (opt.control==="cards") { $("quick").append(cardsRow(key,opt,locked,key==="lx_console")); continue; }
-        if (opt.control==="slider") { $("quick").append(sliderRow(key,opt,locked)); continue; }
-        if (opt.control==="toggle") { $("quick").append(toggleRow(key,opt,locked)); continue; }
-        const shown=value=>opt.labels ? lxName(key,value,opt) : optionName(key,value,opt);
+        if (opt.control==="cards") { $("quick").append(cardsRow(key,opt,locked,key==="lx_console"||key==="console")); addWhy(opt); continue; }
+        if (opt.control==="slider") { $("quick").append(sliderRow(key,opt,locked)); addWhy(opt); continue; }
+        if (opt.control==="toggle") { $("quick").append(toggleRow(key,opt,locked)); addWhy(opt); continue; }
+        const shown=value=>opt.larp ? lpName(key,value) : opt.labels ? lxName(key,value,opt) : optionName(key,value,opt);
         const row=document.createElement("div"), label=document.createElement("strong"), button=document.createElement("button");
         const current=document.createElement("span"), arrow=document.createElement("i"), list=document.createElement("div");
-        row.className="setting quick"; label.id=key+"Label"; label.textContent=opt.group ? lxTitle(key) : (key==="dlss"?"NVIDIA DLSS":word(key));
+        row.className="setting quick"; label.id=key+"Label"; label.textContent=opt.larp ? lp("o_"+key) : opt.group ? lxTitle(key) : (key==="dlss"?"NVIDIA DLSS":word(key));
         current.id=key+"Value"; current.textContent=shown(opt.current);
         arrow.setAttribute("aria-hidden","true"); arrow.append(icon("chevron-down"));
         button.className="field"; button.id=key+"Field"; button.disabled=locked||!opt.enabled;
@@ -192,14 +267,14 @@ function renderOptions(busy) {
             item.setAttribute("role","option"); item.tabIndex=-1;
             item.setAttribute("aria-selected",String(value===opt.current));
             item.textContent=shown(value); if (opt.names && !opt.labels) item.title=opt.names[opt.values.indexOf(value)]||"";
-            if ((opt.disabled||[]).includes(value)) item.disabled=true;
+            if ((opt.disabled||[]).includes(value)) { item.disabled=true; if (whyOf(opt,value)) item.title=whyOf(opt,value); }
             item.onclick=()=>{
                 list.hidePopover(); button.focus({preventScroll:true});
                 send("option:"+key+":"+value);
             };
             list.append(item);
         }
-        row.append(label,button,list); $("quick").append(row); wireList(button,list);
+        row.append(opt.larp ? rowLabel(key,opt,label.id) : label,button,list); $("quick").append(row); wireList(button,list); addWhy(opt);
     }
     if (focused) $(focused)?.focus({preventScroll:true});
 }
@@ -223,16 +298,23 @@ function view() {
     placeInk();
     all("[data-game]").forEach(el=> { const active=el.dataset.game===game; el.classList.toggle("selected",active); el.setAttribute("aria-pressed",String(active)); });
     $("heroLogo").hidden=online; $("onlineLogo").hidden=!online;
-    $("primary").textContent = word(online?"planned":busy?"preparing":state.installed?"play":"select");
-    $("primary").disabled=online||busy;
+    const mp=state.mp||{}, mpReady=Boolean(mp.available);
+    $("mpForm").hidden=!online; $("mpBrowser").hidden=!online||tab!=="games";
+    all("#mpForm input").forEach(el=>el.disabled=busy);
+    if (!mpFilled&&state.mp) { mpFilled=true; $("mpServer").value=mp.server||""; }
+    if (document.activeElement!==$("mpMasterInput")) $("mpMasterInput").value=mp.master||"";
+    if (online) { renderServers(); mpMaybeRefresh(); }
+    $("primary").textContent = word(online?(busy?"preparing":"mpConnect"):busy?"preparing":state.installed?"play":"select");
+    $("primary").disabled=busy||(online&&!mpReady);
     $("setPath").disabled=busy; $("setCache").disabled=busy; $("setStreamline").disabled=busy; $("setRecommended").disabled=busy; $("extraBox").disabled=busy;
     $("cacheValue").textContent=state.cache||"";
+    $("setStreamline").closest(".setting").hidden=Boolean(state.larpControls);
     $("streamlineValue").textContent=state.streamline||word("notset");
     if (document.activeElement!==$("extraBox") && $("extraBox").value!==(state.extra||"")) $("extraBox").value=state.extra||"";
     $("skip").hidden=!busy||!state.canSkip; $("cancel").hidden=!busy;
     $("pathValue").textContent=state.path||word("notset");
     const phases={"Checking shader cache":"files","Checking game files":"files","Preparing shaders":"shaders","Preparing pipelines":"pipelines","Starting the game":"starting","Waiting for the first frame":"firstframe","Fetching Microsoft's Direct3D 12 runtime":"runtime"};
-    let key=phases[state.phase] || (online?"planned":state.installed?"ready":"notset");
+    let key=phases[state.phase] || (online?(mpReady?"ready":"mpOff"):state.installed?"ready":"notset");
     let detail=busy||!online?"Grand Theft Auto VI":"Grand Theft Auto Online II";
     const [a,b,c,d]=state.counters||[];
     if (state.phase==="Preparing shaders"&&state.metric==="shaders") detail=[fmt(a)+" "+word("cached"),fmt(b)+" "+word("translated"),fmt(c)+" "+word("unsupported")].join(" · ");
@@ -244,7 +326,7 @@ function view() {
         else if (state.status.startsWith("The title ended (code 0)")) key="ended";
         else { key="issue"; detail=state.status; }
     }
-    $("activity").hidden=tab!=="games" || (!busy && key!=="issue");
+    $("activity").hidden=tab!=="games" || (!busy && key!=="issue" && key!=="mpOff");
     $("activityLogs").hidden=busy;
     setAnimated($("footTitle"),word(key)); $("footDetail").textContent=detail;
     const measured=busy&&state.maximum>0&&state.current>=0;
@@ -395,10 +477,17 @@ function keyButton(c,index,cls,label){
     return cap;
 }
 function renderControls(){
+    const larp=Boolean(state.larpControls);
+    $("padControls").hidden=larp; $("larpControls").hidden=!larp;
+    if (larp) { renderLarpControls(); return; }
     const c=state.controls||controlsDefault();
-    const stamp=JSON.stringify([language.tag,c]);
+    const keysWhy=(state.unsupported||{})["controls.keys"]||"";
+    const stamp=JSON.stringify([language.tag,c,keysWhy]);
     if(listening||stamp===controlsStamp) return;
     controlsStamp=stamp;
+    // Key bindings the chosen build does not read: shown, but locked, with why (its description, library/builds).
+    $("keysWhy").hidden=!keysWhy; $("keysWhy").textContent=keysWhy;
+    for(const id of ["padMove","padLook","bindings"]){ $(id).inert=Boolean(keysWhy); $(id).classList.toggle("unsupported",Boolean(keysWhy)); }
     const labels=actionLabels[language.tag==="ru-RU"||language.tag==="uk-UA"?"ru":"en"];
     const at=name=>c.names.indexOf(name);
     // movement and camera as key clusters (the primary key), laid out like the keys themselves
@@ -442,6 +531,12 @@ function renderControls(){
     $("ctlDeadOut").textContent=Math.round($("ctlDead").value*100)+" %";
 }
 addEventListener("keydown",e=>{
+    if(larpListening){
+        e.preventDefault(); e.stopPropagation();
+        const key=larpListening; larpStop();
+        if(e.key!=="Escape"&&e.keyCode) larpBind(key,e.keyCode);
+        return;
+    }
     if(!listening) return;
     e.preventDefault(); e.stopPropagation();
     const index=listening.index; listening.el.classList.remove("listening"); listening=null;
@@ -457,14 +552,18 @@ $("ctlDead").addEventListener("change",e=>{ (state.controls||(state.controls=con
 
 // ---- About ----
 // The About page's list of fixes for the engine chosen (languages.js, about_*).
-const aboutFixes = { foxhound:["f1","f2","f3","f4","f5","f6","f7","f8"], leonida:["l1","l2","l3","l4","l5","l6","l7"], sandbar:["s1","s2","s3"] };
+const aboutFixes = { foxhound:["f1","f2","f3","f4","f5","f6","f7","f8"], leonida:["l1","l2","l3","l4","l5","l6","l7"], sandbar:["s1","s2","s3"], darner:[] };
+const larpFixes = ["a_1","a_2","a_3","a_4","a_5","a_6"];
 const aboutWord = k => word("about_"+k) || locales.get("en-US").words["about_"+k] || k;
 function renderAbout(){
     const a=state.about||{launcher:"1.0",base_:"Foxhound v0.8.2 (2602512)",engine:"—"};
     $("aboutVersion").textContent=word("version")+" "+a.launcher;
+    const u=state.updateCheck||"";
+    $("updateCheckState").textContent=u ? lp("u_"+u) : "Brokestar Launcher "+a.launcher;
+    $("updateCheck").disabled=u==="checking";
     $("aboutEngine").textContent=a.engine||"—";
     $("aboutBase").textContent=a.base_||"";
-    const list=(aboutFixes[a.kind]||aboutFixes.foxhound).map(aboutWord);
+    const list=a.kind==="larp" ? larpFixes.map(lp) : (aboutFixes[a.kind]||aboutFixes.foxhound).map(aboutWord);
     $("credits").textContent=aboutWord("photos")+": Der. Bellemer, Newfiebluejay · Wikimedia Commons · CC BY 4.0";
     $("fixList").replaceChildren(...list.map(t=>{const li=document.createElement("li"); li.textContent=t; return li;}));
 }
@@ -529,7 +628,84 @@ for (const lang of locales.values()) {
     };
     $("languageList").append(option);
 }
-$("primary").onclick=()=>send(state.installed?"play":"path");
+function mpFields() { return encodeURIComponent([$("mpServer").value.trim(),$("mpPassword").value].join(String.fromCharCode(10))); }
+function mpConnect() {
+    if (!$("mpServer").value.trim()) { $("mpServer").focus(); $("mpServer").placeholder=word("mpNoServer"); return; }
+    send("mp:connect:"+mpFields());
+}
+$("mpForm").onsubmit=e=>{ e.preventDefault(); if (!$("primary").disabled) mpConnect(); };
+$("mpRefresh").onclick=()=>{ mpAsked=Date.now(); send("mp:refresh"); };
+// The Brokestar account: its shop page, or the login page first (Account.cs).
+$("mpAccount").onclick=()=>send("acct-open:shop");
+$("mpSearch").addEventListener("input",()=>{ mpStamp=""; renderServers(); });
+$("mpMasterInput").addEventListener("change",()=>send("mp:master:"+encodeURIComponent($("mpMasterInput").value.trim())));
+all("[data-sort]").forEach(el=>el.onclick=()=>{
+    const key=el.dataset.sort;
+    // Players start with the fullest and ping with the quickest; a second click turns it round, a third goes back.
+    const first=key==="players"?-1:1;
+    if (mpSort.key!==key) mpSort={key,dir:first}; else if (mpSort.dir===first) mpSort.dir=-first; else mpSort={key:"",dir:1};
+    mpStamp=""; renderServers();
+});
+// The list is asked for when the Online card is shown and every 30 s while it stays in view.
+function mpMaybeRefresh() {
+    const mp=state.mp||{};
+    if (!mp.browser||mp.browsing||document.hidden||Date.now()-mpAsked<30000) return;
+    mpAsked=Date.now(); send("mp:refresh");
+}
+setInterval(()=>{ if (game==="online"&&tab==="games") mpMaybeRefresh(); },5000);
+const mpRank={online:0,full:1,incompatible:2,offline:3};
+function mpList() {
+    const found=(state.mp&&state.mp.found)||{}, all=Array.isArray(found.servers)?found.servers:[];
+    const q=$("mpSearch").value.trim().toLowerCase();
+    const rows=all.filter(s=>!q||[s.name,s.gamemode,s.address,s.description].join(" ").toLowerCase().includes(q));
+    const ping=s=>s.ping==null?1e9:s.ping;
+    const by={name:(a,b)=>(a.name||a.address).localeCompare(b.name||b.address),mode:(a,b)=>(a.gamemode||"").localeCompare(b.gamemode||""),players:(a,b)=>a.players-b.players,ping:(a,b)=>ping(a)-ping(b)};
+    rows.sort((a,b)=>(mpSort.key?mpSort.dir*by[mpSort.key](a,b):0)||mpRank[a.status]-mpRank[b.status]||b.players-a.players||ping(a)-ping(b));
+    return {rows,all,master:found.master};
+}
+function el(tag,cls,text) { const e=document.createElement(tag); if (cls) e.className=cls; if (text!=null) e.textContent=text; return e; }
+function renderServers() {
+    const mp=state.mp||{}, {rows,all:list,master}=mpList();
+    $("mpRefresh").classList.toggle("busy",Boolean(mp.browsing)); $("mpRefresh").disabled=!mp.browser;
+    // The whole list's counts, not the filter's.
+    const up=list.filter(s=>s.status!=="offline");
+    $("mpCount").textContent=up.length?String(up.length):"";
+    $("mpTotals").textContent=up.length?word("mpColPlayers")+": "+up.reduce((n,s)=>n+(s.players||0),0):"";
+    all("[data-sort]").forEach(b=>{ if (mpSort.key===b.dataset.sort) b.setAttribute("aria-sort",mpSort.dir>0?"ascending":"descending"); else b.removeAttribute("aria-sort"); });
+    const m=mp.master?(master==null?"":master):"off";
+    $("mpMasterDot").className="dot"+(m==="ok"?"":m==="off"||m===""?" off":" down");
+    $("mpMasterState").textContent=m==="off"?word("mpMasterOff"):m==="ok"?word("mpMaster")+": "+mp.master:m===""?word("mpMaster")+": "+mp.master:word("mpMasterDown");
+    $("mpMasterState").title=m!=="ok"&&m!=="off"?m:"";
+    const stamp=JSON.stringify([language.tag,rows,mpSelected]);
+    if (stamp===mpStamp) return;
+    mpStamp=stamp;
+    const box=$("mpRows"); box.replaceChildren();
+    if (!rows.length) { box.append(el("div","browser-empty",word(mp.browsing?"mpRefresh":"mpEmpty")+(mp.browsing?"…":""))); return; }
+    for (const s of rows) {
+        const row=el("button","srv "+s.status); row.type="button"; row.setAttribute("role","option");
+        row.setAttribute("aria-selected",String(s.address===mpSelected));
+        const name=el("span","srv-name"), line=el("strong");
+        line.append(el("span","dot"),el("span",null,s.name||s.address));
+        if (s.password) { const lock=icon("lock"); lock.className="lock"; line.append(lock); }
+        if ((s.sources||[]).includes("lan")) line.append(el("span","tag",word("mpLan")));
+        else if ((s.sources||[]).includes("recent")&&!(s.sources||[]).includes("master")) line.append(el("span","tag",word("mpRecent")));
+        const detail=s.status==="offline"?word("mpOffline"):s.status==="incompatible"?word(s.reason==="game"?"mpWrongGame":"mpWrongVersion"):s.status==="full"?word("mpFull"):s.description;
+        name.append(line,el("small",null,[s.name?s.address:"",detail].filter(Boolean).join("  ·  ")));
+        const players=el("span","srv-players");
+        if (s.known&&s.max) {
+            players.append(document.createTextNode(String(s.players)),el("small",null," / "+s.max));
+            const fill=el("span","fill"), bar=el("i"); bar.style.width=Math.min(100,100*s.players/s.max)+"%"; fill.append(bar); players.append(fill);
+        } else players.textContent="—";
+        const ping=el("span","srv-ping"+(s.ping==null?"":s.ping<60?" good":s.ping<130?" fair":" poor"));
+        if (s.ping==null) ping.textContent="—"; else ping.append(document.createTextNode(String(s.ping)),el("small",null," ms"));
+        row.append(name,el("span","srv-mode",s.gamemode||""),players,ping);
+        row.title=[s.name,s.description,s.version&&("v"+s.version)].filter(Boolean).join("\n");
+        row.onclick=()=>{ mpSelected=s.address; $("mpServer").value=s.address; mpStamp=""; renderServers(); if (s.password) $("mpPassword").focus(); };
+        row.ondblclick=()=>{ if (s.status==="online"&&!$("primary").disabled&&(!s.password||$("mpPassword").value)) mpConnect(); };
+        box.append(row);
+    }
+}
+$("primary").onclick=()=>{ if (game==="online") mpConnect(); else send(state.installed?"play":"path"); };
 function positionList(button,list) {
     const rect=button.getBoundingClientRect(), gap=4;
     const below=innerHeight-rect.bottom-gap-8, above=rect.top-gap-8;

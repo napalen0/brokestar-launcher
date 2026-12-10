@@ -69,7 +69,7 @@ namespace Foxhound
 				FsrThere() ? "AMD FSR 3, 2x" : "AMD FSR 3, 2x (AMD's files missing beside victory.exe)",
 				"Lossless Scaling (start it yourself)"
 			});
-			Opt opt = new Opt("engine", "Engine", false, "leonida", new string[2] { "leonida", "sandbar" }, new string[2] { "Leonida Continued", "VIctory-SandBar" }, "Leonida Continued (github.com/ProjectLeonida/mandy, GPL-3.0) runs the title's heaviest programs in a paired form and was faster on the same save (2026-12-02: about 20 fps against 14-15). The launcher runs Leonida's own start script with these settings; a new pipeline is waited for at most 100 ms (Leonida's own 10 s froze the game) and every known pipeline is prepared before the start (Skip goes on without them). Foxhound: the layer beside this launcher (victory.exe).");
+			Opt opt = new Opt("engine", "Engine", false, "leonida", new string[3] { "leonida", "sandbar", "darner" }, new string[3] { "Leonida Continued", "VIctory-SandBar", "Darner" }, "Leonida Continued (github.com/ProjectLeonida/mandy, GPL-3.0) runs the title's heaviest programs in a paired form and was faster on the same save (2026-12-02: about 20 fps against 14-15). The launcher runs Leonida's own start script with these settings; a new pipeline is waited for at most 100 ms (Leonida's own 10 s froze the game) and every known pipeline is prepared before the start (Skip goes on without them). Foxhound: the layer beside this launcher (victory.exe).");
 			return new Opt[16]
 			{
 				opt,

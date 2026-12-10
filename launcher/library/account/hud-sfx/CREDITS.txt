@@ -1,0 +1,32 @@
+Звуки HUD Brokestar (вшиваются в hud.html патчем scripts/patch_hud_v30.py). Все — CC0 1.0 (общественное достояние), атрибуция не обязательна.
+
+till.mp3     "cash register chching"    disman        https://freesound.org/people/disman/sounds/728224/
+bag.mp3      "Money Bag"                PhilSavlem    https://freesound.org/people/PhilSavlem/sounds/338260/
+bling.mp3    "MONEY_001.wav"            rolandseer    https://freesound.org/people/rolandseer/sounds/443334/
+shimmer.mp3  "Coin Flip Shimmer"        dpren         https://freesound.org/people/dpren/sounds/248143/
+jingle.mp3   "Coin sounds" (Coin1.mp3)  Enci23        https://opengameart.org/content/coin-sounds-1
+
+mp3 с Freesound взяты с зеркала storycut.com/sound-effects/cash-register (лицензия сверена на страницах Freesound).
+
+Уведомления (patch_hud_v31.py) — Freesound, CC0 (mp3 с зеркала storycut.com, лицензия сверена на Freesound):
+ui-success.mp3  "Small Bell #2"                    steffcaffrey   https://freesound.org/s/452379/
+ui-info.mp3     "The Best Bubble Pop Sound ..."    el_boss        https://freesound.org/s/669918/
+ui-event.mp3    "News Ting"                        robni7         https://freesound.org/s/174027/
+ui-warning.mp3  "Pop-up/notification.wav"          GabrielAraujo  https://freesound.org/s/242502/
+ui-error.mp3    "Wrong Choice"                     unadamlar      https://freesound.org/s/476177/
+ui-dismiss.mp3  "Pop in sfx"                       Sadiquecat     https://freesound.org/s/824189/
+
+Магазин (patch_shop_v12.py, вшивает embed_shop.py по метке <!-- SFX … -->) — Freesound, CC0 (mp3 с зеркала storycut.com).
+Ещё магазин берёт отсюда till, bag, jingle, ui-success, ui-error, ui-info, ui-event.
+shop-click.mp3   "Mouse Click Sound.mp3"                 Pixeliota        https://freesound.org/s/678248/
+shop-nav.mp3     "mouse-click-single-00.flac"            pbimal           https://freesound.org/s/534103/
+shop-button.mp3  "Button Clicking 1"                     Sheyvan          https://freesound.org/s/475188/
+shop-switch.mp3  "Fuze Switch Flick"                     LordForklift     https://freesound.org/s/448394/
+shop-swoosh.mp3  "swoosh-1.mp3"                          lesaucisson      https://freesound.org/s/585257/
+shop-keys.mp3    "Keyboard typing"                       Breviceps        https://freesound.org/s/447909/
+shop-common.mp3  "correct"                               ertfelda         https://freesound.org/s/243701/
+shop-epic.mp3    "Short Success Sound Glockenspiel ..."  FunWithSound     https://freesound.org/s/456965/
+shop-legend.mp3  "achievement-sparkle"                   SkySpeira        https://freesound.org/s/715067/
+
+Игровой HUD (brokestar-src/launcher/library/account/hud-sfx, mp-ref/tools/render-hud-scroll.cjs): scroll.wav — shop-click.mp3,
+scroll-wrap.wav — shop-nav.mp3 (прокрутка и перелистывание списка машин F6).
