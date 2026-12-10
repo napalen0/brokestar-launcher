@@ -1,13 +1,15 @@
 # Brokestar Launcher with Brokestar's LARP as its engine (2026-12-10): the launcher, larp.exe (LarpCity's LARP with
-# the Brokestar multiplayer client built in) with LARP's own runtime files, and the multiplayer programs. Nothing of
+# the Brokestar multiplayer client built in) with LARP's own runtime files, and the connection to servers. Nothing of
 # the game and no player's settings, saves or caches go in.
 #   scripts\release-larp.ps1 -OutputFolder D:\Claude\release\Brokestar-Launcher-1.4 -Zip [-Setup]
 # Layout (what Updater.cs puts beside the running launcher, file by file):
 #   Brokestar Launcher.exe, library\, WebView2     the launcher (build-brokestar.ps1)
 #   larp\larp.exe, BUILD-upstream.txt, D3D12\,     LARP (github.com/larpcity/larp, GPL-3.0) as built by us, and the
 #     dlss\, fsr\, shader-replace\, *.ps1, DLLs    official release's files beside it (BUILD-upstream.txt names it)
-#   online\brokestar-agent|server|master.exe       multiplayer
-#   source\                                        our changes to LARP and the multiplayer sources (GPL)
+#   online\brokestar-agent.exe                     the connection to Brokestar servers
+#   source\larp-brokestar.patch                    our changes to LARP (GPL)
+# The multiplayer server, its sources and the client's reference live in Brokestar's own repository, not here
+# (2026-12-10, the user): the launcher ships the game build and the connection to servers.
 # With -Setup also Brokestar-Launcher-<version>-Setup.exe beside the zip: the same files in an installer (tools\setup).
 param(
     [Parameter(Mandatory)][string]$OutputFolder,
@@ -39,14 +41,11 @@ Get-ChildItem -LiteralPath $LarpFolder | Where-Object {
     -not ($n -like '*.old*' -or $n -like 'larp-upstream-*' -or $n -eq 'controls.ini' -or $n -like '*.log')
 } | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $larp -Recurse -Force }
 
-# Multiplayer programs.
+# The connection to servers.
 New-Item -ItemType Directory -Force (Join-Path $out 'online') | Out-Null
-foreach ($f in 'brokestar-agent.exe', 'brokestar-server.exe', 'brokestar-master.exe') {
-    $from = Join-Path $Src "target\diag\$f"
-    if (Test-Path -LiteralPath $from) { Copy-Item -LiteralPath $from -Destination (Join-Path $out "online\$f") -Force }
-}
+Copy-Item -LiteralPath (Join-Path $Src 'target\diag\brokestar-agent.exe') -Destination (Join-Path $out 'online\brokestar-agent.exe') -Force
 
-# Sources (GPL): our changes to LARP against the release tag it is built on, and the multiplayer sources as built.
+# Sources (GPL): our changes to LARP against the release tag it is built on.
 $source = Join-Path $out 'source'
 New-Item -ItemType Directory -Force $source | Out-Null
 $tag = (git -C $LarpSource describe --tags --abbrev=0).Trim()
@@ -55,19 +54,6 @@ $patch = git -C $LarpSource diff $tag
 if ($LASTEXITCODE -ne 0) { throw 'git diff (LARP) failed' }
 foreach ($f in (git -C $LarpSource ls-files --others --exclude-standard -- crates apps)) { $patch += @(git -C $LarpSource diff --no-index -- /dev/null $f) }
 [IO.File]::WriteAllText((Join-Path $source 'larp-brokestar.patch'), (($patch -join "`n") + "`n"), $utf8)
-$stage = Join-Path $env:TEMP ('brokestar-src-' + [Guid]::NewGuid().ToString('N'))
-foreach ($d in 'client', 'crates', 'apps', 'vendor\leonida\crates', 'Cargo.toml', 'Cargo.lock') {
-    $from = Join-Path $Src $d
-    if (-not (Test-Path -LiteralPath $from)) { continue }
-    $to = Join-Path $stage $d
-    New-Item -ItemType Directory -Force (Split-Path $to) | Out-Null
-    if ((Get-Item -LiteralPath $from).PSIsContainer) {
-        robocopy $from $to /E /XD target .git /XF *.before* *.old* *.log /NFL /NDL /NJH /NJS /NP | Out-Null
-        if ($LASTEXITCODE -ge 8) { throw "robocopy failed: $from" }
-    } else { Copy-Item -LiteralPath $from -Destination $to -Force }
-}
-Compress-Archive -Path (Join-Path $stage '*') -DestinationPath (Join-Path $source 'brokestar-multiplayer-src.zip') -Force
-Remove-Item -LiteralPath $stage -Recurse -Force
 $global:LASTEXITCODE = 0
 
 $version = (Get-Item "$out\Brokestar Launcher.exe").VersionInfo.ProductVersion
@@ -79,9 +65,9 @@ Engine
   LARP                larp\     github.com/larpcity/larp ($larpBuild; ours: $tag + $commit)   GPL-3.0   larp\LICENSE
                                 our changes: source\larp-brokestar.patch
 
-Multiplayer
-  brokestar-agent, brokestar-server, brokestar-master, and the client inside larp.exe
-                                online\   source\brokestar-multiplayer-src.zip
+Multiplayer (in development)
+  brokestar-agent (online\) and the Brokestar client built into larp.exe. The client's source is given on request
+  (an issue at github.com/napalen0/brokestar-launcher) and will be published in Brokestar's server repository.
 
 Third parties
   NVIDIA DLSS and AMD FSR runtime files      their owners' licences   larp\dlss\, larp\fsr\

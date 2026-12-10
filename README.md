@@ -4,8 +4,8 @@
 
 # Brokestar Launcher
 
-**Play the GTA VI PC build faster.**<br>
-Two tuned Victory forks, DLSS / FSR with frame generation, one click to play.
+**GTA VI on PC in one click.**<br>
+A ready-to-play build, every setting in one place, updates by itself. Multiplayer is on the way.
 
 [![Release](https://img.shields.io/github/v/release/napalen0/brokestar-launcher?style=for-the-badge&color=8f7cff&label=release)](https://github.com/napalen0/brokestar-launcher/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/napalen0/brokestar-launcher/total?style=for-the-badge&color=2b2b33)](https://github.com/napalen0/brokestar-launcher/releases)
@@ -22,50 +22,34 @@ Two tuned Victory forks, DLSS / FSR with frame generation, one click to play.
 
 | | |
 |---|---|
-| **Two engines, one launcher** | Leonida Continued (default) and VIctory-SandBar. Switch in Settings. |
-| **More FPS, fewer freezes** | 17 → 21 FPS without frame generation. No multi-second shader stalls. |
-| **DLSS · FSR · frame generation** | Up to 6× frame generation on RTX 20/30 through the MFG Unlocker. Every DLL included. |
-| **Ready before you play** | Shaders and pipelines prepared before the start, with progress. |
-| **Simple settings** | Console mode, upscaler, frame generation, render scale. Synced with the in-game F1 menu. |
-| **Clean files** | Each engine keeps its own cache and settings. Saves are shared. |
-| **Self-updating** | New versions install from the launcher, checked by SHA-256. |
-| **19 languages** | |
+| **One click to play** | Point the launcher at your game folder once, then press **Play**. No scripts, no command lines, no config files to edit by hand. |
+| **The build comes with it** | The launcher ships Brokestar's build of [LARP](https://github.com/larpcity/larp) with everything it needs beside it: DLSS, FSR, frame generation, the replacement shaders. Nothing else to download or put together. |
+| **Steady frame rate** | Frame-rate cap and sync interval, pipelines prepared before you play, shader waits kept short, memory budgets for your card, NVIDIA Reflex. |
+| **Settings that make sense** | Console mode (Series X / S), resolution, window, upscaler and its quality, frame generation, HDR, HUD, motion blur, memory: each with a plain explanation, on one page. The in-game menu (F10) shows and changes the same settings. |
+| **Your language everywhere** | 19 languages. The game and its in-game menu follow the launcher's language (English where the game has none). |
+| **Keyboard and mouse** | Bindings and mouse settings in the launcher, the same ones the game uses. |
+| **Updates itself** | New versions come from this page and install from the launcher, checked by SHA-256. Your saves, caches and settings stay as they are. |
+| **Installer or zip** | `Setup.exe` installs into your own folder with shortcuts, no administrator rights needed. Or unpack the zip anywhere. |
 
-## Performance
+## Multiplayer · in development
 
-| Test laptop: i9-12900H · RTX 3080 Ti Laptop · 24 GB | Stock fork | Brokestar |
-|---|:---:|:---:|
-| FPS, no frame generation | 17 | **21** |
-| Wait on a new shader | seconds | **≤ 100 ms** |
-| Frame generation on RTX 20/30 | — | **2× – 6×** |
+**Grand Theft Auto Online II** is Brokestar's multiplayer mod: free roam on community servers, the first ones built around drifting.
 
-## Engines
+- Brokestar account, login and server list right in the launcher; join a server in one click.
+- Our own synchronisation of cars and players, made for driving: smooth copies of other players' cars, contact that feels like a car, engine sound and gears.
+- The server, its documentation (API), a reference client and the Brokestar server forum get their own home, separate from this launcher.
 
-### Leonida Continued · default
-- DLSS frame generation on RTX 20/30 through the MFG Unlocker
-- New shaders are waited for 100 ms at most: no freezes of several seconds
-- FSR quality follows the render scale: no picture shake below DLSS Quality
-- Mouse look with raw input
-- One set of settings in the launcher and the F1 menu
-- Window named GTA VI with the game's icon
-
-### VIctory-SandBar
-- Shaders and pipelines prepared before the start, with progress in the launcher
-- Starts with the launcher's graphics settings; its F1 menu keeps the same ones
-- DLSS, FSR and frame generation pack included
-
-## Online free-roam · in development
-
-A multiplayer free-roam mode is in the works. Online runs with steadier FPS and a lower CPU load than the story mode.<br>
-First tests will be announced on [Telegram](https://t.me/redsuns_exe) and [Fluxer](https://fluxer.gg/0tfy2wZC).
+The launcher gives you the game build and the connection to servers. First public tests will be announced on [Telegram](https://t.me/redsuns_exe) and [Fluxer](https://fluxer.gg/0tfy2wZC).
 
 ## Quick start
 
-1. Download the zip from [Releases](https://github.com/napalen0/brokestar-launcher/releases/latest).
-2. Unpack it to any folder you can write to and run `Brokestar Launcher.exe`.
-3. Select your game folder (the one with the game's `.exe`) and press **Play**.
+1. Download from [Releases](https://github.com/napalen0/brokestar-launcher/releases/latest):
+   - `Brokestar-Launcher-<version>-Setup.exe` (installs, adds shortcuts), or
+   - `Brokestar-Launcher-<version>.zip` (unpack to any folder you can write to and run `Brokestar Launcher.exe`).
+2. Select your game folder (the one with the game's `.exe`).
+3. Press **Play**.
 
-**Requirements:** Windows 10/11 x64 · DirectX 12 GPU (NVIDIA RTX for DLSS) · 24 GB RAM recommended.<br>
+**Requirements:** Windows 10/11 x64 · NVIDIA GeForce graphics card (DirectX 12; RTX for DLSS) · 16 GB RAM or more (with 16 GB keep Windows' page file on).<br>
 **No game files are included.** You need your own copy of the game.
 
 ## Community
@@ -86,4 +70,4 @@ Every donation goes into testing, optimisation and new builds.
 
 ---
 
-<sub>GPL-3.0-or-later. Engines: [Leonida Continued](https://github.com/ProjectLeonida/mandy) and [VIctory-SandBar](https://github.com/SandBar-developer/VIctory-SandBar) (GPL-3.0); our engine changes ship with every release (`source/`). Third parties: NVIDIA DLSS & Streamline, AMD FidelityFX, [MFG Unlocker](https://github.com/dashdogy/MFG-Unlocker), Microsoft WebView2. Build: `scripts\build-brokestar.ps1 -OutputFolder out`.</sub>
+<sub>GPL-3.0-or-later. Engine: [LARP](https://github.com/larpcity/larp) by LarpCity (GPL-3.0); our changes to it ship with every release (`source/larp-brokestar.patch`). Third parties: NVIDIA DLSS, AMD FidelityFX, Microsoft WebView2. Build: `scripts\build-brokestar.ps1 -OutputFolder out`; release: `scripts\release-larp.ps1 -OutputFolder <dir> -Zip -Setup`.</sub>
