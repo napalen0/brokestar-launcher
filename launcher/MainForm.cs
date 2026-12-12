@@ -2190,13 +2190,12 @@ namespace Foxhound
 				mp = new
 				{
 					server = store.Get("mp_server", ""),
-					master = store.Get("mp_master", ""),
 					available = (LarpInstalled || Leonida.Chosen(store) || Darner.Chosen(store)) && File.Exists(MpTool("brokestar-agent.exe")),
 					// The list needs only the agent; joining needs LARP (or the Darner engine) too.
 					browser = File.Exists(MpTool("brokestar-agent.exe")),
 					browsing = mpBrowsing,
 					found = mpFound,
-					favorites = store.Get("mp_favorites", ""),
+					favorites = ServerDirectory.NormalizeList(store.Get("mp_favorites", "")),
 					details = mpDetails
 				}
 			}));
@@ -2271,8 +2270,7 @@ namespace Foxhound
 
 		// "mp:<verb>:<argument>" from the library page. connect: the address and the password, one a line, escaped
 		// as a URI component (a name and logging in are the server's scripts' business). refresh: the server browser
-		// again. master: the master server's address. Servers are not started from the launcher: they run on their
-		// owners' machines from the server image and are listed by the master server.
+		// again. Dedicated servers run on their owners' machines and appear in the public directory.
 		private void Multiplayer(string action)
 		{
 			string[] parts = action.Split(new char[1] { ':' }, 3);
@@ -2280,13 +2278,6 @@ namespace Foxhound
 			string argument = Uri.UnescapeDataString((parts.Length > 2) ? parts[2] : "");
 			if (verb == "refresh")
 			{
-				Browse();
-				return;
-			}
-			if (verb == "master")
-			{
-				store.Set("mp_master", argument.Trim());
-				store.Save();
 				Browse();
 				return;
 			}
@@ -2487,8 +2478,7 @@ namespace Foxhound
 
 		private volatile bool mpBrowsing;
 
-		// The server browser, off the UI thread: the master's list, the local network, the recent servers and the
-		// one hosted here, each asked for its state and round trip.
+		// The public directory supplies addresses; the agent queries them, favourites, recent servers and the LAN.
 		private void Browse()
 		{
 			string agent = MpTool("brokestar-agent.exe");
@@ -2498,24 +2488,23 @@ namespace Foxhound
 			}
 			mpBrowsing = true;
 			Publish();
-			List<string> servers = new List<string>();
+			HashSet<string> recent = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			HashSet<string> servers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 			foreach (string s in store.Get("mp_recent", "").Split(','))
 			{
-				if (s.Length > 0)
+				string address = ServerDirectory.Address(s);
+				if (address.Length > 0)
 				{
-					servers.Add(s);
+					recent.Add(address);
+					servers.Add(address);
 				}
 			}
+			foreach (string s in store.Get("mp_favorites", "").Split(','))
+			{
+				string address = ServerDirectory.Address(s);
+				if (address.Length > 0) servers.Add(address);
+			}
 			string args = "browse --wait 1500";
-			string master = store.Get("mp_master", "");
-			if (master.Length > 0)
-			{
-				args = args + " --master " + Quote(master);
-			}
-			if (servers.Count > 0)
-			{
-				args = args + " --servers " + Quote(string.Join(",", servers.ToArray()));
-			}
 			string exe = store.Get("game_exe", "");
 			if (File.Exists(exe))
 			{
@@ -2524,9 +2513,18 @@ namespace Foxhound
 			ThreadPool.QueueUserWorkItem(delegate
 			{
 				object found = null;
+				Dictionary<string, Dictionary<string, object>> directory = null;
 				try
 				{
-					ProcessStartInfo info = new ProcessStartInfo(agent, args);
+					directory = ServerDirectory.Fetch();
+					foreach (string address in directory.Keys) servers.Add(address);
+				}
+				catch (Exception) { }
+				try
+				{
+					string browseArgs = args;
+					if (servers.Count > 0) browseArgs += " --servers " + Quote(string.Join(",", new List<string>(servers).ToArray()));
+					ProcessStartInfo info = new ProcessStartInfo(agent, browseArgs);
 					info.UseShellExecute = false;
 					info.CreateNoWindow = true;
 					info.RedirectStandardOutput = true;
@@ -2535,7 +2533,7 @@ namespace Foxhound
 					{
 						string text = p.StandardOutput.ReadToEnd();
 						p.WaitForExit(10000);
-						found = new JavaScriptSerializer { MaxJsonLength = 32 * 1024 * 1024 }.DeserializeObject(text);
+						found = ServerDirectory.Merge(new JavaScriptSerializer { MaxJsonLength = 32 * 1024 * 1024 }.DeserializeObject(text), directory, recent);
 					}
 				}
 				catch (Exception)

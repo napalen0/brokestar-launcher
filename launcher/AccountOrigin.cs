@@ -5,7 +5,6 @@ namespace Foxhound
 {
 	internal static class AccountOrigin
 	{
-		private const string LocalApi = "http://127.0.0.1:7790";
 		private const string PublicApi = "https://api.redsuns.ru";
 
 		private static bool Loopback(Uri uri)
@@ -29,11 +28,7 @@ namespace Foxhound
 		internal static string Resolve(string accounts, string master)
 		{
 			if (!string.IsNullOrWhiteSpace(accounts)) return Normalize(accounts);
-			if (string.IsNullOrWhiteSpace(master)) return PublicApi;
-			Uri directory;
-			if (!Uri.TryCreate("http://" + master.Trim(), UriKind.Absolute, out directory)
-				|| directory.UserInfo.Length != 0 || directory.AbsolutePath != "/" || directory.Query.Length != 0 || directory.Fragment.Length != 0) return "";
-			return Loopback(directory) ? LocalApi : PublicApi;
+			return PublicApi;
 		}
 
 		internal static bool MatchesSession(string storedOrigin, string api)

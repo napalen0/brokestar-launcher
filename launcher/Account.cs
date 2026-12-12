@@ -95,7 +95,7 @@ namespace Foxhound
 
 		private string AccountsApi()
 		{
-			return AccountOrigin.Resolve(store.Get("mp_accounts", ""), store.Get("mp_master", ""));
+			return AccountOrigin.Resolve(store.Get("mp_accounts", ""), "");
 		}
 
 		private string AccountToken()

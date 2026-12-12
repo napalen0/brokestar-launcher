@@ -359,6 +359,11 @@ const totalLabels = {
     "ar-SA": ["خوادم متصلة", "لاعبون متصلون"], "nl-NL": ["servers online", "spelers online"],
     "hi-IN": ["ऑनलाइन सर्वर", "ऑनलाइन खिलाड़ी"]
 };
+for (const language of locales.values()) {
+    language.words.mpDirectoryUnavailable = language.tag === "ru-RU"
+        ? "Список серверов временно недоступен. Можно подключиться по адресу."
+        : "The server list is temporarily unavailable. You can connect by address.";
+}
 for (const [tag, [mpStatServers, mpStatPlayers]] of Object.entries(totalLabels)) {
     if (locales.has(tag)) Object.assign(locales.get(tag).words, { mpStatServers, mpStatPlayers });
 }

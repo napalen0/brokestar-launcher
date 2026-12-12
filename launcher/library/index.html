@@ -40,7 +40,7 @@
     <button data-sort="mode" data-t="mpColMode"></button><button data-sort="players" data-t="mpColPlayers"></button><button data-sort="ping" data-t="mpColPing"></button>
    </div>
    <div id="mpRows" class="browser-rows" role="group" aria-labelledby="mpServersTitle"></div></div>
-   <div id="mpMasterState" role="status" hidden></div>
+   <div id="mpDirectoryState" role="status" hidden></div>
   </section>
   <dialog id="mpInfoDialog" class="directory-dialog" aria-labelledby="mpDetailName"><button class="dismiss icon" data-dismiss data-i="x" data-label="close"></button><div id="mpDetails" class="srv-details"></div></dialog>
   <dialog id="mpAddressDialog" class="directory-dialog" aria-labelledby="mpAddressTitle"><button class="dismiss icon" data-dismiss data-i="x" data-label="close"></button>
@@ -73,7 +73,6 @@
      <div class="setting"><span><strong data-t="path"></strong><small id="pathValue"></small></span><button class="pill" id="setPath" data-act="path" data-t="select"></button></div>
      <div class="setting"><span><strong data-t="cachePath"></strong><small id="cacheValue"></small></span><button class="pill" id="setCache" data-act="cache" data-t="select"></button></div>
      <div class="setting"><span><strong data-t="streamlinePath"></strong><small id="streamlineValue"></small></span><button class="pill" id="setStreamline" data-act="streamline" data-t="select"></button></div>
-     <div class="setting"><span><strong data-t="mpMaster"></strong><small data-t="mpMasterHint"></small></span><input id="mpMasterInput" class="text-field" spellcheck="false" maxlength="200" placeholder="host:port" data-label="mpMaster"></div>
    </div>
    <div class="settings-content" id="graphics" hidden>
      <div class="setting"><strong data-t="recommended"></strong><button class="pill" id="setRecommended" data-act="recommend" data-t="apply"></button></div>

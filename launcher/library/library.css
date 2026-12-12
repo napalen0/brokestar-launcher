@@ -222,7 +222,7 @@ main:has(footer:not([hidden])) .browser { bottom:var(--foot-h); }
 .srv-star[aria-pressed=true] { color:var(--gold); opacity:1; }
 .server-line.selected .srv-star,.server-line:focus-within .srv-star { opacity:1; }
 @media (hover:hover) { .server-line:hover .srv-star { opacity:1; } }
-.browser-empty,#mpMasterState { margin:0; padding:16px; color:#cdcdd0; font-size:15px; }
+.browser-empty,#mpDirectoryState { margin:0; padding:16px; color:#cdcdd0; font-size:15px; }
 .directory-dialog { position:fixed; width:min(460px,calc(100vw - 32px)); max-height:84dvh; overflow:auto; padding:26px;
     border:1px solid #424247; border-radius:12px; background:#161618; color:#ededee; box-shadow:0 16px 50px #0008; }
 .directory-dialog::backdrop { background:#0009; }

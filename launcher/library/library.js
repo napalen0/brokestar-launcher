@@ -312,7 +312,6 @@ function view() {
     $("mpDirect").disabled=$("mpSubmit").disabled=busy||!mpReady;
     all("#mpForm input").forEach(el=>el.disabled=busy);
     if (!mpFilled&&state.mp) { mpFilled=true; $("mpServer").value=mp.server||""; }
-    if (document.activeElement!==$("mpMasterInput")) $("mpMasterInput").value=mp.master||"";
     if (online) { renderServers(); renderDetails(); mpMaybeRefresh(); }
     $("primary").textContent = word(online?(busy?"preparing":"mpConnect"):busy?"preparing":state.installed?"play":"select");
     $("primary").disabled=busy||(online&&!mpReady);
@@ -651,7 +650,6 @@ $("mpForm").onsubmit=e=>{
 $("mpRefresh").onclick=()=>{ mpAsked=Date.now(); send("mp:refresh"); };
 $("mpSearch").addEventListener("input",()=>{ mpStamp=""; renderServers(); });
 all("[data-mptab]").forEach(el=>el.onclick=()=>{ mpTab=el.dataset.mptab; mpStamp=""; renderServers(); });
-$("mpMasterInput").addEventListener("change",()=>send("mp:master:"+encodeURIComponent($("mpMasterInput").value.trim())));
 all("[data-sort]").forEach(el=>el.onclick=()=>{
     const key=el.dataset.sort;
     // Players start with the fullest and ping with the quickest; a second click turns it round, a third goes back.
@@ -678,7 +676,7 @@ function mpList() {
     const by={name:(a,b)=>(a.name||a.address).localeCompare(b.name||b.address),mode:(a,b)=>(a.gamemode||"").localeCompare(b.gamemode||""),players:(a,b)=>a.players-b.players,ping:(a,b)=>ping(a)-ping(b)};
     // The official RedSuns / Brokestar servers stay pinned on top whatever the sort (the master marks them).
     rows.sort((a,b)=>(b.official?1:0)-(a.official?1:0)||(mpSort.key?mpSort.dir*by[mpSort.key](a,b):0)||mpRank[a.status]-mpRank[b.status]||b.players-a.players||ping(a)-ping(b));
-    return {rows,master:found.master};
+    return {rows,directory:found.directory};
 }
 function mpFavorites() { return new Set(((state.mp&&state.mp.favorites)||"").split(",").filter(Boolean)); }
 function mpSelect(s) {
@@ -803,7 +801,7 @@ function signal(ping) {
     return meter;
 }
 function renderServers() {
-    const mp=state.mp||{}, {rows,master}=mpList(), favs=mpFavorites();
+    const mp=state.mp||{}, {rows,directory}=mpList(), favs=mpFavorites();
     all("[data-mptab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mptab===mpTab)));
     $("mpRefresh").disabled=!mp.browser||mp.browsing;
     all("[data-sort]").forEach(b=>{
@@ -815,9 +813,9 @@ function renderServers() {
     $("mpTotals").hidden=!up.length;
     $("mpTotalServers").textContent=fmt(up.length);
     $("mpTotalPlayers").textContent=fmt(up.reduce((n,s)=>n+(s.players||0),0));
-    const warning=$("mpMasterState");
-    warning.hidden=Boolean(mp.master&&(!master||master==="ok"));
-    warning.textContent=warning.hidden?"":word(mp.master?"mpMasterDown":"mpMasterOff");
+    const warning=$("mpDirectoryState");
+    warning.hidden=directory!=="unavailable";
+    warning.textContent=warning.hidden?"":word("mpDirectoryUnavailable");
     const chosen=rows.find(s=>s.address===mpSelected);
     if (!chosen) mpSelected="";
     const stamp=JSON.stringify([language.tag,rows,[...favs],Boolean(mp.browsing)]);

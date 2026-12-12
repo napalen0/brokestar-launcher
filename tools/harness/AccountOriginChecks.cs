@@ -7,7 +7,9 @@ namespace Foxhound
 		internal static void Run()
 		{
 			Check(AccountOrigin.Resolve("", "") == "https://api.redsuns.ru");
-			Check(AccountOrigin.Resolve("", "localhost:7789") == "http://127.0.0.1:7790");
+			Check(AccountOrigin.Resolve("", "localhost:7789") == "https://api.redsuns.ru");
+			Check(AccountOrigin.Resolve("", "127.0.0.1:7789") == "https://api.redsuns.ru");
+			Check(AccountOrigin.Resolve("", "old-invalid-master") == "https://api.redsuns.ru");
 			Check(AccountOrigin.Resolve("", "directory.example:7789") == "https://api.redsuns.ru");
 			Check(AccountOrigin.Resolve("http://accounts.example", "") == "");
 			Check(AccountOrigin.Resolve("accounts.example", "") == "");
