@@ -81,6 +81,8 @@ function renderLarpControls(){
     const o=c.options, menu=c.menu;
     const hint=document.createElement("p"); hint.className="why"; hint.textContent=lp("ctl_hint"); box.append(hint);
 
+    const online=document.createElement("p"); online.className="why"; online.textContent=lp("ctl_online"); box.append(online);
+
     larpGroup(box,"k_profile");
     const profiles=c.profile==="custom" ? ["modern","classic","custom"] : ["modern","classic"];
     box.append(larpSegments(lp("k_profile"),"",profiles,c.profile,v=>lp("p_"+v),v=>larpSend("profile",v)));
@@ -120,7 +122,13 @@ function renderLarpControls(){
             if(listening) cap.classList.add("listening");
             if(!keys.length&&!listening) cap.classList.add("empty");
             if(keys.some(k=>count[k]>1)){ cap.classList.add("conflict"); cap.title=lp("ctl_conflict"); }
-            cap.setAttribute("aria-label",name.textContent+": "+label.textContent);
+            // The saved layout also applies to story mode. Online, the client takes priority over it.
+            const reserved=keys.some(k=>k==="V" || k==="T" || (k==="G" && g!=="vehicle" && g!=="flight"));
+            if(reserved){
+                cap.title=(cap.title ? cap.title+" · " : "")+lp("ctl_online");
+                if(c.profile==="custom" && !listening) cap.classList.add("conflict");
+            }
+            cap.setAttribute("aria-label",name.textContent+": "+label.textContent+(reserved ? ". "+cap.title : ""));
             cap.addEventListener("mousedown",e=>{
                 e.preventDefault(); e.stopPropagation();
                 if(larpListening===b.key){ const vk=larpMouseVk[e.button]; larpListening=null; larpStamp=""; if(vk) larpBind(b.key,vk); else renderLarpControls(); return; }

@@ -3,6 +3,7 @@
 // A language without a word falls back to English. "{n}" stands for a number.
 const larpWords = {
 "en-US": {
+  ctl_online:"Online defaults: hold V to talk · T — chat · M — minimap · G — shop unless driving.",
   g_console:"Console", g_display:"Display", g_upscaling:"Upscaling and anti-aliasing", g_framegen:"Frame generation", g_image:"Picture", g_game:"Game and HUD", g_memory:"Memory and loading",
   o_console:"Console", o_resolution:"Resolution", o_display_mode:"Window mode", o_stretch:"Stretch to the window", o_frame_rate:"Frame-rate cap", o_sync_interval:"V-Sync", o_no_tearing:"No tearing",
   o_hdr:"HDR", o_hdr_paper_white:"HDR interface brightness", o_upscaler:"Upscaler", o_upscaler_mode:"Upscaler quality", o_upscaler_sharpening:"Sharpening", o_scaling_mode:"Game's render scale",
@@ -51,6 +52,7 @@ const larpWords = {
   a_4:"DLSS, FSR and DittoSR upscaling, frame generation up to 6x, Reflex and HDR", a_5:"Full mouse and keyboard with Modern and Classic PC layouts", a_6:"Brokestar online: accounts, servers, voice and sync of players and vehicles"
 },
 "ru-RU": {
+  ctl_online:"В сети по умолчанию: удерживай V, чтобы говорить · T — чат · M — миникарта · G — магазин, если ты не за рулём.",
   g_console:"Консоль", g_display:"Экран", g_upscaling:"Апскейлинг и сглаживание", g_framegen:"Генерация кадров", g_image:"Картинка", g_game:"Игра и интерфейс", g_memory:"Память и загрузка",
   o_console:"Консоль", o_resolution:"Разрешение", o_display_mode:"Режим окна", o_stretch:"Растянуть на окно", o_frame_rate:"Ограничение кадров", o_sync_interval:"Вертикальная синхронизация", o_no_tearing:"Без разрывов",
   o_hdr:"HDR", o_hdr_paper_white:"Яркость интерфейса в HDR", o_upscaler:"Апскейлер", o_upscaler_mode:"Качество апскейла", o_upscaler_sharpening:"Резкость", o_scaling_mode:"Масштаб рендера игры",
@@ -99,6 +101,7 @@ const larpWords = {
   a_4:"Апскейл DLSS, FSR и DittoSR, генерация кадров до 6x, Reflex и HDR", a_5:"Полная поддержка мыши и клавиатуры, раскладки «Современная» и «Классическая ПК»", a_6:"Онлайн Brokestar: аккаунты, серверы, голос, синхронизация игроков и машин"
 },
 "de-DE": {
+  ctl_online:"Online-Standard: V zum Sprechen halten · T — Chat · M — Minikarte · G — Shop, außer am Steuer.",
   g_console:"Konsole", g_display:"Anzeige", g_upscaling:"Upscaling und Kantenglättung", g_framegen:"Frame-Generierung", g_image:"Bild", g_game:"Spiel und HUD", g_memory:"Speicher und Laden",
   o_console:"Konsole", o_resolution:"Auflösung", o_display_mode:"Fenstermodus", o_stretch:"Auf Fenster strecken", o_frame_rate:"Bildratenbegrenzung", o_sync_interval:"V-Sync", o_no_tearing:"Kein Tearing",
   o_hdr:"HDR", o_hdr_paper_white:"HDR-Helligkeit der Oberfläche", o_upscaler:"Upscaler", o_upscaler_mode:"Upscaler-Qualität", o_upscaler_sharpening:"Schärfe", o_scaling_mode:"Render-Skalierung des Spiels",
@@ -147,6 +150,7 @@ const larpWords = {
   a_4:"Upscaling per DLSS, FSR und DittoSR, Frame-Generierung bis 6x, Reflex und HDR", a_5:"Volle Maus- und Tastatursteuerung mit den Belegungen „Modern“ und „Klassischer PC“", a_6:"Brokestar online: Konten, Server, Voice-Chat und Synchronisierung von Spielern und Fahrzeugen"
 },
 "fr-FR": {
+  ctl_online:"En ligne par défaut : maintenez V pour parler · T — chat · M — mini-carte · G — boutique, sauf au volant.",
   g_console:"Console", g_display:"Affichage", g_upscaling:"Mise à l'échelle et anticrénelage", g_framegen:"Génération d'images", g_image:"Image", g_game:"Jeu et HUD", g_memory:"Mémoire et chargement",
   o_console:"Console", o_resolution:"Résolution", o_display_mode:"Mode d'affichage", o_stretch:"Étirer à la fenêtre", o_frame_rate:"Limite d'images par seconde", o_sync_interval:"Synchro verticale", o_no_tearing:"Sans déchirement",
   o_hdr:"HDR", o_hdr_paper_white:"Luminosité de l'interface en HDR", o_upscaler:"Mise à l'échelle", o_upscaler_mode:"Qualité de mise à l'échelle", o_upscaler_sharpening:"Netteté", o_scaling_mode:"Échelle de rendu du jeu",
@@ -195,6 +199,7 @@ const larpWords = {
   a_4:"Mise à l'échelle DLSS, FSR et DittoSR, génération d'images jusqu'à 6x, Reflex et HDR", a_5:"Souris et clavier complets avec les configurations Moderne et PC classique", a_6:"Brokestar online : comptes, serveurs, chat vocal et synchro des joueurs et véhicules"
 },
 "es-ES": {
+  ctl_online:"En línea por defecto: mantén V para hablar · T — chat · M — minimapa · G — tienda, salvo al conducir.",
   g_console:"Consola", g_display:"Pantalla", g_upscaling:"Escalado y antialiasing", g_framegen:"Generación de fotogramas", g_image:"Imagen", g_game:"Juego y HUD", g_memory:"Memoria y carga",
   o_console:"Consola", o_resolution:"Resolución", o_display_mode:"Modo de ventana", o_stretch:"Estirar a la ventana", o_frame_rate:"Límite de fotogramas", o_sync_interval:"Sincronización vertical", o_no_tearing:"Sin tearing",
   o_hdr:"HDR", o_hdr_paper_white:"Brillo de la interfaz en HDR", o_upscaler:"Escalador", o_upscaler_mode:"Calidad del escalado", o_upscaler_sharpening:"Nitidez", o_scaling_mode:"Escala de renderizado del juego",
@@ -243,6 +248,7 @@ const larpWords = {
   a_4:"Escalado DLSS, FSR y DittoSR, generación de fotogramas hasta 6x, Reflex y HDR", a_5:"Ratón y teclado completos con esquemas Moderno y PC clásico", a_6:"Brokestar online: cuentas, servidores, voz y sincronización de jugadores y vehículos"
 },
 "es-MX": {
+  ctl_online:"En línea por defecto: mantén V para hablar · T — chat · M — minimapa · G — tienda, excepto al manejar.",
   g_console:"Consola", g_display:"Pantalla", g_upscaling:"Escalado y antialiasing", g_framegen:"Generación de cuadros", g_image:"Imagen", g_game:"Juego y HUD", g_memory:"Memoria y carga",
   o_console:"Consola", o_resolution:"Resolución", o_display_mode:"Modo de ventana", o_stretch:"Estirar a la ventana", o_frame_rate:"Límite de FPS", o_sync_interval:"Sincronización vertical", o_no_tearing:"Sin tearing",
   o_hdr:"HDR", o_hdr_paper_white:"Brillo de la interfaz en HDR", o_upscaler:"Escalador", o_upscaler_mode:"Calidad del escalado", o_upscaler_sharpening:"Nitidez", o_scaling_mode:"Escala de renderizado del juego",
@@ -291,6 +297,7 @@ const larpWords = {
   a_4:"Escalado DLSS, FSR y DittoSR, generación de cuadros hasta 6x, Reflex y HDR", a_5:"Mouse y teclado completos con esquemas Moderno y PC clásico", a_6:"Brokestar online: cuentas, servidores, voz y sincronización de jugadores y vehículos"
 },
 "pt-BR": {
+  ctl_online:"Padrão online: segure V para falar · T — bate-papo · M — minimapa · G — loja, exceto ao dirigir.",
   g_console:"Console", g_display:"Tela", g_upscaling:"Upscaling e anti-aliasing", g_framegen:"Geração de quadros", g_image:"Imagem", g_game:"Jogo e HUD", g_memory:"Memória e carregamento",
   o_console:"Console", o_resolution:"Resolução", o_display_mode:"Modo de janela", o_stretch:"Esticar para a janela", o_frame_rate:"Limite de FPS", o_sync_interval:"V-Sync", o_no_tearing:"Sem tearing",
   o_hdr:"HDR", o_hdr_paper_white:"Brilho da interface em HDR", o_upscaler:"Upscaler", o_upscaler_mode:"Qualidade do upscaling", o_upscaler_sharpening:"Nitidez", o_scaling_mode:"Escala de renderização do jogo",
@@ -339,6 +346,7 @@ const larpWords = {
   a_4:"Upscaling DLSS, FSR e DittoSR, geração de quadros até 6x, Reflex e HDR", a_5:"Mouse e teclado completos com os esquemas Moderno e PC clássico", a_6:"Brokestar online: contas, servidores, voz e sincronização de jogadores e veículos"
 },
 "pt-PT": {
+  ctl_online:"Por predefinição online: mantém V para falar · T — chat · M — minimapa · G — loja, exceto ao conduzir.",
   g_console:"Consola", g_display:"Ecrã", g_upscaling:"Upscaling e antialiasing", g_framegen:"Geração de fotogramas", g_image:"Imagem", g_game:"Jogo e HUD", g_memory:"Memória e carregamento",
   o_console:"Consola", o_resolution:"Resolução", o_display_mode:"Modo de janela", o_stretch:"Esticar para a janela", o_frame_rate:"Limite de fotogramas", o_sync_interval:"V-Sync", o_no_tearing:"Sem tearing",
   o_hdr:"HDR", o_hdr_paper_white:"Brilho da interface em HDR", o_upscaler:"Upscaler", o_upscaler_mode:"Qualidade do upscaler", o_upscaler_sharpening:"Nitidez", o_scaling_mode:"Escala de renderização do jogo",
@@ -387,6 +395,7 @@ const larpWords = {
   a_4:"Upscaling DLSS, FSR e DittoSR, geração de fotogramas até 6x, Reflex e HDR", a_5:"Rato e teclado completos com os esquemas Moderno e PC clássico", a_6:"Brokestar online: contas, servidores, voz e sincronização de jogadores e veículos"
 },
 "ja-JP": {
+  ctl_online:"オンラインの初期設定：V 長押しで話す · T でチャット · M でミニマップ · G でショップ（運転中を除く）",
   g_console:"コンソール", g_display:"ディスプレイ", g_upscaling:"アップスケーリングとアンチエイリアス", g_framegen:"フレーム生成", g_image:"画質", g_game:"ゲームとHUD", g_memory:"メモリと読み込み",
   o_console:"コンソール", o_resolution:"解像度", o_display_mode:"画面モード", o_stretch:"ウィンドウに合わせて引き伸ばす", o_frame_rate:"フレームレート上限", o_sync_interval:"垂直同期", o_no_tearing:"ティアリングなし",
   o_hdr:"HDR", o_hdr_paper_white:"HDRのUI輝度", o_upscaler:"アップスケーラー", o_upscaler_mode:"アップスケーラーの品質", o_upscaler_sharpening:"シャープネス", o_scaling_mode:"ゲームのレンダリング解像度",
@@ -435,6 +444,7 @@ const larpWords = {
   a_4:"DLSS・FSR・DittoSRのアップスケーリング、最大6倍のフレーム生成、ReflexとHDR", a_5:"モダンとクラシックPCのレイアウトでマウスとキーボードに完全対応", a_6:"Brokestarオンライン：アカウント、サーバー、ボイス、プレイヤーと車両の同期"
 },
 "it-IT": {
+  ctl_online:"Comandi online predefiniti: tieni premuto V per parlare · T — chat · M — minimappa · G — negozio, tranne alla guida.",
   g_console:"Console", g_display:"Schermo", g_upscaling:"Upscaling e anti-aliasing", g_framegen:"Generazione fotogrammi", g_image:"Immagine", g_game:"Gioco e HUD", g_memory:"Memoria e caricamento",
   o_console:"Console", o_resolution:"Risoluzione", o_display_mode:"Modalità finestra", o_stretch:"Adatta alla finestra", o_frame_rate:"Limite frame rate", o_sync_interval:"V-Sync", o_no_tearing:"Senza tearing",
   o_hdr:"HDR", o_hdr_paper_white:"Luminosità interfaccia HDR", o_upscaler:"Upscaler", o_upscaler_mode:"Qualità upscaler", o_upscaler_sharpening:"Nitidezza", o_scaling_mode:"Scala di rendering del gioco",
@@ -483,6 +493,7 @@ const larpWords = {
   a_4:"Upscaling DLSS, FSR e DittoSR, generazione fotogrammi fino a 6x, Reflex e HDR", a_5:"Supporto completo a mouse e tastiera con schemi Moderno e PC classico", a_6:"Brokestar online: account, server, chat vocale e sincronizzazione di giocatori e veicoli"
 },
 "ko-KR": {
+  ctl_online:"온라인 기본 키: V를 길게 눌러 말하기 · T — 채팅 · M — 미니맵 · G — 상점(운전 중 제외)",
   g_console:"콘솔", g_display:"디스플레이", g_upscaling:"업스케일링 및 안티 에일리어싱", g_framegen:"프레임 생성", g_image:"화면", g_game:"게임 및 HUD", g_memory:"메모리 및 로딩",
   o_console:"콘솔", o_resolution:"해상도", o_display_mode:"화면 모드", o_stretch:"창에 맞게 늘리기", o_frame_rate:"프레임 제한", o_sync_interval:"수직 동기화", o_no_tearing:"티어링 없음",
   o_hdr:"HDR", o_hdr_paper_white:"HDR 인터페이스 밝기", o_upscaler:"업스케일러", o_upscaler_mode:"업스케일러 품질", o_upscaler_sharpening:"선명도", o_scaling_mode:"게임 렌더링 배율",
@@ -531,6 +542,7 @@ const larpWords = {
   a_4:"DLSS, FSR, DittoSR 업스케일링, 최대 6x 프레임 생성, Reflex 및 HDR", a_5:"모던 및 클래식 PC 레이아웃으로 마우스와 키보드 완벽 지원", a_6:"Brokestar 온라인: 계정, 서버, 음성 채팅, 플레이어와 차량 동기화"
 },
 "pl-PL": {
+  ctl_online:"Domyślnie online: przytrzymaj V, aby mówić · T — czat · M — minimapa · G — sklep, chyba że prowadzisz.",
   g_console:"Konsola", g_display:"Ekran", g_upscaling:"Skalowanie i wygładzanie krawędzi", g_framegen:"Generowanie klatek", g_image:"Obraz", g_game:"Gra i HUD", g_memory:"Pamięć i wczytywanie",
   o_console:"Konsola", o_resolution:"Rozdzielczość", o_display_mode:"Tryb okna", o_stretch:"Rozciągnij do okna", o_frame_rate:"Limit klatek", o_sync_interval:"V-Sync", o_no_tearing:"Bez rozrywania obrazu",
   o_hdr:"HDR", o_hdr_paper_white:"Jasność interfejsu w HDR", o_upscaler:"Skalowanie", o_upscaler_mode:"Jakość skalowania", o_upscaler_sharpening:"Wyostrzanie", o_scaling_mode:"Skala renderowania gry",
@@ -579,6 +591,7 @@ const larpWords = {
   a_4:"Skalowanie DLSS, FSR i DittoSR, generowanie klatek do 6x, Reflex i HDR", a_5:"Pełna obsługa myszy i klawiatury z układami „Nowoczesny” i „Klasyczny PC”", a_6:"Brokestar online: konta, serwery, czat głosowy i synchronizacja graczy oraz pojazdów"
 },
 "zh-CN": {
+  ctl_online:"在线模式默认按键：按住 V 说话 · T 聊天 · M 小地图 · G 商店（驾驶时除外）",
   g_console:"主机", g_display:"显示", g_upscaling:"超分辨率与抗锯齿", g_framegen:"帧生成", g_image:"画面", g_game:"游戏与 HUD", g_memory:"内存与加载",
   o_console:"主机", o_resolution:"分辨率", o_display_mode:"窗口模式", o_stretch:"拉伸至窗口", o_frame_rate:"帧率上限", o_sync_interval:"垂直同步", o_no_tearing:"无撕裂",
   o_hdr:"HDR", o_hdr_paper_white:"HDR 界面亮度", o_upscaler:"超分辨率", o_upscaler_mode:"超分辨率质量", o_upscaler_sharpening:"锐化", o_scaling_mode:"游戏渲染比例",
@@ -627,6 +640,7 @@ const larpWords = {
   a_4:"DLSS、FSR 和 DittoSR 超分辨率，最高 6x 帧生成，Reflex 和 HDR", a_5:"完整的键鼠支持，提供现代和经典 PC 按键方案", a_6:"Brokestar 线上：账号、服务器、语音以及玩家与载具同步"
 },
 "zh-TW": {
+  ctl_online:"線上模式預設按鍵：按住 V 說話 · T 聊天 · M 小地圖 · G 商店（駕駛時除外）",
   g_console:"主機", g_display:"顯示", g_upscaling:"超解析度與反鋸齒", g_framegen:"影格生成", g_image:"畫面", g_game:"遊戲與 HUD", g_memory:"記憶體與載入",
   o_console:"主機", o_resolution:"解析度", o_display_mode:"視窗模式", o_stretch:"延展至視窗", o_frame_rate:"FPS 上限", o_sync_interval:"垂直同步", o_no_tearing:"無撕裂",
   o_hdr:"HDR", o_hdr_paper_white:"HDR 介面亮度", o_upscaler:"超解析度", o_upscaler_mode:"超解析度品質", o_upscaler_sharpening:"銳利化", o_scaling_mode:"遊戲算繪比例",
@@ -675,6 +689,7 @@ const larpWords = {
   a_4:"DLSS、FSR 與 DittoSR 超解析度，最高 6x 影格生成，Reflex 與 HDR", a_5:"完整的鍵鼠支援，提供現代與經典 PC 按鍵配置", a_6:"Brokestar 線上：帳號、伺服器、語音以及玩家與載具同步"
 },
 "uk-UA": {
+  ctl_online:"У мережі за замовчуванням: утримуй V, щоб говорити · T — чат · M — мінікарта · G — магазин, якщо ти не за кермом.",
   g_console:"Консоль", g_display:"Екран", g_upscaling:"Апскейлінг і згладжування", g_framegen:"Генерація кадрів", g_image:"Зображення", g_game:"Гра та інтерфейс", g_memory:"Пам'ять і завантаження",
   o_console:"Консоль", o_resolution:"Роздільна здатність", o_display_mode:"Режим вікна", o_stretch:"Розтягнути на вікно", o_frame_rate:"Обмеження кадрів", o_sync_interval:"Вертикальна синхронізація", o_no_tearing:"Без розривів",
   o_hdr:"HDR", o_hdr_paper_white:"Яскравість інтерфейсу в HDR", o_upscaler:"Апскейлер", o_upscaler_mode:"Якість апскейлу", o_upscaler_sharpening:"Різкість", o_scaling_mode:"Масштаб рендерингу гри",
@@ -723,6 +738,7 @@ const larpWords = {
   a_4:"Апскейл DLSS, FSR і DittoSR, генерація кадрів до 6x, Reflex і HDR", a_5:"Повна підтримка миші та клавіатури, розкладки «Сучасна» і «Класична ПК»", a_6:"Онлайн Brokestar: акаунти, сервери, голос, синхронізація гравців і транспорту"
 },
 "tr-TR": {
+  ctl_online:"Çevrimiçi varsayılanlar: Konuşmak için V tuşunu basılı tut · T — sohbet · M — mini harita · G — mağaza (araç sürerken hariç).",
   g_console:"Konsol", g_display:"Ekran", g_upscaling:"Ölçekleme ve kenar yumuşatma", g_framegen:"Kare oluşturma", g_image:"Görüntü", g_game:"Oyun ve arayüz", g_memory:"Bellek ve yükleme",
   o_console:"Konsol", o_resolution:"Çözünürlük", o_display_mode:"Pencere modu", o_stretch:"Pencereye uzat", o_frame_rate:"Kare hızı sınırı", o_sync_interval:"Dikey eşitleme", o_no_tearing:"Yırtılma yok",
   o_hdr:"HDR", o_hdr_paper_white:"HDR arayüz parlaklığı", o_upscaler:"Ölçekleyici", o_upscaler_mode:"Ölçekleyici kalitesi", o_upscaler_sharpening:"Keskinleştirme", o_scaling_mode:"Oyunun işleme ölçeği",
@@ -771,6 +787,7 @@ const larpWords = {
   a_4:"DLSS, FSR ve DittoSR ölçekleme, 6x'e kadar kare oluşturma, Reflex ve HDR", a_5:"Modern ve Klasik PC düzenleriyle tam fare ve klavye desteği", a_6:"Brokestar çevrim içi: hesaplar, sunucular, sesli sohbet, oyuncu ve araç eşitlemesi"
 },
 "ar-SA": {
+  ctl_online:"المفاتيح الافتراضية للعب عبر الإنترنت: اضغط مطولًا على V للتحدث · T للدردشة · M للخريطة المصغّرة · G للمتجر إلا أثناء القيادة.",
   g_console:"المنصة", g_display:"العرض", g_upscaling:"رفع الدقة ومنع التعرج", g_framegen:"توليد الإطارات", g_image:"الصورة", g_game:"اللعبة والواجهة", g_memory:"الذاكرة والتحميل",
   o_console:"المنصة", o_resolution:"الدقة", o_display_mode:"وضع النافذة", o_stretch:"التمديد على النافذة", o_frame_rate:"حد معدل الإطارات", o_sync_interval:"المزامنة العمودية", o_no_tearing:"بدون تمزق",
   o_hdr:"HDR", o_hdr_paper_white:"سطوع الواجهة في HDR", o_upscaler:"أداة رفع الدقة", o_upscaler_mode:"جودة رفع الدقة", o_upscaler_sharpening:"الحدة", o_scaling_mode:"مقياس عرض اللعبة",
@@ -819,6 +836,7 @@ const larpWords = {
   a_4:"رفع الدقة بـ DLSS وFSR وDittoSR، وتوليد إطارات حتى 6x، وReflex وHDR", a_5:"دعم كامل للفأرة ولوحة المفاتيح مع مخططي «حديث» و«PC كلاسيكي»", a_6:"Brokestar أونلاين: حسابات وخوادم ودردشة صوتية ومزامنة اللاعبين والمركبات"
 },
 "nl-NL": {
+  ctl_online:"Standaard online: houd V ingedrukt om te praten · T — chat · M — minikaart · G — winkel, behalve als je rijdt.",
   g_console:"Console", g_display:"Weergave", g_upscaling:"Upscaling en anti-aliasing", g_framegen:"Framegeneratie", g_image:"Beeld", g_game:"Spel en HUD", g_memory:"Geheugen en laden",
   o_console:"Console", o_resolution:"Resolutie", o_display_mode:"Venstermodus", o_stretch:"Uitrekken tot venster", o_frame_rate:"Framerate-limiet", o_sync_interval:"V-Sync", o_no_tearing:"Geen tearing",
   o_hdr:"HDR", o_hdr_paper_white:"HDR-helderheid interface", o_upscaler:"Upscaler", o_upscaler_mode:"Upscalerkwaliteit", o_upscaler_sharpening:"Verscherping", o_scaling_mode:"Renderschaal van het spel",
@@ -867,6 +885,7 @@ const larpWords = {
   a_4:"Upscaling met DLSS, FSR en DittoSR, framegeneratie tot 6x, Reflex en HDR", a_5:"Volledige muis- en toetsenbordbesturing met de indelingen Modern en Klassieke pc", a_6:"Brokestar online: accounts, servers, voicechat en synchronisatie van spelers en voertuigen"
 },
 "hi-IN": {
+  ctl_online:"ऑनलाइन डिफ़ॉल्ट: बोलने के लिए V दबाकर रखें · T — चैट · M — मिनीमैप · G — स्टोर, गाड़ी चलाते समय छोड़कर।",
   g_console:"कंसोल", g_display:"डिस्प्ले", g_upscaling:"अपस्केलिंग और एंटी-एलियासिंग", g_framegen:"फ़्रेम जनरेशन", g_image:"पिक्चर", g_game:"गेम और HUD", g_memory:"मेमोरी और लोडिंग",
   o_console:"कंसोल", o_resolution:"रिज़ॉल्यूशन", o_display_mode:"विंडो मोड", o_stretch:"विंडो में फैलाएँ", o_frame_rate:"फ़्रेम रेट सीमा", o_sync_interval:"V-Sync", o_no_tearing:"टियरिंग नहीं",
   o_hdr:"HDR", o_hdr_paper_white:"HDR इंटरफ़ेस ब्राइटनेस", o_upscaler:"अपस्केलर", o_upscaler_mode:"अपस्केलर क्वालिटी", o_upscaler_sharpening:"शार्पनिंग", o_scaling_mode:"गेम का रेंडर स्केल",
