@@ -98,9 +98,43 @@ namespace Foxhound
 			return AccountOrigin.Resolve(store.Get("mp_accounts", ""), "");
 		}
 
-		private string AccountToken()
+        private string temporaryLogin = "";
+        private string temporaryOrigin = "";
+
+        private static bool PlayerApiPath(string path)
+        {
+            switch (path)
+            {
+                case "/v1/brokestar/identity/login":
+                case "/v1/brokestar/identity/register":
+                case "/v1/brokestar/identity/discord/start":
+                case "/v1/brokestar/identity/discord/finish":
+                case "/v1/auth/recovery/start":
+                case "/v1/auth/recovery/status":
+                case "/v1/auth/recovery/finish":
+                case "/v1/account/verification":
+                case "/v1/account/verification/start":
+                case "/v1/account/verification/unlink":
+                    return true;
+                default: return false;
+            }
+        }
+
+        private void OpenPlayerPage(string value)
+        {
+            Uri uri;
+            if (!Uri.TryCreate(value, UriKind.Absolute, out uri) || uri.Scheme != "https" ||
+                !uri.IsDefaultPort || uri.UserInfo.Length != 0 || !uri.IsWellFormedOriginalString()) return;
+            if (uri.Host != "t.me" && !(uri.Host == "discord.com" &&
+                (uri.AbsolutePath == "/oauth2/authorize" || uri.AbsolutePath == "/api/oauth2/authorize" ||
+                 uri.AbsolutePath == "/invite/39gawhPvsf"))) return;
+            Multiplayer("mp:open:" + Uri.EscapeDataString(uri.AbsoluteUri));
+        }
+
+        private string AccountToken()
 		{
-			string kept = store.Get("acct_session", "");
+			if (temporaryLogin.Length != 0 && AccountOrigin.MatchesSession(temporaryOrigin, AccountsApi())) return temporaryLogin;
+            string kept = store.Get("acct_session", "");
 			string origin = store.Get("acct_session_origin", "");
 			if (!AccountOrigin.MatchesSession(origin, AccountsApi())) return "";
 			if (kept.Length == 0)
@@ -117,10 +151,12 @@ namespace Foxhound
 			}
 		}
 
-		private void SetAccountToken(string token)
+		private void SetAccountToken(string token, bool remember = true)
 		{
 			string kept = "";
-			if (!string.IsNullOrEmpty(token))
+			temporaryLogin = remember ? "" : (token ?? "");
+            temporaryOrigin = temporaryLogin.Length == 0 ? "" : AccountsApi();
+            if (remember && !string.IsNullOrEmpty(token))
 			{
 				kept = Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(token), AccountEntropy, DataProtectionScope.CurrentUser));
 			}
@@ -289,14 +325,16 @@ namespace Foxhound
 			{
 				return;
 			}
-			object id = m.ContainsKey("id") ? m["id"] : null;
+			if (m.ContainsKey("external")) { OpenPlayerPage(m["external"] as string); return; }
+            bool remember = !m.ContainsKey("remember") || !object.Equals(m["remember"], false);
+            object id = m.ContainsKey("id") ? m["id"] : null;
 			string method = (m.ContainsKey("method") ? m["method"] as string : null) ?? "GET";
 			string path = (m.ContainsKey("path") ? m["path"] as string : null) ?? "";
 			string key = m.ContainsKey("key") ? m["key"] as string : null;
 			string language = AccountLanguage(m.ContainsKey("lang") ? m["lang"] as string : null);
 			string body = (m.ContainsKey("body") && m["body"] != null) ? json.Serialize(m["body"]) : "{}";
 			// The pages' part of the API only: never the game servers' calls.
-			if ((method != "GET" && method != "POST") || !path.StartsWith("/api/v1/", StringComparison.Ordinal) || path.StartsWith("/api/v1/server/", StringComparison.Ordinal) || path.IndexOf("..", StringComparison.Ordinal) >= 0)
+			if ((method != "GET" && method != "POST") || (!path.StartsWith("/api/v1/", StringComparison.Ordinal) && !PlayerApiPath(path)) || path.StartsWith("/api/v1/server/", StringComparison.Ordinal) || path.IndexOf("..", StringComparison.Ordinal) >= 0)
 			{
 				AccountReply(id, path, new KeyValuePair<int, string>(400, "{\"error\":\"bad_request\",\"message\":\"Нельзя\"}"), view);
 				return;
@@ -306,13 +344,34 @@ namespace Foxhound
 			InstallId();
 			ThreadPool.QueueUserWorkItem(delegate
 			{
-				KeyValuePair<int, string> res = AccountCall(api, method, path, body, token, key, language);
+				bool central = PlayerApiPath(path);
+                bool verify = path.StartsWith("/v1/account/verification", StringComparison.Ordinal);
+                KeyValuePair<int, string> res = central && api != "https://api.redsuns.ru"
+                    ? AccountConfigurationError(language)
+                    : AccountCall(api, method, path, body, central && !verify ? "" : token, key, language);
+                if (central && res.Key == 200 && (path == "/v1/brokestar/identity/login" ||
+                    path == "/v1/brokestar/identity/register" || path == "/v1/brokestar/identity/discord/finish"))
+                {
+                    try
+                    {
+                        var result = new JavaScriptSerializer().DeserializeObject(res.Value) as Dictionary<string, object>;
+                        object issued;
+                        if (result != null && result.TryGetValue("token", out issued))
+                        {
+                            string gameToken = issued as string;
+                            if (gameToken == null || !gameToken.StartsWith("bks_", StringComparison.Ordinal))
+                                throw new InvalidDataException();
+                            res = AccountCall(api, "POST", "/api/v1/login", "{\"redsuns\":true}", gameToken, null, language);
+                        }
+                    }
+                    catch (Exception) { res = new KeyValuePair<int, string>(503, "{}"); }
+                }
 				try
 				{
 					BeginInvoke((Action)delegate
 					{
 						if (!string.Equals(api, AccountsApi(), StringComparison.OrdinalIgnoreCase)) return;
-						AccountReply(id, path, res, view);
+						AccountReply(id, path, res, view, remember);
 						if (method == "POST" && res.Key >= 200 && res.Key < 300 && mpTicketFile != null && game != null)
 						{
 							try { File.WriteAllText(Path.ChangeExtension(mpTicketFile, "refresh"), ""); }
@@ -326,7 +385,7 @@ namespace Foxhound
 			});
 		}
 
-		private void AccountReply(object id, string path, KeyValuePair<int, string> res, Action<string> view)
+		private void AccountReply(object id, string path, KeyValuePair<int, string> res, Action<string> view, bool remember = true)
 		{
 			object body = null;
 			try
@@ -340,10 +399,10 @@ namespace Foxhound
 			// A login, a confirmed registration: the session stays here; the page gets the rest.
 			if (res.Key == 200 && d != null && d.ContainsKey("token"))
 			{
-				SetAccountToken(d["token"] as string);
+				SetAccountToken(d["token"] as string, remember);
 				d.Remove("token");
 			}
-			if ((res.Key == 200 && path == "/api/v1/logout") || (res.Key == 401 && AccountToken().Length > 0 && path != "/api/v1/login"))
+			if ((res.Key == 200 && path == "/api/v1/logout") || (res.Key == 401 && AccountToken().Length > 0 && path != "/api/v1/login" && !PlayerApiPath(path)))
 			{
 				SetAccountToken("");
 			}

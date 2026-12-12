@@ -1408,7 +1408,7 @@ namespace Foxhound
 			}
 			// The launcher's language: the game's own (LEONIDA_LOCALE, what GetUserDefaultLocaleName tells the title,
 			// one of the game's languages by the build's description) and Brokestar's multiplayer interface
-			// (BROKESTAR_MP_LANG, ISO 639-1). Without a language chosen the game keeps Windows'.
+			// (BROKESTAR_MP_LANG, including region, e.g. zh-TW). Without a language chosen the game keeps Windows'.
 			string language = s.Get("launcher_language", "");
 			if (language.Length > 0)
 			{
@@ -1417,7 +1417,7 @@ namespace Foxhound
 				{
 					dictionary["LEONIDA_LOCALE"] = locale;
 				}
-				dictionary["BROKESTAR_MP_LANG"] = language.Split('-')[0].ToLowerInvariant();
+				dictionary["BROKESTAR_MP_LANG"] = language;
 			}
 			if (s.Get("textures", "auto") == "ondemand")
 			{

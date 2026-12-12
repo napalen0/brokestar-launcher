@@ -2614,7 +2614,7 @@ namespace Foxhound
 			string language = store.Get("launcher_language", "");
 			if (language.Length > 0)
 			{
-				env["BROKESTAR_MP_LANG"] = language.Split('-')[0].ToLowerInvariant();
+				env["BROKESTAR_MP_LANG"] = language;
 			}
 			string story;
 			if (env.TryGetValue(dataKey, out story) && story.Length > 0)

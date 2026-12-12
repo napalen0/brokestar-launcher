@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <script src="lang.js"></script>
+<script src="rules.js"></script>
+<script src="player.js"></script>
 <script src="preview-origin.js"></script>
 <title>Brokestar MP — вход</title>
 <!--
@@ -624,6 +626,7 @@ $("leave").onclick = (e) => {
   else if (view !== "hello") closeAuth();
 };
 addEventListener("keydown", (e) => {
+  if (document.querySelector("dialog[open]")) return;
   if (e.key === "Escape") $("leave").click();
   else if (e.key === "Enter" && !authing && !e.repeat) { e.preventDefault(); openAuth(); }
 });
@@ -680,7 +683,7 @@ window.BACKEND = (() => {
     if (wv) return new Promise((done) => {
       const id = ++seq;
       waiting.set(id, done);
-      wv.postMessage("acct:" + JSON.stringify({ id, method, path, body: body || {}, key, lang: L.tag }));
+      wv.postMessage("acct:" + JSON.stringify({ id, method, path, body: body || {}, key, lang: L.tag, remember: $("remember").getAttribute("aria-checked") === "true" }));
     });
     if (!API) return Promise.resolve({ status: 503, body: { error: "accounts_configuration", message: L.t("io_down") } });
     const h = { ...L.headers };
@@ -718,6 +721,7 @@ window.BACKEND = (() => {
 // Runs after the page's own script and only replaces what the mock-up fakes (the password «brokestar», any code).
 (() => {
   const B = window.BACKEND;
+  const official = B.inLauncher && new URLSearchParams(location.search).get("api") === "https://api.redsuns.ru";
   let pending = null, busy = false;
 
   // «Прошлый вход вчера в 23:41 · Server 1».
@@ -749,25 +753,60 @@ window.BACKEND = (() => {
   // ── Вход.
   $("l-go").onclick = async () => {
     const u = $("l-user").value.trim(), p = $("l-pass").value;
-    if (!u) { bad("l-user-f"); $("l-err").textContent = L.t("enter_login"); SFX.error(); return $("l-user").focus(); }
+    if (!u) { bad("l-user-f"); $("l-err").textContent = official ? "RedSuns ID · A–Z, 0–9, _ - (3–24)" : L.t("enter_login"); SFX.error(); return $("l-user").focus(); }
     if (!p) { bad("l-pass-f"); $("l-err").textContent = L.t("enter_pass"); SFX.error(); return $("l-pass").focus(); }
     if (busy) return;
     busy = true;
     try {
-      const r = await B.post("/api/v1/login", { login: u, password: p });
-      hello(r.me.nick, false, r);
+      const r = await (official ? B.post("/v1/brokestar/identity/login", { username: u, password: p })
+                                : B.post("/api/v1/login", { login: u, password: p }));
+      hello(r.me.nick, r.fresh === true, r);
     } catch (e) {
+      if (official) {
+        const userError = e.status === 400 || e.status === 422;
+        if (userError || e.status === 401) bad(userError ? "l-user-f" : "l-pass-f");
+        $("l-err").textContent = userError ? "RedSuns ID · A–Z, 0–9, _ - (3–24)" :
+            window.playerAuthError(e.status);
+        SFX.error();
+        return;
+      }
       bad(e.field === "login" ? "l-user-f" : "l-pass-f");
       $("l-err").textContent = e.message; SFX.error();
       (e.field === "login" ? $("l-user") : $("l-pass")).focus();
     } finally { busy = false; }
   };
-  $("discord").onclick = () => { $("l-err").textContent = L.t("discord_off"); SFX.error(); };
+  $("discord").onclick = () => window.playerDiscordLogin(r => hello(r.me.nick, r.fresh === true, r));
+  const rules = e => { e.preventDefault(); window.showBrokestarRules(L.tag); };
+  document.querySelector('[data-t="read"]').onclick = rules;
+  document.querySelector('a[data-t="rules"]').onclick = rules;
+  document.querySelector('a[data-t="support"]').onclick = e => { e.preventDefault(); window.playerSupport(); };
+  document.querySelector('.foot nav a:nth-child(2)').onclick = e => {
+    e.preventDefault(); window.openPlayerLink("https://discord.com/invite/39gawhPvsf");
+  };
+  if (official) {
+    document.querySelector('[data-view="forgot"]').onclick = () => window.playerRecovery();
+    if (view === "forgot") { show("login"); window.playerRecovery(); }
+    for (const id of ["l-user", "r-nick"]) {
+      document.querySelector('label[for="' + id + '"]').textContent = "RedSuns ID";
+      $(id).maxLength = 24;
+    }
+    $("r-pass").maxLength = 128;
+    for (const node of document.querySelectorAll('label[for="r-mail"],#r-mail-f,#r-mail-st')) node.style.display = "none";
+    $("r-mail").disabled = true;
+    const info = document.createElement("div");
+    info.className = "sub";
+    info.textContent = "RedSuns ID · Brokestar + BeamNG";
+    $("v-register").querySelector(".top").append(info);
+  }
 
   // ── Регистрация: ник — у сервиса (занят ли), остальное проверяет сама страница.
   const nicks = new Map();
   let nickT;
   nickState = function (v) {
+    if (official) {
+      const ok = /^[A-Za-z0-9_-]{3,24}$/.test(v);
+      return [ok ? "ok" : v ? "no" : "", "A–Z, a–z, 0–9, _ - (3–24)"];
+    }
     if (!v) return ["", L.t("nick_hint")];
     if (v.length < 3) return ["no", L.t("min3")];
     if (v.length > 16) return ["no", L.t("max16")];
@@ -784,6 +823,7 @@ window.BACKEND = (() => {
     }, 250);
     return ["", ""];
   };
+  if (official) paintState("r-nick-st", nickState($("r-nick").value.trim()));
   // Test sign-up (the service's /health says so while no mail server is connected): the mail may stay empty and the
   // account is made at once, without the code.
   let testSignup = false;
@@ -799,18 +839,34 @@ window.BACKEND = (() => {
   };
   regCheck = function () {
     const n = nickState($("r-nick").value.trim()), m = $("r-mail").value.trim(), s = strength($("r-pass").value);
-    const mail = (testSignup && !m) || (mailOk(m) && mailState(m, true)[0] !== "no");
+    const mail = official || (testSignup && !m) || (mailOk(m) && mailState(m, true)[0] !== "no");
     const ok = n[0] === "ok" && mail && s >= 2 && $("rules").getAttribute("aria-checked") === "true";
     $("r-go").classList.toggle("off", !ok);
     return ok;
   };
+  let signupId;
+  for (const id of ["r-nick", "r-pass"]) $(id).addEventListener("input", () => { signupId = null; });
   const pageRegister = $("r-go").onclick;
   $("r-go").onclick = async () => {
-    if (!regCheck()) return pageRegister();
+    if (!regCheck()) {
+      if (!official) return pageRegister();
+      SFX.error();
+      if (nickState($("r-nick").value.trim())[0] !== "ok") return $("r-nick").focus();
+      if (strength($("r-pass").value) < 2) return $("r-pass").focus();
+      return $("rules").focus();
+    }
     if (busy) return;
     busy = true;
     const nick = $("r-nick").value.trim(), email = $("r-mail").value.trim();
     try {
+      if (official) {
+        signupId ||= crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, "0")).join("");
+        const result = await B.post("/v1/brokestar/identity/register", {
+          username: nick, password: $("r-pass").value, rules: true, requestId: signupId
+        });
+        signupId = null;
+        return hello(result.me.nick, result.fresh === true, result);
+      }
       const r = await B.post("/api/v1/register", { nick, email, password: $("r-pass").value, rules: true });
       if (r.me) return hello(r.me.nick, true, r);
       pending = r.pending;
@@ -820,6 +876,12 @@ window.BACKEND = (() => {
       show("code");
     } catch (e) {
       SFX.error();
+      if (official) {
+        const message = e.status === 409 ? L.t("nick_taken") : window.playerAuthError(e.status);
+        paintState("r-nick-st", ["no", esc(message)]);
+        if (e.status === 409) { bad("r-nick-f"); $("r-nick").focus(); }
+        return;
+      }
       if (e.field === "nick") { nicks.set(nick.toLowerCase(), ["no", e.message]); paintState("r-nick-st", ["no", e.message]); bad("r-nick-f"); $("r-nick").focus(); }
       else if (e.field === "password") { bad("r-pass-f"); $("r-str-t").textContent = e.message; $("r-pass").focus(); }
       else { paintState("r-mail-st", ["no", e.message]); bad("r-mail-f"); $("r-mail").focus(); }
