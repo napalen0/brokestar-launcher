@@ -14,6 +14,11 @@ namespace Foxhound
 			Console.OutputEncoding = Encoding.UTF8;
 			// Never the player's launcher.ini: every mode works on copies in memory.
 			Store.Frozen = true;
+			if (argv.Length == 1 && argv[0] == "account-origin")
+			{
+				AccountOriginChecks.Run();
+				return;
+			}
 			Card card = Card.Detect();
 			if (argv.Length > 0 && argv[0] == "check")
 			{

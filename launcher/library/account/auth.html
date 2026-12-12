@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="lang.js"></script>
+<script src="preview-origin.js"></script>
 <title>Brokestar MP — вход</title>
 <!--
   Исходник макета входа и регистрации. Готовый auth.html собирается так же, как магазин:
@@ -664,8 +665,8 @@ new FontFace("Sora", "url(data:font/woff2;base64,d09GMgABAAAAAEi0ABMAAAAAimQAAEh
 // with the session in localStorage (for checking only).
 window.BACKEND = (() => {
   const wv = window.chrome && window.chrome.webview;
-  const API = new URLSearchParams(location.search).get("api") || "http://127.0.0.1:7790";
-  const KEPT = "brokestar-dev-session";
+  const API = accountPreviewOrigin(location);
+  const KEPT = "brokestar-dev-session:" + API;
   let seq = 0;
   const waiting = new Map();
   if (wv) wv.addEventListener("message", (e) => {
@@ -681,12 +682,13 @@ window.BACKEND = (() => {
       waiting.set(id, done);
       wv.postMessage("acct:" + JSON.stringify({ id, method, path, body: body || {}, key, lang: L.tag }));
     });
+    if (!API) return Promise.resolve({ status: 503, body: { error: "accounts_configuration", message: L.t("io_down") } });
     const h = { ...L.headers };
     if (method === "POST") h["Content-Type"] = "application/json";
     const t = localStorage.getItem(KEPT);
     if (t) h.Authorization = "Bearer " + t;
     if (key) h["Idempotency-Key"] = key;
-    return fetch(API + path, { method, headers: h, body: method === "POST" ? JSON.stringify(body || {}) : undefined }).then(async (r) => {
+    return fetch(API + path, { method, headers: h, redirect: "error", credentials: "omit", body: method === "POST" ? JSON.stringify(body || {}) : undefined }).then(async (r) => {
       const b = await r.json().catch(() => ({}));
       if (r.ok && b.token) { localStorage.setItem(KEPT, b.token); delete b.token; }
       if ((r.ok && path === "/api/v1/logout") || (r.status === 401 && path !== "/api/v1/login")) localStorage.removeItem(KEPT);

@@ -2,12 +2,12 @@
 const $ = id => document.getElementById(id);
 const all = sel => [...document.querySelectorAll(sel)];
 const host = location.origin === "https://library.brokestar.invalid" && window.chrome?.webview;
-let mpFilled=false, mpSelected="", mpSort={key:"",dir:1}, mpAsked=0, mpStamp="";
+let mpFilled=false, mpSelected="", mpSort={key:"",dir:1}, mpAsked=0, mpStamp="", mpTab="all", mpDetailsStamp="";
 let state = { language:"", installed:false, phase:"", status:"", counters:[] };
 let language = locales.get("en-US"), game = "story", tab = "games", greeted = false;
 let settingsGroup="general";
 let previewTimer;
-const links = { donationalerts: "https://www.donationalerts.com/r/withoutblunts", telegram: "https://t.me/redsuns_exe", fluxer: "https://fluxer.gg/748Rw0LF" };
+const links = { donationalerts: "https://www.donationalerts.com/r/withoutblunts", telegram: "https://t.me/redsuns_exe", discord: "https://discord.gg/39gawhPvsf" };
 const word = key => language.words[key];
 const fmt = n => Number(n).toLocaleString(language.tag);
 function send(action) {
@@ -20,6 +20,15 @@ function send(action) {
     else if (action==="play") showPreviewProgress();
     else if (action.startsWith("ctl:larp:")) { larpPreview(action); view(); }
     else if (action==="recommend" && state.larpControls) { state.moved="@recommended"; view(); }
+    else if (action.startsWith("mp:fav:")) {
+        const a=decodeURIComponent(action.slice(7)), favs=(state.mp?.favorites||"").split(",").filter(Boolean);
+        const i=favs.indexOf(a); if (i>=0) favs.splice(i,1); else favs.push(a);
+        state.mp={...state.mp,favorites:favs.join(",")}; view();
+    }
+    else if (action.startsWith("mp:details:")) {
+        const a=decodeURIComponent(action.slice(11)), s=(state.mp?.found?.servers||[]).find(x=>x.address===a);
+        state.mp={...state.mp,details:{address:a,loading:false,data:s?.details||null,error:s?.details?null:"no answer"}}; view();
+    }
     else if (action.startsWith("option:")) {
         const [,key,value]=action.split(":");
         state.options[key].current=value; view();
@@ -297,13 +306,14 @@ function view() {
     all("[data-tab]").forEach(el=> { const active=tab===el.dataset.tab; el.setAttribute("aria-current",active?"page":"false"); $(el.dataset.tab).hidden=!active; });
     placeInk();
     all("[data-game]").forEach(el=> { const active=el.dataset.game===game; el.classList.toggle("selected",active); el.setAttribute("aria-pressed",String(active)); });
-    $("heroLogo").hidden=online; $("onlineLogo").hidden=!online;
+    $("heroLogo").closest(".hero").hidden=online;
     const mp=state.mp||{}, mpReady=Boolean(mp.available);
-    $("mpForm").hidden=!online; $("mpBrowser").hidden=!online||tab!=="games";
+    $("mpBrowser").hidden=!online||tab!=="games";
+    $("mpDirect").disabled=$("mpSubmit").disabled=busy||!mpReady;
     all("#mpForm input").forEach(el=>el.disabled=busy);
     if (!mpFilled&&state.mp) { mpFilled=true; $("mpServer").value=mp.server||""; }
     if (document.activeElement!==$("mpMasterInput")) $("mpMasterInput").value=mp.master||"";
-    if (online) { renderServers(); mpMaybeRefresh(); }
+    if (online) { renderServers(); renderDetails(); mpMaybeRefresh(); }
     $("primary").textContent = word(online?(busy?"preparing":"mpConnect"):busy?"preparing":state.installed?"play":"select");
     $("primary").disabled=busy||(online&&!mpReady);
     $("setPath").disabled=busy; $("setCache").disabled=busy; $("setStreamline").disabled=busy; $("setRecommended").disabled=busy; $("extraBox").disabled=busy;
@@ -633,11 +643,14 @@ function mpConnect() {
     if (!$("mpServer").value.trim()) { $("mpServer").focus(); $("mpServer").placeholder=word("mpNoServer"); return; }
     send("mp:connect:"+mpFields());
 }
-$("mpForm").onsubmit=e=>{ e.preventDefault(); if (!$("primary").disabled) mpConnect(); };
+$("mpForm").onsubmit=e=>{
+    e.preventDefault();
+    if ($("mpSubmit").disabled||!$("mpServer").value.trim()) return;
+    mpConnect(); $("mpAddressDialog").close(); $("mpPassword").value="";
+};
 $("mpRefresh").onclick=()=>{ mpAsked=Date.now(); send("mp:refresh"); };
-// The Brokestar account: its shop page, or the login page first (Account.cs).
-$("mpAccount").onclick=()=>send("acct-open:shop");
 $("mpSearch").addEventListener("input",()=>{ mpStamp=""; renderServers(); });
+all("[data-mptab]").forEach(el=>el.onclick=()=>{ mpTab=el.dataset.mptab; mpStamp=""; renderServers(); });
 $("mpMasterInput").addEventListener("change",()=>send("mp:master:"+encodeURIComponent($("mpMasterInput").value.trim())));
 all("[data-sort]").forEach(el=>el.onclick=()=>{
     const key=el.dataset.sort;
@@ -657,55 +670,250 @@ const mpRank={online:0,full:1,incompatible:2,offline:3};
 function mpList() {
     const found=(state.mp&&state.mp.found)||{}, all=Array.isArray(found.servers)?found.servers:[];
     const q=$("mpSearch").value.trim().toLowerCase();
-    const rows=all.filter(s=>!q||[s.name,s.gamemode,s.address,s.description].join(" ").toLowerCase().includes(q));
+    const favs=mpFavorites(), src=s=>s.sources||[];
+    const inTab={all:()=>true,fav:s=>favs.has(s.address),recent:s=>src(s).includes("recent"),lan:s=>src(s).includes("lan")};
+
+    const rows=all.filter(inTab[mpTab]||inTab.all).filter(s=>!q||[s.name,s.gamemode,s.address,s.description].join(" ").toLowerCase().includes(q));
     const ping=s=>s.ping==null?1e9:s.ping;
     const by={name:(a,b)=>(a.name||a.address).localeCompare(b.name||b.address),mode:(a,b)=>(a.gamemode||"").localeCompare(b.gamemode||""),players:(a,b)=>a.players-b.players,ping:(a,b)=>ping(a)-ping(b)};
-    rows.sort((a,b)=>(mpSort.key?mpSort.dir*by[mpSort.key](a,b):0)||mpRank[a.status]-mpRank[b.status]||b.players-a.players||ping(a)-ping(b));
-    return {rows,all,master:found.master};
+    // The official RedSuns / Brokestar servers stay pinned on top whatever the sort (the master marks them).
+    rows.sort((a,b)=>(b.official?1:0)-(a.official?1:0)||(mpSort.key?mpSort.dir*by[mpSort.key](a,b):0)||mpRank[a.status]-mpRank[b.status]||b.players-a.players||ping(a)-ping(b));
+    return {rows,master:found.master};
 }
-function el(tag,cls,text) { const e=document.createElement(tag); if (cls) e.className=cls; if (text!=null) e.textContent=text; return e; }
-function renderServers() {
-    const mp=state.mp||{}, {rows,all:list,master}=mpList();
-    $("mpRefresh").classList.toggle("busy",Boolean(mp.browsing)); $("mpRefresh").disabled=!mp.browser;
-    // The whole list's counts, not the filter's.
-    const up=list.filter(s=>s.status!=="offline");
-    $("mpCount").textContent=up.length?String(up.length):"";
-    $("mpTotals").textContent=up.length?word("mpColPlayers")+": "+up.reduce((n,s)=>n+(s.players||0),0):"";
-    all("[data-sort]").forEach(b=>{ if (mpSort.key===b.dataset.sort) b.setAttribute("aria-sort",mpSort.dir>0?"ascending":"descending"); else b.removeAttribute("aria-sort"); });
-    const m=mp.master?(master==null?"":master):"off";
-    $("mpMasterDot").className="dot"+(m==="ok"?"":m==="off"||m===""?" off":" down");
-    $("mpMasterState").textContent=m==="off"?word("mpMasterOff"):m==="ok"?word("mpMaster")+": "+mp.master:m===""?word("mpMaster")+": "+mp.master:word("mpMasterDown");
-    $("mpMasterState").title=m!=="ok"&&m!=="off"?m:"";
-    const stamp=JSON.stringify([language.tag,rows,mpSelected]);
-    if (stamp===mpStamp) return;
-    mpStamp=stamp;
-    const box=$("mpRows"); box.replaceChildren();
-    if (!rows.length) { box.append(el("div","browser-empty",word(mp.browsing?"mpRefresh":"mpEmpty")+(mp.browsing?"…":""))); return; }
-    for (const s of rows) {
-        const row=el("button","srv "+s.status); row.type="button"; row.setAttribute("role","option");
-        row.setAttribute("aria-selected",String(s.address===mpSelected));
-        const name=el("span","srv-name"), line=el("strong");
-        line.append(el("span","dot"),el("span",null,s.name||s.address));
-        if (s.password) { const lock=icon("lock"); lock.className="lock"; line.append(lock); }
-        if ((s.sources||[]).includes("lan")) line.append(el("span","tag",word("mpLan")));
-        else if ((s.sources||[]).includes("recent")&&!(s.sources||[]).includes("master")) line.append(el("span","tag",word("mpRecent")));
-        const detail=s.status==="offline"?word("mpOffline"):s.status==="incompatible"?word(s.reason==="game"?"mpWrongGame":"mpWrongVersion"):s.status==="full"?word("mpFull"):s.description;
-        name.append(line,el("small",null,[s.name?s.address:"",detail].filter(Boolean).join("  ·  ")));
-        const players=el("span","srv-players");
-        if (s.known&&s.max) {
-            players.append(document.createTextNode(String(s.players)),el("small",null," / "+s.max));
-            const fill=el("span","fill"), bar=el("i"); bar.style.width=Math.min(100,100*s.players/s.max)+"%"; fill.append(bar); players.append(fill);
-        } else players.textContent="—";
-        const ping=el("span","srv-ping"+(s.ping==null?"":s.ping<60?" good":s.ping<130?" fair":" poor"));
-        if (s.ping==null) ping.textContent="—"; else ping.append(document.createTextNode(String(s.ping)),el("small",null," ms"));
-        row.append(name,el("span","srv-mode",s.gamemode||""),players,ping);
-        row.title=[s.name,s.description,s.version&&("v"+s.version)].filter(Boolean).join("\n");
-        row.onclick=()=>{ mpSelected=s.address; $("mpServer").value=s.address; mpStamp=""; renderServers(); if (s.password) $("mpPassword").focus(); };
-        row.ondblclick=()=>{ if (s.status==="online"&&!$("primary").disabled&&(!s.password||$("mpPassword").value)) mpConnect(); };
-        box.append(row);
+function mpFavorites() { return new Set(((state.mp&&state.mp.favorites)||"").split(",").filter(Boolean)); }
+function mpSelect(s) {
+    mpSelected=s.address;
+    renderServers();
+}
+function el(tag,cls,text) {
+    const node=document.createElement(tag);
+    if (cls) node.className=cls;
+    if (text!=null) node.textContent=text;
+    return node;
+}
+function selectedServer() {
+    return (state.mp?.found?.servers||[]).find(s=>s.address===mpSelected);
+}
+function openAddress(server) {
+    $("mpAddressTitle").textContent=server?.name||word("mpDirect");
+    $("mpServer").value=server?.address||state.mp?.server||"";
+    $("mpServer").readOnly=Boolean(server);
+    $("mpPassword").value="";
+    $("mpPassword").required=Boolean(server?.password);
+    $("mpAddressDialog").showModal();
+    $(server?"mpPassword":"mpServer").focus();
+}
+function canJoin(server) {
+    return server?.status==="online"&&state.mp?.available&&!state.phase;
+}
+function joinServer(server) {
+    if (!canJoin(server)) return;
+    if (server.password) { openAddress(server); return; }
+    $("mpServer").value=server.address;
+    $("mpPassword").value="";
+    mpConnect();
+}
+$("mpDirect").onclick=()=>openAddress(null);
+// The list by keyboard: arrows move the choice, Enter on the chosen server joins it; Ctrl+F or / goes to the search.
+$("mpRows").addEventListener("keydown",e=>{
+    const line=e.target.closest?.(".server-line");
+    if (!line||e.altKey||e.ctrlKey||e.metaKey) return;
+    if (e.key==="ArrowDown"||e.key==="ArrowUp") {
+        const lines=[...$("mpRows").querySelectorAll(".server-line")];
+        const next=lines[lines.indexOf(line)+(e.key==="ArrowDown"?1:-1)];
+        e.preventDefault();
+        if (!next) return;
+        mpSelected=next.dataset.address; renderServers();
+        next.querySelector(".srv-name").focus(); next.scrollIntoView({block:"nearest"});
+    } else if (e.key==="Enter"&&e.target.classList.contains("srv-name")&&line.dataset.address===mpSelected) {
+        e.preventDefault(); joinServer(selectedServer());
+    }
+});
+document.addEventListener("keydown",e=>{
+    if (game!=="online"||tab!=="games"||$("mpBrowser").hidden||document.querySelector("dialog[open]")) return;
+    const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||"");
+    if ((e.ctrlKey&&e.key.toLowerCase()==="f")||(e.key==="/"&&!typing)) { e.preventDefault(); $("mpSearch").focus(); $("mpSearch").select(); }
+});
+function showServerInfo(server) {
+    mpSelect(server);
+    $("mpInfoDialog").showModal();
+    renderDetails();
+    send("mp:details:"+encodeURIComponent(server.address));
+}
+all("[data-dismiss]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+function renderDetails() {
+    const dialog=$("mpInfoDialog");
+    if (!dialog.open) return;
+    const s=selectedServer();
+    if (!s) { dialog.close(); return; }
+    const result=state.mp?.details;
+    const details=result?.address===s.address?result:null;
+    const stamp=JSON.stringify([language.tag,s,details]);
+    if (mpDetailsStamp===stamp) return;
+    mpDetailsStamp=stamp;
+    const box=$("mpDetails"), name=el("h2",null,s.name||s.address);
+    name.id="mpDetailName";
+    const ms=s.ping!=null?s.ping+" ms":null;
+    const occupancy=s.known&&s.max?word("mpColPlayers")+" "+s.players+" / "+s.max:null;
+    box.replaceChildren(name,el("p","meta",[s.gamemode,occupancy,ms,s.address,s.version].filter(Boolean).join(" · ")));
+    if (s.description) box.append(el("p",null,s.description));
+    const data=details?.data;
+    if (!data) { box.append(el("p","meta",word(!details||details.loading?"mpLoadingInfo":"mpNoInfo"))); return; }
+    if (data.motd&&data.motd!==s.description) box.append(el("p",null,data.motd));
+    if (data.tags?.length) box.append(el("p","meta",data.tags.join(" · ")));
+    if (data.uptime) box.append(el("p","meta",word("mpUptime")+" "+Math.floor(data.uptime/3600)+":"+String(Math.floor(data.uptime%3600/60)).padStart(2,"0")));
+    for (const [key,value] of [["mpRules",data.rules],["mpPlayersNow",data.players?.join(", ")],["mpResources",data.resources?.join(", ")]]) {
+        if (value) box.append(el("h3",null,word(key)),el("p",null,value));
+    }
+    for (const [key,url] of [["mpWebsite",data.website],["mpDiscord",data.discord]]) {
+        if (!/^https?:\/\//i.test(url||"")) continue;
+        const button=el("button","directory-command",word(key));
+        button.onclick=()=>send("mp:open:"+encodeURIComponent(url)); box.append(button);
     }
 }
-$("primary").onclick=()=>{ if (game==="online") mpConnect(); else send(state.installed?"play":"path"); };
+const regionFlags=new Set("ad ae af ag ai al am ao aq ar as at au aw ax az ba bb bd be bf bg bh bi bj bl bm bn bo bq br bs bt bv bw by bz ca cc cd cf cg ch ci ck cl cm cn co cr cu cv cw cx cy cz de dj dk dm do dz ec ee eg eh er es et fi fj fk fm fo fr ga gb gd ge gf gg gh gi gl gm gn gp gq gr gs gt gu gw gy hk hm hn hr ht hu id ie il im in io iq ir is it je jm jo jp ke kg kh ki km kn kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc md me mf mg mh mk ml mm mn mo mp mq mr ms mt mu mv mw mx my mz na nc ne nf ng ni nl no np nr nu nz om pa pe pf pg ph pk pl pm pn pr ps pt pw py qa re ro rs ru rw sa sb sc sd se sg sh si sj sk sl sm sn so sr ss st sv sx sy sz tc td tf tg th tj tk tl tm tn to tr tt tv tw tz ua ug um us uy uz va vc ve vg vi vn vu wf ws ye yt za zm zw".split(" "));
+const languageRegions={en:"us",ru:"ru",de:"de",fr:"fr",ja:"jp",it:"it",ko:"kr",pl:"pl",uk:"ua",tr:"tr",ar:"sa",nl:"nl",hi:"in"};
+function serverRegion(server) {
+    const raw=String(server.locale || server.vars?.locale || server.language || "").trim();
+    let region=String(server.region || "").trim().toLowerCase();
+    try {
+        const locale=new Intl.Locale(raw.replaceAll("_","-"));
+        region=locale.region?.toLowerCase() || region || languageRegions[locale.language] || "";
+    } catch {}
+    if (!regionFlags.has(region)) {
+        const neutral=icon("globe");
+        const title=raw || (language.tag.startsWith("ru")?"Локализация не указана":"Locale unspecified");
+        neutral.alt=title; neutral.title=title; return neutral;
+    }
+    const flag=document.createElement("img");
+    flag.src="flags/"+region+".svg";
+    const country=new Intl.DisplayNames([language.tag],{type:"region"}).of(region.toUpperCase());
+    flag.alt=raw || country; flag.title=raw ? raw+" · "+country : country; flag.className="region-flag";
+    return flag;
+}
+function signal(ping) {
+    if (ping==null||!Number.isFinite(ping)||ping<0) return el("span","signal absent","—");
+    const label=word("mpColPing")+" "+ping+" ms";
+    const level=ping<60?4:ping<110?3:ping<180?2:1;
+    const meter=el("span","signal");
+    meter.title=label; meter.setAttribute("role","img"); meter.setAttribute("aria-label",label);
+    meter.dataset.level=level;
+    for (let i=1;i<=4;i++) meter.append(el("i",i<=level?"lit":""));
+    meter.append(el("b",null,String(Math.round(ping))));
+    return meter;
+}
+function renderServers() {
+    const mp=state.mp||{}, {rows,master}=mpList(), favs=mpFavorites();
+    all("[data-mptab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mptab===mpTab)));
+    $("mpRefresh").disabled=!mp.browser||mp.browsing;
+    all("[data-sort]").forEach(b=>{
+        if (mpSort.key===b.dataset.sort) b.dataset.direction=mpSort.dir>0?"asc":"desc";
+        else delete b.dataset.direction;
+    });
+    // The totals beside the title, as RAGE's launcher has them: servers up and players on them.
+    const up=(mp.found?.servers||[]).filter(s=>s.known&&s.status!=="offline");
+    $("mpTotals").hidden=!up.length;
+    $("mpTotalServers").textContent=fmt(up.length);
+    $("mpTotalPlayers").textContent=fmt(up.reduce((n,s)=>n+(s.players||0),0));
+    const warning=$("mpMasterState");
+    warning.hidden=Boolean(mp.master&&(!master||master==="ok"));
+    warning.textContent=warning.hidden?"":word(mp.master?"mpMasterDown":"mpMasterOff");
+    const chosen=rows.find(s=>s.address===mpSelected);
+    if (!chosen) mpSelected="";
+    const stamp=JSON.stringify([language.tag,rows,[...favs],Boolean(mp.browsing)]);
+    const box=$("mpRows");
+    if (stamp!==mpStamp) {
+        mpStamp=stamp;
+        const active=document.activeElement, focusKey=box.contains(active)?active.dataset.address:null;
+        const focusControl=active.dataset.control;
+        box.replaceChildren();
+        if (!rows.length) box.append(el("p","browser-empty",word(mp.browsing?"mpRefresh":"mpEmpty")));
+        for (const s of rows) {
+            const wrap=el("div","server-line");
+            const identity=el("div","server-identity");
+            const name=el("button","srv-name"), title=el("strong",null,s.name||s.address);
+            name.dataset.control="name";
+            const region=serverRegion(s);
+            region.classList.add("server-region");
+            name.append(region,title);
+            if (s.password) {
+                const lock=icon("lock"); lock.alt=word("mpPassword"); lock.className="srv-lock"; name.append(lock);
+            }
+            const status=s.status==="offline"?word("mpOffline"):s.status==="full"?word("mpFull"):s.status==="incompatible"?word(s.reason==="game"?"mpWrongGame":"mpWrongVersion"):"";
+            name.title=[s.name||s.address,s.official?word("mpOfficial"):"",status].filter(Boolean).join(" · ");
+            if (status) name.setAttribute("aria-description",status);
+            // Players as "14 / 32", the most dimmer; a full server's count in amber.
+            const players=el("span","srv-num");
+            if (s.known&&s.status!=="offline") {
+                const count=el("span","count",fmt(s.players||0));
+                players.append(count);
+                if (s.max) {
+                    count.append(el("small",null," / "+fmt(s.max)));
+                    players.title=word("mpColPlayers")+" "+s.players+" / "+s.max;
+                    const bar=el("i","fill");
+                    bar.style.inlineSize=Math.min(100,Math.round((s.players||0)*100/s.max))+"%";
+                    players.append(el("span","capacity")); players.lastChild.append(bar);
+                }
+            } else players.textContent="—";
+            if (s.status==="full") players.classList.add("full");
+            const info=el("button","srv-info");
+            info.dataset.control="info";
+            info.title=word("mpInfo")+" · "+(s.name||s.address);
+            info.setAttribute("aria-label",info.title);
+            info.setAttribute("aria-haspopup","dialog");
+            info.append(icon("info"));
+            info.onclick=()=>showServerInfo(s);
+            const head=el("div","srv-head");
+            head.append(name,info);
+            // Official RedSuns / Brokestar servers: one quiet gold tag after the name (the master marks them).
+            if (s.official) head.append(el("span","srv-tag official",word("mpOfficial")));
+            else if (status&&s.status!=="offline") head.append(el("span","srv-tag",status));
+            identity.append(head);
+            // What the server is about, one quiet line under its name.
+            if (s.description) identity.append(el("span","srv-about",s.description));
+            const join=el("button","join row-join",word("mpConnect"));
+            join.dataset.control="join";
+            join.onclick=()=>joinServer(s);
+            wrap.dataset.address=s.address;
+            wrap.dataset.status=s.status;
+            wrap.onclick=e=>{
+                if (!e.target.closest("button")||name.contains(e.target)) mpSelect(s);
+            };
+            wrap.ondblclick=e=>{
+                if (!e.target.closest("button")||name.contains(e.target)) joinServer(s);
+            };
+            const star=el("button","srv-star");
+            star.dataset.control="star";
+            star.title=word("mpFavorites")+" · "+(s.name||s.address);
+            star.setAttribute("aria-label",star.title);
+            star.setAttribute("aria-pressed",String(favs.has(s.address)));
+            star.onclick=()=>send("mp:fav:"+encodeURIComponent(s.address));
+            // The star and the join button sit over the end of the name's column (no column of their own).
+            const actions=el("div","srv-actions");
+            actions.append(star,join);
+            wrap.append(identity,actions,el("span","srv-mode",s.gamemode||"—"),players,signal(s.ping));
+            for (const button of [name,info,star,join]) {
+                button.type="button"; button.dataset.address=s.address;
+            }
+            join.hidden=s.address!==mpSelected;
+            join.disabled=!canJoin(s);
+            box.append(wrap);
+            if (s.address===focusKey) {
+                const next=[name,info,star,join].find(b=>b.dataset.control===focusControl&&!b.hidden&&!b.disabled);
+                (next||name).focus({preventScroll:true});
+            }
+        }
+    }
+    box.querySelectorAll(".server-line").forEach(line=>{
+        const selected=line.dataset.address===mpSelected;
+        line.classList.toggle("selected",selected);
+        line.querySelector(".srv-name").setAttribute("aria-pressed",String(selected));
+        const join=line.querySelector(".row-join");
+        join.hidden=!selected;
+        if (selected) join.disabled=!canJoin(chosen);
+    });
+}
+$("primary").onclick=()=>send(state.installed?"play":"path");
 function positionList(button,list) {
     const rect=button.getBoundingClientRect(), gap=4;
     const below=innerHeight-rect.bottom-gap-8, above=rect.top-gap-8;

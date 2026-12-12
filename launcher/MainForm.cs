@@ -198,7 +198,8 @@ namespace Foxhound
 		private static readonly Dictionary<string, string> Links = new Dictionary<string, string>
 		{
 			{ "donationalerts", "https://www.donationalerts.com/r/withoutblunts" },
-			{ "telegram", "https://t.me/redsuns_exe" }
+			{ "telegram", "https://t.me/redsuns_exe" },
+			{ "discord", "https://discord.gg/39gawhPvsf" }
 		};
 
 		private WebView2 browser;
@@ -2194,7 +2195,9 @@ namespace Foxhound
 					// The list needs only the agent; joining needs LARP (or the Darner engine) too.
 					browser = File.Exists(MpTool("brokestar-agent.exe")),
 					browsing = mpBrowsing,
-					found = mpFound
+					found = mpFound,
+					favorites = store.Get("mp_favorites", ""),
+					details = mpDetails
 				}
 			}));
 		}
@@ -2287,6 +2290,42 @@ namespace Foxhound
 				Browse();
 				return;
 			}
+			// The server page: what the server tells about itself (agent `details`, protocol 18).
+			if (verb == "details")
+			{
+				Details(argument.Trim());
+				return;
+			}
+			// A server's own link from its page (website, Discord): http(s) only, in the default browser.
+			if (verb == "open")
+			{
+				Uri uri;
+				if (Uri.TryCreate(argument.Trim(), UriKind.Absolute, out uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp))
+				{
+					try
+					{
+						Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
+					}
+					catch (Exception)
+					{
+					}
+				}
+				return;
+			}
+			// A server kept among the favourites, or taken out (the list's star).
+			if (verb == "fav")
+			{
+				List<string> favs = new List<string>(store.Get("mp_favorites", "").Split(new char[1] { ',' }, StringSplitOptions.RemoveEmptyEntries));
+				string address = argument.Trim();
+				if (favs.RemoveAll((string f) => SameServer(f, address)) == 0 && address.Length > 0)
+				{
+					favs.Add(address);
+				}
+				store.Set("mp_favorites", string.Join(",", favs.ToArray()));
+				store.Save();
+				Publish();
+				return;
+			}
 			if (loading != null || game != null)
 			{
 				return;
@@ -2337,6 +2376,69 @@ namespace Foxhound
 				}
 			}
 			store.Set("mp_recent", string.Join(",", recent.ToArray()));
+		}
+
+		// The server page's details: {address, data (the agent's JSON, parsed) or error, loading}.
+		private object mpDetails;
+
+		private string mpDetailsFor;
+
+		private void Details(string address)
+		{
+			string agent = MpTool("brokestar-agent.exe");
+			if (address.Length == 0 || !File.Exists(agent))
+			{
+				return;
+			}
+			mpDetailsFor = address;
+			mpDetails = new { address = address, loading = true };
+			Publish();
+			ThreadPool.QueueUserWorkItem(delegate
+			{
+				object data = null;
+				string error = null;
+				try
+				{
+					ProcessStartInfo info = new ProcessStartInfo(agent, "details --server " + Quote(address));
+					info.UseShellExecute = false;
+					info.CreateNoWindow = true;
+					info.RedirectStandardOutput = true;
+					info.RedirectStandardError = true;
+					info.StandardOutputEncoding = Encoding.UTF8;
+					using (Process p = Process.Start(info))
+					{
+						string text = p.StandardOutput.ReadToEnd();
+						string why = p.StandardError.ReadToEnd();
+						p.WaitForExit(10000);
+						if (p.ExitCode == 0)
+						{
+							data = new JavaScriptSerializer { MaxJsonLength = 4 * 1024 * 1024 }.DeserializeObject(text);
+						}
+						else
+						{
+							error = why.Trim();
+						}
+					}
+				}
+				catch (Exception e)
+				{
+					error = e.Message;
+				}
+				try
+				{
+					BeginInvoke((Action)delegate
+					{
+						if (mpDetailsFor == address)
+						{
+							mpDetails = new { address = address, loading = false, data = data, error = error };
+							Publish();
+						}
+					});
+				}
+				catch (Exception)
+				{
+				}
+			});
 		}
 
 		// What `brokestar-agent browse` last found (its JSON, parsed), and whether one runs now.

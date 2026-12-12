@@ -302,32 +302,91 @@ const updateMoreLabels = {
     "nl-NL":"Je saves en instellingen blijven zoals ze zijn.|De launcher start vanzelf opnieuw.|Opnieuw proberen|Releasepagina",
     "hi-IN":"आपकी सेव और सेटिंग्स जैसी हैं वैसी ही रहेंगी।|लॉन्चर अपने आप फिर से शुरू होगा।|फिर से कोशिश करें|रिलीज़ पेज"
 };
-const mpKeys=["mpServer","mpPassword","mpConnect","mpNoServer","mpOff","mpServers","mpSearch","mpRefresh","mpColName","mpColMode","mpColPlayers","mpColPing","mpLan","mpRecent","mpOffline","mpFull","mpWrongGame","mpWrongVersion","mpEmpty","mpMasterOff","mpMasterDown","mpMaster","mpMasterHint","mpAccount"];
+const mpKeys=["mpServer","mpPassword","mpConnect","mpNoServer","mpOff","mpServers","mpSearch","mpRefresh","mpColName","mpColMode","mpColPlayers","mpColPing","mpLan","mpRecent","mpOffline","mpFull","mpWrongGame","mpWrongVersion","mpEmpty","mpMasterOff","mpMasterDown","mpMaster","mpMasterHint","mpOfficial"];
 const mpLabels = {
-    "en-US":"Server address|Password (if any)|Connect|Enter a server address|Multiplayer needs the Darner engine|Servers|Search|Refresh|Server|Mode|Players|Ping|LAN|Recent|Offline|Full|Other game build|Other version|No servers found|Master server not set|Master server unreachable|Master server|Address of the public server list (host:port)|Account",
-    "ru-RU":"Адрес сервера|Пароль (если есть)|Подключиться|Введите адрес сервера|Мультиплеер работает на движке Darner|Серверы|Поиск|Обновить|Сервер|Режим|Игроки|Пинг|LAN|Недавние|Не в сети|Заполнен|Другая сборка игры|Другая версия|Серверы не найдены|Мастер-сервер не задан|Мастер-сервер недоступен|Мастер-сервер|Адрес общего списка серверов (host:port)|Аккаунт",
-    "de-DE":"Serveradresse|Passwort (falls nötig)|Verbinden|Serveradresse eingeben|Mehrspieler braucht die Darner-Engine|Server|Suchen|Aktualisieren|Server|Modus|Spieler|Ping|LAN|Zuletzt|Offline|Voll|Anderer Spiel-Build|Andere Version|Keine Server gefunden|Kein Master-Server festgelegt|Master-Server nicht erreichbar|Master-Server|Adresse der öffentlichen Serverliste (host:port)|Konto",
-    "fr-FR":"Adresse du serveur|Mot de passe (s’il y en a)|Se connecter|Saisissez l’adresse du serveur|Le multijoueur nécessite le moteur Darner|Serveurs|Rechercher|Actualiser|Serveur|Mode|Joueurs|Ping|LAN|Récents|Hors ligne|Complet|Autre build du jeu|Autre version|Aucun serveur trouvé|Serveur maître non défini|Serveur maître injoignable|Serveur maître|Adresse de la liste publique des serveurs (hôte:port)|Compte",
-    "es-ES":"Dirección del servidor|Contraseña (si hay)|Conectar|Introduce la dirección del servidor|El multijugador necesita el motor Darner|Servidores|Buscar|Actualizar|Servidor|Modo|Jugadores|Ping|LAN|Recientes|Desconectado|Lleno|Otra compilación del juego|Otra versión|No se encontraron servidores|Servidor maestro sin configurar|Servidor maestro inaccesible|Servidor maestro|Dirección de la lista pública de servidores (host:puerto)|Cuenta",
-    "es-MX":"Dirección del servidor|Contraseña (si hay)|Conectar|Ingresa la dirección del servidor|El multijugador necesita el motor Darner|Servidores|Buscar|Actualizar|Servidor|Modo|Jugadores|Ping|LAN|Recientes|Desconectado|Lleno|Otra compilación del juego|Otra versión|No se encontraron servidores|Servidor maestro no configurado|Servidor maestro inaccesible|Servidor maestro|Dirección de la lista pública de servidores (host:puerto)|Cuenta",
-    "pt-BR":"Endereço do servidor|Senha (se houver)|Conectar|Digite o endereço do servidor|O multijogador precisa do motor Darner|Servidores|Buscar|Atualizar|Servidor|Modo|Jogadores|Ping|LAN|Recentes|Offline|Cheio|Outra build do jogo|Outra versão|Nenhum servidor encontrado|Servidor mestre não definido|Servidor mestre inacessível|Servidor mestre|Endereço da lista pública de servidores (host:porta)|Conta",
-    "pt-PT":"Endereço do servidor|Palavra-passe (se houver)|Ligar|Introduz o endereço do servidor|O multijogador precisa do motor Darner|Servidores|Pesquisar|Atualizar|Servidor|Modo|Jogadores|Ping|LAN|Recentes|Offline|Cheio|Outra build do jogo|Outra versão|Nenhum servidor encontrado|Servidor mestre não definido|Servidor mestre inacessível|Servidor mestre|Endereço da lista pública de servidores (host:porta)|Conta",
-    "ja-JP":"サーバーアドレス|パスワード（ある場合）|接続|サーバーアドレスを入力してください|マルチプレイには Darner エンジンが必要です|サーバー|検索|更新|サーバー|モード|プレイヤー|Ping|LAN|最近|オフライン|満員|ゲームのビルドが異なります|バージョンが異なります|サーバーが見つかりません|マスターサーバー未設定|マスターサーバーに接続できません|マスターサーバー|公開サーバーリストのアドレス（host:port）|アカウント",
-    "it-IT":"Indirizzo del server|Password (se presente)|Connetti|Inserisci l'indirizzo del server|Il multigiocatore richiede il motore Darner|Server|Cerca|Aggiorna|Server|Modalità|Giocatori|Ping|LAN|Recenti|Offline|Pieno|Altra build del gioco|Altra versione|Nessun server trovato|Server master non impostato|Server master irraggiungibile|Server master|Indirizzo dell'elenco pubblico dei server (host:porta)|Account",
-    "ko-KR":"서버 주소|비밀번호(있는 경우)|접속|서버 주소를 입력하세요|멀티플레이에는 Darner 엔진이 필요합니다|서버|검색|새로 고침|서버|모드|플레이어|핑|LAN|최근|오프라인|가득 참|다른 게임 빌드|다른 버전|서버를 찾을 수 없습니다|마스터 서버가 설정되지 않음|마스터 서버에 연결할 수 없음|마스터 서버|공개 서버 목록 주소(host:port)|계정",
-    "pl-PL":"Adres serwera|Hasło (jeśli jest)|Połącz|Wpisz adres serwera|Tryb wieloosobowy wymaga silnika Darner|Serwery|Szukaj|Odśwież|Serwer|Tryb|Gracze|Ping|LAN|Ostatnie|Offline|Pełny|Inny build gry|Inna wersja|Nie znaleziono serwerów|Nie ustawiono serwera głównego|Serwer główny niedostępny|Serwer główny|Adres publicznej listy serwerów (host:port)|Konto",
-    "zh-CN":"服务器地址|密码（如有）|连接|请输入服务器地址|多人游戏需要 Darner 引擎|服务器|搜索|刷新|服务器|模式|玩家|延迟|局域网|最近|离线|已满|游戏版本不同|协议版本不同|未找到服务器|未设置主服务器|无法连接主服务器|主服务器|公共服务器列表地址（host:port）|账户",
-    "zh-TW":"伺服器位址|密碼（如有）|連線|請輸入伺服器位址|多人遊戲需要 Darner 引擎|伺服器|搜尋|重新整理|伺服器|模式|玩家|延遲|區域網路|最近|離線|已滿|遊戲版本不同|協定版本不同|找不到伺服器|未設定主伺服器|無法連線主伺服器|主伺服器|公開伺服器清單位址（host:port）|帳戶",
-    "uk-UA":"Адреса сервера|Пароль (якщо є)|Під'єднатися|Введіть адресу сервера|Мультиплеєр працює на рушії Darner|Сервери|Пошук|Оновити|Сервер|Режим|Гравці|Пінг|LAN|Нещодавні|Не в мережі|Заповнений|Інша збірка гри|Інша версія|Сервери не знайдено|Майстер-сервер не задано|Майстер-сервер недоступний|Майстер-сервер|Адреса загального списку серверів (host:port)|Акаунт",
-    "tr-TR":"Sunucu adresi|Şifre (varsa)|Bağlan|Sunucu adresini girin|Çok oyunculu mod Darner motorunu gerektirir|Sunucular|Ara|Yenile|Sunucu|Mod|Oyuncular|Ping|LAN|Son|Çevrim dışı|Dolu|Farklı oyun sürümü|Farklı sürüm|Sunucu bulunamadı|Ana sunucu ayarlanmadı|Ana sunucuya ulaşılamıyor|Ana sunucu|Herkese açık sunucu listesinin adresi (host:port)|Hesap",
-    "ar-SA":"عنوان الخادم|كلمة المرور (إن وجدت)|اتصال|أدخل عنوان الخادم|يتطلب اللعب الجماعي محرك Darner|الخوادم|بحث|تحديث|الخادم|النمط|اللاعبون|زمن الاستجابة|الشبكة المحلية|الأخيرة|غير متصل|ممتلئ|إصدار لعبة مختلف|إصدار مختلف|لم يتم العثور على خوادم|لم يتم تعيين الخادم الرئيسي|تعذر الوصول إلى الخادم الرئيسي|الخادم الرئيسي|عنوان قائمة الخوادم العامة (host:port)|الحساب",
-    "nl-NL":"Serveradres|Wachtwoord (indien nodig)|Verbinden|Voer een serveradres in|Multiplayer heeft de Darner-engine nodig|Servers|Zoeken|Vernieuwen|Server|Modus|Spelers|Ping|LAN|Recent|Offline|Vol|Andere gamebuild|Andere versie|Geen servers gevonden|Geen masterserver ingesteld|Masterserver onbereikbaar|Masterserver|Adres van de openbare serverlijst (host:poort)|Account",
-    "hi-IN":"सर्वर पता|पासवर्ड (यदि हो)|कनेक्ट करें|सर्वर पता दर्ज करें|मल्टीप्लेयर के लिए Darner इंजन चाहिए|सर्वर|खोजें|रीफ़्रेश|सर्वर|मोड|खिलाड़ी|पिंग|LAN|हाल के|ऑफ़लाइन|भरा हुआ|अलग गेम बिल्ड|अलग संस्करण|कोई सर्वर नहीं मिला|मास्टर सर्वर सेट नहीं है|मास्टर सर्वर तक नहीं पहुँच सके|मास्टर सर्वर|सार्वजनिक सर्वर सूची का पता (host:port)|खाता"
+    "en-US":"Server address|Password (if any)|Connect|Enter a server address|Multiplayer needs the Darner engine|Servers|Search|Refresh|Server|Mode|Players|Ping|LAN|Recent|Offline|Full|Other game build|Other version|No servers found|Master server not set|Master server unreachable|Master server|Address of the public server list (host:port)|Official",
+    "ru-RU":"Адрес сервера|Пароль (если есть)|Подключиться|Введите адрес сервера|Мультиплеер работает на движке Darner|Серверы|Поиск|Обновить|Сервер|Режим|Игроки|Пинг|LAN|Недавние|Не в сети|Заполнен|Другая сборка игры|Другая версия|Серверы не найдены|Мастер-сервер не задан|Мастер-сервер недоступен|Мастер-сервер|Адрес общего списка серверов (host:port)|Официальный",
+    "de-DE":"Serveradresse|Passwort (falls nötig)|Verbinden|Serveradresse eingeben|Mehrspieler braucht die Darner-Engine|Server|Suchen|Aktualisieren|Server|Modus|Spieler|Ping|LAN|Zuletzt|Offline|Voll|Anderer Spiel-Build|Andere Version|Keine Server gefunden|Kein Master-Server festgelegt|Master-Server nicht erreichbar|Master-Server|Adresse der öffentlichen Serverliste (host:port)|Offiziell",
+    "fr-FR":"Adresse du serveur|Mot de passe (s’il y en a)|Se connecter|Saisissez l’adresse du serveur|Le multijoueur nécessite le moteur Darner|Serveurs|Rechercher|Actualiser|Serveur|Mode|Joueurs|Ping|LAN|Récents|Hors ligne|Complet|Autre build du jeu|Autre version|Aucun serveur trouvé|Serveur maître non défini|Serveur maître injoignable|Serveur maître|Adresse de la liste publique des serveurs (hôte:port)|Officiel",
+    "es-ES":"Dirección del servidor|Contraseña (si hay)|Conectar|Introduce la dirección del servidor|El multijugador necesita el motor Darner|Servidores|Buscar|Actualizar|Servidor|Modo|Jugadores|Ping|LAN|Recientes|Desconectado|Lleno|Otra compilación del juego|Otra versión|No se encontraron servidores|Servidor maestro sin configurar|Servidor maestro inaccesible|Servidor maestro|Dirección de la lista pública de servidores (host:puerto)|Oficial",
+    "es-MX":"Dirección del servidor|Contraseña (si hay)|Conectar|Ingresa la dirección del servidor|El multijugador necesita el motor Darner|Servidores|Buscar|Actualizar|Servidor|Modo|Jugadores|Ping|LAN|Recientes|Desconectado|Lleno|Otra compilación del juego|Otra versión|No se encontraron servidores|Servidor maestro no configurado|Servidor maestro inaccesible|Servidor maestro|Dirección de la lista pública de servidores (host:puerto)|Oficial",
+    "pt-BR":"Endereço do servidor|Senha (se houver)|Conectar|Digite o endereço do servidor|O multijogador precisa do motor Darner|Servidores|Buscar|Atualizar|Servidor|Modo|Jogadores|Ping|LAN|Recentes|Offline|Cheio|Outra build do jogo|Outra versão|Nenhum servidor encontrado|Servidor mestre não definido|Servidor mestre inacessível|Servidor mestre|Endereço da lista pública de servidores (host:porta)|Oficial",
+    "pt-PT":"Endereço do servidor|Palavra-passe (se houver)|Ligar|Introduz o endereço do servidor|O multijogador precisa do motor Darner|Servidores|Pesquisar|Atualizar|Servidor|Modo|Jogadores|Ping|LAN|Recentes|Offline|Cheio|Outra build do jogo|Outra versão|Nenhum servidor encontrado|Servidor mestre não definido|Servidor mestre inacessível|Servidor mestre|Endereço da lista pública de servidores (host:porta)|Oficial",
+    "ja-JP":"サーバーアドレス|パスワード（ある場合）|接続|サーバーアドレスを入力してください|マルチプレイには Darner エンジンが必要です|サーバー|検索|更新|サーバー|モード|プレイヤー|Ping|LAN|最近|オフライン|満員|ゲームのビルドが異なります|バージョンが異なります|サーバーが見つかりません|マスターサーバー未設定|マスターサーバーに接続できません|マスターサーバー|公開サーバーリストのアドレス（host:port）|公式",
+    "it-IT":"Indirizzo del server|Password (se presente)|Connetti|Inserisci l'indirizzo del server|Il multigiocatore richiede il motore Darner|Server|Cerca|Aggiorna|Server|Modalità|Giocatori|Ping|LAN|Recenti|Offline|Pieno|Altra build del gioco|Altra versione|Nessun server trovato|Server master non impostato|Server master irraggiungibile|Server master|Indirizzo dell'elenco pubblico dei server (host:porta)|Ufficiale",
+    "ko-KR":"서버 주소|비밀번호(있는 경우)|접속|서버 주소를 입력하세요|멀티플레이에는 Darner 엔진이 필요합니다|서버|검색|새로 고침|서버|모드|플레이어|핑|LAN|최근|오프라인|가득 참|다른 게임 빌드|다른 버전|서버를 찾을 수 없습니다|마스터 서버가 설정되지 않음|마스터 서버에 연결할 수 없음|마스터 서버|공개 서버 목록 주소(host:port)|공식",
+    "pl-PL":"Adres serwera|Hasło (jeśli jest)|Połącz|Wpisz adres serwera|Tryb wieloosobowy wymaga silnika Darner|Serwery|Szukaj|Odśwież|Serwer|Tryb|Gracze|Ping|LAN|Ostatnie|Offline|Pełny|Inny build gry|Inna wersja|Nie znaleziono serwerów|Nie ustawiono serwera głównego|Serwer główny niedostępny|Serwer główny|Adres publicznej listy serwerów (host:port)|Oficjalny",
+    "zh-CN":"服务器地址|密码（如有）|连接|请输入服务器地址|多人游戏需要 Darner 引擎|服务器|搜索|刷新|服务器|模式|玩家|延迟|局域网|最近|离线|已满|游戏版本不同|协议版本不同|未找到服务器|未设置主服务器|无法连接主服务器|主服务器|公共服务器列表地址（host:port）|官方",
+    "zh-TW":"伺服器位址|密碼（如有）|連線|請輸入伺服器位址|多人遊戲需要 Darner 引擎|伺服器|搜尋|重新整理|伺服器|模式|玩家|延遲|區域網路|最近|離線|已滿|遊戲版本不同|協定版本不同|找不到伺服器|未設定主伺服器|無法連線主伺服器|主伺服器|公開伺服器清單位址（host:port）|官方",
+    "uk-UA":"Адреса сервера|Пароль (якщо є)|Під'єднатися|Введіть адресу сервера|Мультиплеєр працює на рушії Darner|Сервери|Пошук|Оновити|Сервер|Режим|Гравці|Пінг|LAN|Нещодавні|Не в мережі|Заповнений|Інша збірка гри|Інша версія|Сервери не знайдено|Майстер-сервер не задано|Майстер-сервер недоступний|Майстер-сервер|Адреса загального списку серверів (host:port)|Офіційний",
+    "tr-TR":"Sunucu adresi|Şifre (varsa)|Bağlan|Sunucu adresini girin|Çok oyunculu mod Darner motorunu gerektirir|Sunucular|Ara|Yenile|Sunucu|Mod|Oyuncular|Ping|LAN|Son|Çevrim dışı|Dolu|Farklı oyun sürümü|Farklı sürüm|Sunucu bulunamadı|Ana sunucu ayarlanmadı|Ana sunucuya ulaşılamıyor|Ana sunucu|Herkese açık sunucu listesinin adresi (host:port)|Resmî",
+    "ar-SA":"عنوان الخادم|كلمة المرور (إن وجدت)|اتصال|أدخل عنوان الخادم|يتطلب اللعب الجماعي محرك Darner|الخوادم|بحث|تحديث|الخادم|النمط|اللاعبون|زمن الاستجابة|الشبكة المحلية|الأخيرة|غير متصل|ممتلئ|إصدار لعبة مختلف|إصدار مختلف|لم يتم العثور على خوادم|لم يتم تعيين الخادم الرئيسي|تعذر الوصول إلى الخادم الرئيسي|الخادم الرئيسي|عنوان قائمة الخوادم العامة (host:port)|رسمي",
+    "nl-NL":"Serveradres|Wachtwoord (indien nodig)|Verbinden|Voer een serveradres in|Multiplayer heeft de Darner-engine nodig|Servers|Zoeken|Vernieuwen|Server|Modus|Spelers|Ping|LAN|Recent|Offline|Vol|Andere gamebuild|Andere versie|Geen servers gevonden|Geen masterserver ingesteld|Masterserver onbereikbaar|Masterserver|Adres van de openbare serverlijst (host:poort)|Officieel",
+    "hi-IN":"सर्वर पता|पासवर्ड (यदि हो)|कनेक्ट करें|सर्वर पता दर्ज करें|मल्टीप्लेयर के लिए Darner इंजन चाहिए|सर्वर|खोजें|रीफ़्रेश|सर्वर|मोड|खिलाड़ी|पिंग|LAN|हाल के|ऑफ़लाइन|भरा हुआ|अलग गेम बिल्ड|अलग संस्करण|कोई सर्वर नहीं मिला|मास्टर सर्वर सेट नहीं है|मास्टर सर्वर तक नहीं पहुँच सके|मास्टर सर्वर|सार्वजनिक सर्वर सूची का पता (host:port)|आधिकारिक"
 };
 for (const [tag,labels] of Object.entries(mpLabels)) {
     const values=labels.split("|");
     if (values.length!==mpKeys.length) throw Error("Incomplete multiplayer labels: "+tag);
     if (locales.has(tag)) mpKeys.forEach((key,i)=>locales.get(tag).words[key]=values[i]);
+}
+// The online page: tabs, favourites and the server page (2026-12-10).
+const mpPageKeys=["mpAll","mpFavorites","mpWebsite","mpDiscord","mpRules","mpPlayersNow","mpResources","mpUptime","mpLoadingInfo","mpNoInfo","mpStar","mpVersion"];
+const directoryLabels = {
+    "ru-RU": ["По адресу", "О сервере"], "en-US": ["Direct connect", "Server info"],
+    "de-DE": ["Direkt verbinden", "Serverinfo"], "fr-FR": ["Connexion directe", "Infos serveur"],
+    "es-ES": ["Conexión directa", "Información"], "es-MX": ["Conexión directa", "Información"],
+    "pt-BR": ["Conexão direta", "Detalhes"], "pt-PT": ["Ligação direta", "Detalhes"],
+    "ja-JP": ["直接接続", "サーバー情報"], "it-IT": ["Connessione diretta", "Info server"],
+    "ko-KR": ["직접 연결", "서버 정보"], "pl-PL": ["Połącz przez adres", "O serwerze"],
+    "zh-CN": ["直接连接", "服务器信息"], "zh-TW": ["直接連線", "伺服器資訊"],
+    "uk-UA": ["За адресою", "Про сервер"], "tr-TR": ["Adrese bağlan", "Sunucu bilgisi"],
+    "ar-SA": ["اتصال مباشر", "معلومات الخادم"], "nl-NL": ["Direct verbinden", "Serverinfo"],
+    "hi-IN": ["सीधे जुड़ें", "सर्वर की जानकारी"]
+};
+for (const [tag, [mpDirect, mpInfo]] of Object.entries(directoryLabels)) {
+    if (locales.has(tag)) Object.assign(locales.get(tag).words, { mpDirect, mpInfo });
+}
+// The totals beside the title (2026-12-11): captions under a number, so no plural forms are needed.
+const totalLabels = {
+    "ru-RU": ["серверов в сети", "игроков онлайн"], "en-US": ["servers online", "players online"],
+    "de-DE": ["Server online", "Spieler online"], "fr-FR": ["serveurs en ligne", "joueurs en ligne"],
+    "es-ES": ["servidores en línea", "jugadores en línea"], "es-MX": ["servidores en línea", "jugadores en línea"],
+    "pt-BR": ["servidores online", "jogadores online"], "pt-PT": ["servidores online", "jogadores online"],
+    "ja-JP": ["オンラインのサーバー", "オンラインのプレイヤー"], "it-IT": ["server online", "giocatori online"],
+    "ko-KR": ["온라인 서버", "온라인 플레이어"], "pl-PL": ["serwery online", "gracze online"],
+    "zh-CN": ["在线服务器", "在线玩家"], "zh-TW": ["線上伺服器", "線上玩家"],
+    "uk-UA": ["серверів у мережі", "гравців онлайн"], "tr-TR": ["çevrim içi sunucu", "çevrim içi oyuncu"],
+    "ar-SA": ["خوادم متصلة", "لاعبون متصلون"], "nl-NL": ["servers online", "spelers online"],
+    "hi-IN": ["ऑनलाइन सर्वर", "ऑनलाइन खिलाड़ी"]
+};
+for (const [tag, [mpStatServers, mpStatPlayers]] of Object.entries(totalLabels)) {
+    if (locales.has(tag)) Object.assign(locales.get(tag).words, { mpStatServers, mpStatPlayers });
+}
+const mpPageLabels = {
+    "en-US":"All|Favourites|Website|Discord|Rules|Playing now|Resources|Uptime|Loading server info…|The server sent no info|Add to favourites|Version",
+    "ru-RU":"Все|Избранное|Сайт|Discord|Правила|Сейчас играют|Ресурсы|Работает|Загружаем информацию о сервере…|Сервер не прислал информацию|В избранное|Версия",
+    "de-DE":"Alle|Favoriten|Website|Discord|Regeln|Spielen gerade|Ressourcen|Laufzeit|Serverinfos werden geladen…|Der Server hat keine Infos gesendet|Zu Favoriten|Version",
+    "fr-FR":"Tous|Favoris|Site web|Discord|Règles|En jeu|Ressources|En ligne depuis|Chargement des infos du serveur…|Le serveur n’a envoyé aucune info|Ajouter aux favoris|Version",
+    "es-ES":"Todos|Favoritos|Web|Discord|Reglas|Jugando ahora|Recursos|Activo desde hace|Cargando información del servidor…|El servidor no envió información|Añadir a favoritos|Versión",
+    "es-MX":"Todos|Favoritos|Sitio web|Discord|Reglas|Jugando ahora|Recursos|Activo desde hace|Cargando información del servidor…|El servidor no envió información|Agregar a favoritos|Versión",
+    "pt-BR":"Todos|Favoritos|Site|Discord|Regras|Jogando agora|Recursos|Online há|Carregando informações do servidor…|O servidor não enviou informações|Adicionar aos favoritos|Versão",
+    "pt-PT":"Todos|Favoritos|Site|Discord|Regras|A jogar agora|Recursos|Online há|A carregar informações do servidor…|O servidor não enviou informações|Adicionar aos favoritos|Versão",
+    "ja-JP":"すべて|お気に入り|ウェブサイト|Discord|ルール|プレイ中|リソース|稼働時間|サーバー情報を読み込み中…|サーバーから情報が届きませんでした|お気に入りに追加|バージョン",
+    "it-IT":"Tutti|Preferiti|Sito web|Discord|Regole|In gioco ora|Risorse|Attivo da|Caricamento informazioni sul server…|Il server non ha inviato informazioni|Aggiungi ai preferiti|Versione",
+    "ko-KR":"전체|즐겨찾기|웹사이트|Discord|규칙|지금 플레이 중|리소스|가동 시간|서버 정보를 불러오는 중…|서버가 정보를 보내지 않았습니다|즐겨찾기에 추가|버전",
+    "pl-PL":"Wszystkie|Ulubione|Strona|Discord|Zasady|Teraz grają|Zasoby|Działa od|Wczytywanie informacji o serwerze…|Serwer nie przesłał informacji|Dodaj do ulubionych|Wersja",
+    "zh-CN":"全部|收藏|网站|Discord|规则|正在游戏|资源|运行时间|正在加载服务器信息…|服务器未提供信息|加入收藏|版本",
+    "zh-TW":"全部|收藏|網站|Discord|規則|正在遊戲|資源|運行時間|正在載入伺服器資訊…|伺服器未提供資訊|加入收藏|版本",
+    "uk-UA":"Усі|Обране|Сайт|Discord|Правила|Зараз грають|Ресурси|Працює|Завантажуємо інформацію про сервер…|Сервер не надіслав інформацію|До обраного|Версія",
+    "tr-TR":"Tümü|Favoriler|Web sitesi|Discord|Kurallar|Şu an oynayanlar|Kaynaklar|Çalışma süresi|Sunucu bilgisi yükleniyor…|Sunucu bilgi göndermedi|Favorilere ekle|Sürüm",
+    "ar-SA":"الكل|المفضلة|الموقع|Discord|القواعد|يلعبون الآن|الموارد|مدة التشغيل|جارٍ تحميل معلومات الخادم…|لم يرسل الخادم أي معلومات|أضف إلى المفضلة|الإصدار",
+    "nl-NL":"Alle|Favorieten|Website|Discord|Regels|Speelt nu|Resources|Online sinds|Serverinfo laden…|De server stuurde geen info|Aan favorieten toevoegen|Versie",
+    "hi-IN":"सभी|पसंदीदा|वेबसाइट|Discord|नियम|अभी खेल रहे हैं|संसाधन|चालू समय|सर्वर जानकारी लोड हो रही है…|सर्वर ने कोई जानकारी नहीं भेजी|पसंदीदा में जोड़ें|संस्करण"
+};
+for (const [tag,labels] of Object.entries(mpPageLabels)) {
+    const values=labels.split("|");
+    if (values.length!==mpPageKeys.length) throw Error("Incomplete online page labels: "+tag);
+    if (locales.has(tag)) mpPageKeys.forEach((key,i)=>locales.get(tag).words[key]=values[i]);
 }
 for (const [tag,labels] of Object.entries(updateMoreLabels)) {
     const values=labels.split("|");

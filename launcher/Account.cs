@@ -67,7 +67,7 @@ namespace Foxhound
 			int hash = page.IndexOf('#');
 			string path = (hash >= 0) ? page.Substring(0, hash) : page;
 			string query = ((path.IndexOf('?') >= 0) ? "&" : "?") + "lang=" + language;
-			query += "&api=" + Uri.EscapeDataString("http://" + AccountsApi());
+			query += "&api=" + Uri.EscapeDataString(AccountsApi());
 			// The page file's time: WebView2 keeps the library's pages in its cache, and an updated launcher showed the
 			// old auth.html (2026-12-07: the removed auto-join still ran).
 			string file = path;
@@ -93,27 +93,16 @@ namespace Foxhound
 			return languages.Contains(language) ? language : "en-US";
 		}
 
-		// The API's address: the setting mp_accounts, else the master server's host on port 7790, else this PC.
 		private string AccountsApi()
 		{
-			string api = store.Get("mp_accounts", "").Trim();
-			if (api.Length > 0)
-			{
-				return api.Replace("http://", "").TrimEnd('/');
-			}
-			string master = store.Get("mp_master", "").Trim();
-			if (master.Length > 0)
-			{
-				int colon = master.LastIndexOf(':');
-				string host = (colon > 0 && master.IndexOf(':') == colon) ? master.Substring(0, colon) : master;
-				return host + ":7790";
-			}
-			return "127.0.0.1:7790";
+			return AccountOrigin.Resolve(store.Get("mp_accounts", ""), store.Get("mp_master", ""));
 		}
 
 		private string AccountToken()
 		{
 			string kept = store.Get("acct_session", "");
+			string origin = store.Get("acct_session_origin", "");
+			if (!AccountOrigin.MatchesSession(origin, AccountsApi())) return "";
 			if (kept.Length == 0)
 			{
 				return "";
@@ -136,15 +125,41 @@ namespace Foxhound
 				kept = Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(token), AccountEntropy, DataProtectionScope.CurrentUser));
 			}
 			store.Set("acct_session", kept);
+			store.Set("acct_session_origin", kept.Length == 0 ? "" : AccountsApi());
 			store.Save();
+		}
+
+		// This installation's id (2026-12-11): a random 128-bit number made once and kept in the settings, sent with
+		// every call so the network counts installations. Nothing about the machine is in it.
+		private static string installId = "";
+
+		private string InstallId()
+		{
+			if (installId.Length == 32) return installId;
+			string kept = store.Get("install_id", "");
+			bool ok = kept.Length == 32;
+			foreach (char c in kept) ok &= Uri.IsHexDigit(c);
+			if (!ok)
+			{
+				byte[] raw = new byte[16];
+				using (RandomNumberGenerator rng = RandomNumberGenerator.Create()) rng.GetBytes(raw);
+				kept = BitConverter.ToString(raw).Replace("-", "").ToLowerInvariant();
+				store.Set("install_id", kept);
+				store.Save();
+			}
+			installId = kept;
+			return installId;
 		}
 
 		// One call of the API (off the UI thread): the status (0: no answer) and the body.
 		private static KeyValuePair<int, string> AccountCall(string api, string method, string path, string body, string token, string key, string language)
 		{
+			if (string.IsNullOrEmpty(api))
+				return AccountConfigurationError(language);
 			try
 			{
-				HttpWebRequest r = (HttpWebRequest)WebRequest.Create("http://" + api + path);
+				HttpWebRequest r = (HttpWebRequest)WebRequest.Create(api + path);
+				r.AllowAutoRedirect = false;
 				r.Method = method;
 				r.Timeout = 10000;
 				r.ReadWriteTimeout = 10000;
@@ -154,6 +169,10 @@ namespace Foxhound
 				r.Accept = "application/json";
 				// The service's messages in the page's language.
 				r.Headers["Accept-Language"] = language;
+				if (installId.Length == 32)
+				{
+					r.Headers["X-Brokestar-Install"] = installId;
+				}
 				if (token.Length > 0)
 				{
 					r.Headers["Authorization"] = "Bearer " + token;
@@ -193,6 +212,14 @@ namespace Foxhound
 			{
 				return new KeyValuePair<int, string>(0, new JavaScriptSerializer().Serialize(new { error = "io", message = ex.Message }));
 			}
+		}
+
+		private static KeyValuePair<int, string> AccountConfigurationError(string language)
+		{
+			string message = language.StartsWith("ru", StringComparison.OrdinalIgnoreCase)
+				? "Укажите в launcher.ini доверенный HTTPS-адрес службы входа в параметре mp_accounts. HTTP доступен только на этом компьютере."
+				: "Set mp_accounts in launcher.ini to your trusted HTTPS sign-in origin. HTTP is available only on this computer.";
+			return new KeyValuePair<int, string>(503, new JavaScriptSerializer().Serialize(new { error = "accounts_configuration", message = message }));
 		}
 
 		private static string ReadBody(HttpWebResponse response)
@@ -276,6 +303,7 @@ namespace Foxhound
 			}
 			string api = AccountsApi();
 			string token = AccountToken();
+			InstallId();
 			ThreadPool.QueueUserWorkItem(delegate
 			{
 				KeyValuePair<int, string> res = AccountCall(api, method, path, body, token, key, language);
@@ -283,6 +311,7 @@ namespace Foxhound
 				{
 					BeginInvoke((Action)delegate
 					{
+						if (!string.Equals(api, AccountsApi(), StringComparison.OrdinalIgnoreCase)) return;
 						AccountReply(id, path, res, view);
 						if (method == "POST" && res.Key >= 200 && res.Key < 300 && mpTicketFile != null && game != null)
 						{
@@ -405,12 +434,18 @@ namespace Foxhound
 			string token = AccountToken();
 			string request = json.Serialize(new { server = mpTicketServer });
 			string language = AccountLanguage(null);
+			if (api.Length == 0)
+			{
+				IngameReply(view, AccountConfigurationError(language));
+				return;
+			}
 			if (token.Length == 0)
 			{
 				IngameReply(view, new KeyValuePair<int, string>(401, "{}"));
 				return;
 			}
 			ingameTicketPendingFile = file;
+			InstallId();
 			ThreadPool.QueueUserWorkItem(delegate
 			{
 				KeyValuePair<int, string> res = AccountCall(api, "POST", "/api/v1/ticket", request, token, null, language);
@@ -419,6 +454,7 @@ namespace Foxhound
 					BeginInvoke((Action)delegate
 					{
 						if (ingameTicketPendingFile == file) ingameTicketPendingFile = null;
+						if (!AccountOrigin.MatchesSession(api, AccountsApi()) || token != AccountToken()) return;
 						IngameTicketed(view, file, res, submitted);
 					});
 				}

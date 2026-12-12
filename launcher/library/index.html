@@ -20,15 +20,35 @@
  <div class="backdrop story" aria-hidden="true"></div><div class="backdrop online" aria-hidden="true"></div>
  <div class="windowbar"><button data-act="min" data-i="minus" aria-label="Minimize"></button><button data-act="max" data-i="square" aria-label="Maximize"></button><button data-act="close" data-i="x" aria-label="Close"></button></div>
  <header><nav><button data-tab="games" data-t="games"></button><button data-tab="donate" data-t="donate"></button><button data-tab="socials" data-t="socials"></button><button data-tab="settings" data-t="settings"></button><span class="tab-ink" aria-hidden="true"></span></nav></header>
- <section id="games" class="scene"><div class="hero"><img id="heroLogo" src="art/vi.png" alt="Grand Theft Auto VI"><img id="onlineLogo" src="art/gta-online.svg" alt="Grand Theft Auto Online" hidden><form id="mpForm" class="mp" hidden autocomplete="off"><label class="mp-field"><i data-i="server" aria-hidden="true"></i><input id="mpServer" spellcheck="false" maxlength="120" data-ph="mpServer" data-label="mpServer"></label><label class="mp-field"><i data-i="lock" aria-hidden="true"></i><input id="mpPassword" type="password" maxlength="64" data-ph="mpPassword" data-label="mpPassword"></label></form><button id="primary" class="cta"></button></div>
- <section id="mpBrowser" class="browser" hidden aria-labelledby="mpServersTitle">
-  <div class="browser-head"><h2 id="mpServersTitle"><span data-t="mpServers"></span><span id="mpCount" class="count"></span></h2><span id="mpTotals" class="totals"></span>
-   <label class="browser-search"><i data-i="search" aria-hidden="true"></i><input id="mpSearch" type="search" spellcheck="false" data-ph="mpSearch" data-label="mpSearch"></label>
-   <button id="mpRefresh" class="icon" data-i="refresh-cw" data-label="mpRefresh"></button></div>
-  <div class="browser-cols"><button data-sort="name" data-t="mpColName"></button><button data-sort="mode" data-t="mpColMode"></button><button data-sort="players" data-t="mpColPlayers"></button><button data-sort="ping" data-t="mpColPing"></button></div>
-  <div id="mpRows" class="browser-rows" role="listbox" aria-labelledby="mpServersTitle"></div>
-  <div class="browser-foot"><span id="mpMasterDot" class="dot"></span><span id="mpMasterState"></span><button id="mpAccount" class="foot-link" type="button" data-t="mpAccount"></button></div>
- </section>
+ <section id="games" class="scene">
+  <div class="hero"><img id="heroLogo" src="art/vi.png" alt="Grand Theft Auto VI"><button id="primary" class="cta"></button></div>
+  <section id="mpBrowser" class="browser" hidden aria-labelledby="mpServersTitle">
+   <div class="directory-title"><h2 id="mpServersTitle" data-t="mpServers"></h2>
+    <dl id="mpTotals" class="totals" hidden><div><dt data-t="mpStatServers"></dt><dd id="mpTotalServers"></dd></div><div><dt data-t="mpStatPlayers"></dt><dd id="mpTotalPlayers"></dd></div></dl></div>
+   <div class="directory-tools">
+    <div class="browser-tabs" role="group" aria-labelledby="mpServersTitle">
+     <button data-mptab="all"><i data-i="globe" aria-hidden="true"></i><span data-t="mpAll"></span></button>
+     <button data-mptab="fav"><i data-i="star" aria-hidden="true"></i><span data-t="mpFavorites"></span></button>
+     <button data-mptab="recent"><i data-i="history" aria-hidden="true"></i><span data-t="mpRecent"></span></button>
+     <button data-mptab="lan"><i data-i="network" aria-hidden="true"></i><span data-t="mpLan"></span></button>
+    </div>
+    <div class="directory-actions"><button id="mpRefresh" class="directory-command square" data-label="mpRefresh"><i data-i="refresh-cw" aria-hidden="true"></i></button>
+     <button id="mpDirect" class="directory-command" data-label="mpDirect"><i data-i="link-2" aria-hidden="true"></i><span data-t="mpDirect"></span></button></div>
+   </div>
+   <div class="directory-scroll"><div class="browser-cols">
+    <label class="browser-search"><i data-i="search" aria-hidden="true"></i><input id="mpSearch" type="search" spellcheck="false" data-ph="mpSearch" data-label="mpSearch"></label>
+    <button data-sort="mode" data-t="mpColMode"></button><button data-sort="players" data-t="mpColPlayers"></button><button data-sort="ping" data-t="mpColPing"></button>
+   </div>
+   <div id="mpRows" class="browser-rows" role="group" aria-labelledby="mpServersTitle"></div></div>
+   <div id="mpMasterState" role="status" hidden></div>
+  </section>
+  <dialog id="mpInfoDialog" class="directory-dialog" aria-labelledby="mpDetailName"><button class="dismiss icon" data-dismiss data-i="x" data-label="close"></button><div id="mpDetails" class="srv-details"></div></dialog>
+  <dialog id="mpAddressDialog" class="directory-dialog" aria-labelledby="mpAddressTitle"><button class="dismiss icon" data-dismiss data-i="x" data-label="close"></button>
+   <h2 id="mpAddressTitle" data-t="mpDirect"></h2><form id="mpForm" autocomplete="off">
+    <label><span data-t="mpServer"></span><input id="mpServer" spellcheck="false" required maxlength="120" dir="ltr"></label>
+    <label><span data-t="mpPassword"></span><input id="mpPassword" type="password" maxlength="64"></label>
+    <button id="mpSubmit" class="join" data-t="mpConnect"></button></form>
+  </dialog>
  </section>
  <section id="donate" class="page showcase" hidden>
    <h1 data-t="donate"></h1>
@@ -40,7 +60,7 @@
  <section id="socials" class="page showcase" hidden>
    <h1 data-t="socials"></h1>
    <div class="row"><img class="brand-icon" src="brands/telegram.svg" alt=""><strong>Telegram</strong><button class="pill" data-act="link:telegram" data-t="join"></button></div>
-   <div class="row"><img class="brand-icon" src="brands/fluxer.svg" alt=""><strong>Fluxer</strong><button class="pill" data-act="link:fluxer" data-t="join"></button></div>
+   <div class="row"><img class="brand-icon" src="brands/discord.svg" alt=""><strong>Discord</strong><button class="pill" data-act="link:discord" data-t="join"></button></div>
  </section>
  <section id="settings" class="page" hidden>
    <div class="settings-content" id="general">

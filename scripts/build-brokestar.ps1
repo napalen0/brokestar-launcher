@@ -35,7 +35,13 @@ Copy-Item "$lib\Microsoft.Web.WebView2.Core.dll", "$lib\Microsoft.Web.WebView2.W
 Copy-Item "$repo\launcher\game.ico" $out -Force
 $library = Join-Path $out 'library'
 if (Test-Path -LiteralPath $library) { Remove-Item -LiteralPath $library -Recurse -Force }
-Copy-Item -LiteralPath (Join-Path $repo 'launcher\library') -Destination $library -Recurse
+New-Item -ItemType Directory -Force $library | Out-Null
+$librarySource = (Get-Item -LiteralPath (Join-Path $repo 'launcher\library')).FullName
+foreach ($file in (Get-ChildItem -LiteralPath $librarySource -File -Recurse -Exclude '*.before-*','*.bak','*.orig','*~')) {
+    $to = Join-Path $library $file.FullName.Substring($librarySource.Length + 1)
+    [IO.Directory]::CreateDirectory((Split-Path $to)) | Out-Null
+    Copy-Item -LiteralPath $file.FullName -Destination $to
+}
 if ($PackFolder) {
     foreach ($f in 'streamline\*.dll', 'streamline\*.txt', 'fidelityfx\*.dll', 'fidelityfx\*.md', 'mfg-unlocker\MFGUnlocker.dll') {
         $dir = Join-Path $out (Split-Path $f)

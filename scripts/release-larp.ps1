@@ -15,6 +15,8 @@ param(
     [Parameter(Mandatory)][string]$OutputFolder,
     # Where larp\ is taken from: the installed package (build.ps1 -Game puts our larp.exe there).
     [string]$LarpFolder = 'D:\Brokestar\launcher\larp',
+    [string]$LarpExe,
+    [string]$AgentExe,
     # The LARP fork (branch brokestar) and the release tag it is built on.
     [string]$LarpSource = 'D:\Brokestar\src\larp',
     [string]$Src = 'D:\Brokestar\src',
@@ -23,10 +25,12 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
-foreach ($p in (Join-Path $LarpFolder 'larp.exe'), (Join-Path $LarpFolder 'BUILD-upstream.txt'), (Join-Path $Src 'target\diag\brokestar-agent.exe')) {
+if (-not $LarpExe) { $LarpExe = Join-Path $LarpFolder 'larp.exe' }
+if (-not $AgentExe) { $AgentExe = Join-Path $Src 'target\diag\brokestar-agent.exe' }
+foreach ($p in $LarpExe, $AgentExe, (Join-Path $LarpFolder 'BUILD-upstream.txt')) {
     if (-not (Test-Path -LiteralPath $p)) { throw "missing: $p" }
 }
-if (Test-Path -LiteralPath $OutputFolder) { Remove-Item -LiteralPath $OutputFolder -Recurse -Force }
+if ((Test-Path -LiteralPath $OutputFolder) -and (Get-ChildItem -LiteralPath $OutputFolder -Force)) { throw "Choose an empty release directory: $OutputFolder" }
 $out = (New-Item -ItemType Directory -Force $OutputFolder).FullName
 $utf8 = New-Object Text.UTF8Encoding($false)
 
@@ -38,22 +42,30 @@ $larp = Join-Path $out 'larp'
 New-Item -ItemType Directory -Force $larp | Out-Null
 Get-ChildItem -LiteralPath $LarpFolder | Where-Object {
     $n = $_.Name
-    -not ($n -like '*.old*' -or $n -like 'larp-upstream-*' -or $n -eq 'controls.ini' -or $n -like '*.log')
+    -not ($n -like '*.old*' -or $n -like 'larp-upstream-*' -or $n -eq 'larp.exe' -or $n -eq 'controls.ini' -or $n -like '*.log')
 } | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $larp -Recurse -Force }
+Copy-Item -LiteralPath $LarpExe -Destination (Join-Path $larp 'larp.exe')
 
 # The connection to servers.
 New-Item -ItemType Directory -Force (Join-Path $out 'online') | Out-Null
-Copy-Item -LiteralPath (Join-Path $Src 'target\diag\brokestar-agent.exe') -Destination (Join-Path $out 'online\brokestar-agent.exe') -Force
+Copy-Item -LiteralPath $AgentExe -Destination (Join-Path $out 'online\brokestar-agent.exe') -Force
 
 # Sources (GPL): our changes to LARP against the release tag it is built on.
 $source = Join-Path $out 'source'
 New-Item -ItemType Directory -Force $source | Out-Null
 $tag = (git -C $LarpSource describe --tags --abbrev=0).Trim()
 $commit = (git -C $LarpSource rev-parse --short HEAD).Trim()
-$patch = git -C $LarpSource diff $tag
+$patchFile = Join-Path $source 'larp-brokestar.patch'
+git -C $LarpSource diff --binary "--output=$patchFile" $tag
 if ($LASTEXITCODE -ne 0) { throw 'git diff (LARP) failed' }
-foreach ($f in (git -C $LarpSource ls-files --others --exclude-standard -- crates apps)) { $patch += @(git -C $LarpSource diff --no-index -- /dev/null $f) }
-[IO.File]::WriteAllText((Join-Path $source 'larp-brokestar.patch'), (($patch -join "`n") + "`n"), $utf8)
+foreach ($f in (git -C $LarpSource ls-files --others --exclude-standard -- crates apps)) {
+    $fragment = Join-Path $source 'fragment.tmp'
+    git -C $LarpSource diff --no-index --binary "--output=$fragment" -- /dev/null $f
+    if ($LASTEXITCODE -ne 1) { throw "Cannot include LARP source: $f" }
+    $stream = [IO.File]::Open($patchFile, [IO.FileMode]::Append)
+    try { $bytes = [IO.File]::ReadAllBytes($fragment); $stream.Write($bytes, 0, $bytes.Length) }
+    finally { $stream.Dispose(); Remove-Item -LiteralPath $fragment }
+}
 $global:LASTEXITCODE = 0
 
 $version = (Get-Item "$out\Brokestar Launcher.exe").VersionInfo.ProductVersion
@@ -65,7 +77,7 @@ Engine
   LARP                larp\     github.com/larpcity/larp ($larpBuild; ours: $tag + $commit)   GPL-3.0   larp\LICENSE
                                 our changes: source\larp-brokestar.patch
 
-Multiplayer (in development)
+Multiplayer
   brokestar-agent (online\) and the Brokestar client built into larp.exe. The client's source is given on request
   (an issue at github.com/napalen0/brokestar-launcher) and will be published in Brokestar's server repository.
 

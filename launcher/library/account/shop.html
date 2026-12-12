@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="lang.js"></script>
+<script src="preview-origin.js"></script>
 <title>Brokestar MP — магазин</title>
 <!--
   Исходник макета магазина. Готовый shop.html собирается из него с вшитыми логотипом и шрифтами HUD:
@@ -739,8 +740,8 @@ new FontFace("Sora", "url(data:font/woff2;base64,d09GMgABAAAAAEi0ABMAAAAAimQAAEh
 // with the session in localStorage (for checking only).
 window.BACKEND = (() => {
   const wv = window.chrome && window.chrome.webview;
-  const API = new URLSearchParams(location.search).get("api") || "http://127.0.0.1:7790";
-  const KEPT = "brokestar-dev-session";
+  const API = accountPreviewOrigin(location);
+  const KEPT = "brokestar-dev-session:" + API;
   let seq = 0;
   const waiting = new Map();
   if (wv) wv.addEventListener("message", (e) => {
@@ -756,12 +757,13 @@ window.BACKEND = (() => {
       waiting.set(id, done);
       wv.postMessage("acct:" + JSON.stringify({ id, method, path, body: body || {}, key, lang: L.tag }));
     });
+    if (!API) return Promise.resolve({ status: 503, body: { error: "accounts_configuration", message: L.t("io_down") } });
     const h = { ...L.headers };
     if (method === "POST") h["Content-Type"] = "application/json";
     const t = localStorage.getItem(KEPT);
     if (t) h.Authorization = "Bearer " + t;
     if (key) h["Idempotency-Key"] = key;
-    return fetch(API + path, { method, headers: h, body: method === "POST" ? JSON.stringify(body || {}) : undefined }).then(async (r) => {
+    return fetch(API + path, { method, headers: h, redirect: "error", credentials: "omit", body: method === "POST" ? JSON.stringify(body || {}) : undefined }).then(async (r) => {
       const b = await r.json().catch(() => ({}));
       if (r.ok && b.token) { localStorage.setItem(KEPT, b.token); delete b.token; }
       if ((r.ok && path === "/api/v1/logout") || (r.status === 401 && path !== "/api/v1/login")) localStorage.removeItem(KEPT);
@@ -1652,7 +1654,7 @@ addEventListener("keydown", (e) => { if (e.key === "Escape") closeModals(); });
 // ── Мой аккаунт. Сегодня в макете — 3 декабря 2026.
 const TODAY = new Date(2026, 11, 3);
 const ACCOUNT = { id: 18402, since: L.longDate(new Date(2026, 10, 12)), hours: 126, best: 48210, opened: 23, mail: "p•••@mail.ru", discord: "player228",
-                  plusLeft: 15, plusTerm: 30, daily: 192 };
+                  plusLeft: 15, plusTerm: 30, daily: 192, dailyGoal: 300, dailyPrize: 100, dailyEnabled: true };
 const OPS = [
   [L.t("op_today", { time: "14:08" }), L.t("op_topup"), 1400, "bc"], [L.t("op_yesterday", { time: "22:41" }), L.t("op_case", { name: "Street", n: 2 }), -300, "bc"],
   [L.day(new Date(2026, 11, 1)), L.t("op_sale", { name: "'90 Lasso" }), 45000, "cash"], [L.day(new Date(2026, 11, 1)), L.t("daily"), 100, "bc"],
@@ -1671,6 +1673,8 @@ const wornOf = (kind) => { const x = INV.find((i) => i.on && COSM_KIND(i.name) =
 function renderAccount() {
   const plus = ACCOUNT.plusLeft > 0, frame = wornOf("Рамка")?.v, worn = wornOf("Тег"), tag = worn?.v, tgs = worn?.col ? ` style="--tg:${worn.col}"` : "", cars = CARS.filter((c) => c.own).length;
   const h = Math.floor(ACCOUNT.daily / 60), mn = ACCOUNT.daily % 60;
+  const goal = ACCOUNT.dailyGoal, goalHours = Math.floor(goal / 60), goalMinutes = goal % 60;
+  const goalLabel = goalMinutes ? "/ " + L.t("daily_played", { h: num(goalHours), m: num(goalMinutes) }) : L.t("daily_goal", { n: num(goalHours) });
   const amount = ([, , n, k]) => `<span class="s${n > 0 ? " in" : ""}"><span class="sg">${n > 0 ? "+" : "−"}</span>${k === "bc" ? bc(Math.abs(n)) : cash(Math.abs(n))}</span>`;
   $("account").innerHTML = `<div class="acc"><div class="acc-col">
       <div class="acc-box acc-me">
@@ -1700,9 +1704,9 @@ function renderAccount() {
         : `<div class="off-txt">${esc(L.t("plus_off", { cash: cash(250000) }))}</div>
           <button class="btn primary" id="acc-plus">${L.t("subscribe_from", { price: bc(PLUS_TERMS[0][1]) })}</button>`}
       </div></div>
-      <div class="acc-box acc-daily"><div class="top">${tx("daily")}${bc(100)}</div>
-        <div class="bar"><i style="width:${Math.round(ACCOUNT.daily / 300 * 100)}%"></i></div>
-        <div class="t"><b>${esc(L.t("daily_played", { h: num(h), m: num(mn) }))}</b> ${esc(L.t("daily_goal", { n: num(5) }))}</div></div>
+      ${ACCOUNT.dailyEnabled ? `<div class="acc-box acc-daily"><div class="top">${tx("daily")}${bc(ACCOUNT.dailyPrize)}</div>
+        <div class="bar"><i style="width:${Math.min(100, Math.round(ACCOUNT.daily / goal * 100))}%"></i></div>
+        <div class="t"><b>${esc(L.t("daily_played", { h: num(h), m: num(mn) }))}</b> ${esc(goalLabel)}</div></div>` : ""}
       <div class="acc-box acc-sec"><span class="label">${tx("security")}</span>
         <div><span class="k">${tx("lab_mail")}</span><span class="v">${ACCOUNT.mail}</span><button data-sec="mail">${tx("change")}</button></div>
         <div><span class="k">Discord</span><span class="v">${ACCOUNT.discord ? esc(ACCOUNT.discord) : `<small>${tx("discord_unlinked")}</small>`}</span>
@@ -1796,6 +1800,7 @@ else go(start in TITLES ? start : "cases");
     Object.assign(ACCOUNT, {
       id: me.id, since: longDate(me.since), hours: me.hours, opened: me.cases_opened, mail: me.mail || L.t("mail_none"), discord: me.discord || "",
       plusLeft: me.plus.left_days, plusTerm: Math.max(me.plus.term, me.plus.left_days, 1), daily: Math.floor(me.daily.played / 60),
+      dailyGoal: Math.max(1, Math.ceil(me.daily.goal / 60)), dailyPrize: me.daily.prize, dailyEnabled: me.daily.enabled !== false,
     });
     OPS.splice(0, OPS.length, ...me.ops.flatMap((o) => {
       const rows = [];
