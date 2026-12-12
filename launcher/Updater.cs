@@ -176,12 +176,15 @@ namespace Foxhound
         {
             string stage = Path.Combine(here, ".update");
             if (Directory.Exists(stage)) Directory.Delete(stage, true);
-            ZipFile.ExtractToDirectory(zip, stage);
             try
             {
+                ZipFile.ExtractToDirectory(zip, stage);
                 if (!File.Exists(Path.Combine(stage, Exe))) throw new InvalidDataException("The release has no " + Exe + ".");
+                string list = Path.Combine(here, ".update-old.txt");
+                var pending = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                if (File.Exists(list)) pending.UnionWith(File.ReadAllLines(list));
                 var swapped = new List<string>();
-                var olds = new List<string>();
+                var backups = new Dictionary<string, string>();
                 try
                 {
                     foreach (string from in Directory.GetFiles(stage, "*", SearchOption.AllDirectories))
@@ -192,22 +195,31 @@ namespace Foxhound
                         Directory.CreateDirectory(Path.GetDirectoryName(to));
                         if (File.Exists(to))
                         {
+                            // A previous launcher may still be running from .old. Keep that backup
+                            // and its cleanup entry until the next successful restart.
                             string old = to + ".old";
-                            if (File.Exists(old)) File.Delete(old);
+                            for (int n = 1; File.Exists(old) || Directory.Exists(old); n++)
+                                old = to + "." + n + ".old";
                             File.Move(to, old);
-                            olds.Add(old);
+                            backups.Add(to, old);
                         }
                         File.Move(from, to);
                         swapped.Add(to);
                     }
+                    // Commit the cleanup list with the install. If this fails the previous list
+                    // must remain valid and only this attempt's backups should be restored.
+                    pending.UnionWith(backups.Values);
+                    string next = Path.Combine(stage, ".update-old.txt");
+                    File.WriteAllLines(next, pending);
+                    if (File.Exists(list)) File.Replace(next, list, null);
+                    else File.Move(next, list);
                 }
                 catch (Exception)
                 {
                     foreach (string to in swapped) { try { File.Delete(to); } catch (Exception) { } }
-                    foreach (string old in olds) { try { File.Move(old, old.Substring(0, old.Length - 4)); } catch (Exception) { } }
+                    foreach (var backup in backups) { try { File.Move(backup.Value, backup.Key); } catch (Exception) { } }
                     throw;
                 }
-                File.WriteAllLines(Path.Combine(here, ".update-old.txt"), olds.ToArray());
             }
             finally
             {

@@ -2709,7 +2709,7 @@ namespace Foxhound
 			{
 				return;
 			}
-			if (updateInfo != null && (string)updateInfo["phase"] == "downloading")
+			if (updateInfo != null && ((string)updateInfo["phase"] == "downloading" || (string)updateInfo["phase"] == "installing"))
 			{
 				return;
 			}
