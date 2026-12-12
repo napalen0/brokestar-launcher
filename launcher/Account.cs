@@ -352,6 +352,8 @@ namespace Foxhound
                 if (central && res.Key == 200 && (path == "/v1/brokestar/identity/login" ||
                     path == "/v1/brokestar/identity/register" || path == "/v1/brokestar/identity/discord/finish"))
                 {
+                    bool signup = path == "/v1/brokestar/identity/register";
+                    bool issuedSession = false;
                     try
                     {
                         var result = new JavaScriptSerializer().DeserializeObject(res.Value) as Dictionary<string, object>;
@@ -361,10 +363,14 @@ namespace Foxhound
                             string gameToken = issued as string;
                             if (gameToken == null || !gameToken.StartsWith("bks_", StringComparison.Ordinal))
                                 throw new InvalidDataException();
+                            issuedSession = true;
                             res = AccountCall(api, "POST", "/api/v1/login", "{\"redsuns\":true}", gameToken, null, language);
                         }
+                        else if (path != "/v1/brokestar/identity/discord/finish")
+                            throw new InvalidDataException();
                     }
                     catch (Exception) { res = new KeyValuePair<int, string>(503, "{}"); }
+                    if (issuedSession) res = PlayerProfileReply(res, signup);
                 }
 				try
 				{
@@ -384,6 +390,33 @@ namespace Foxhound
 				}
 			});
 		}
+
+        // The ID has already been created before Accounts loads its first profile.
+        // Don't expose the scoped token to the page or save a half-open session.
+        private static KeyValuePair<int, string> PlayerProfileReply(KeyValuePair<int, string> profile, bool signup)
+        {
+            if (profile.Key == 200)
+            {
+                try
+                {
+                    var data = new JavaScriptSerializer().DeserializeObject(profile.Value) as Dictionary<string, object>;
+                    var me = data["me"] as Dictionary<string, object>;
+                    string token = data["token"] as string;
+                    if (!string.IsNullOrEmpty(me["nick"] as string) && token != null && token.StartsWith("bks_", StringComparison.Ordinal))
+                        return profile;
+                }
+                catch (Exception) { }
+            }
+            // A legacy profile can require support even for a newly created ID.
+            if (signup)
+            {
+                string reason = profile.Key == 409 ? "identity_link" : "profile_pending";
+                return new KeyValuePair<int, string>(200, new JavaScriptSerializer().Serialize(new {
+                    accountCreated = true, profileError = reason
+                }));
+            }
+            return profile.Key == 200 ? new KeyValuePair<int, string>(503, "{}") : profile;
+        }
 
 		private void AccountReply(object id, string path, KeyValuePair<int, string> res, Action<string> view, bool remember = true)
 		{

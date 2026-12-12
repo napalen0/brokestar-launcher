@@ -79,7 +79,7 @@ Engine
 
 Multiplayer
   brokestar-agent (online\) and the Brokestar client built into larp.exe. The client's source is given on request
-  (an issue at github.com/napalen0/brokestar-launcher) and will be published in Brokestar's server repository.
+  (an issue at github.com/napalen0/brokestar-launcher).
 
 Third parties
   NVIDIA DLSS and AMD FSR runtime files      their owners' licences   larp\dlss\, larp\fsr\

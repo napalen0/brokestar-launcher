@@ -26,7 +26,32 @@
   const fields = (texts[L.tag] || texts["en-US"]).split("|");
   const words = Object.fromEntries(keys.map((key, i) => [key, fields[i]]));
   const t = key => words[key] || L.t(key);
-  window.playerAuthError = (status) => t(status === 429 ? "slow" : status === 403 ? "denied"
+  const profileMessages = {
+    "en-US": ["Your RedSuns ID is ready. Sign in again to load your game profile.", "Contact support to link your game profile."],
+    "ru-RU": ["RedSuns ID создан. Войди ещё раз, чтобы загрузить игровой профиль.", "Для привязки игрового профиля обратись в поддержку."],
+    "de-DE": ["Deine RedSuns ID ist erstellt. Melde dich erneut an, um dein Spielprofil zu laden.", "Wende dich an den Support, um dein Spielprofil zu verknüpfen."],
+    "fr-FR": ["Ton RedSuns ID est créé. Reconnecte-toi pour charger ton profil de jeu.", "Contacte le support pour associer ton profil de jeu."],
+    "es-ES": ["Se ha creado tu RedSuns ID. Vuelve a iniciar sesión para cargar tu perfil.", "Contacta con soporte para vincular tu perfil de juego."],
+    "pt-BR": ["Seu RedSuns ID foi criado. Entre novamente para carregar seu perfil.", "Contate o suporte para vincular seu perfil de jogo."],
+    "pt-PT": ["O teu RedSuns ID foi criado. Inicia sessão novamente para carregar o teu perfil.", "Contacta o suporte para associar o teu perfil de jogo."],
+    "it-IT": ["RedSuns ID creato. Accedi di nuovo per caricare il profilo di gioco.", "Contatta l'assistenza per collegare il profilo di gioco."],
+    "pl-PL": ["Utworzono RedSuns ID. Zaloguj się ponownie, aby wczytać profil gry.", "Skontaktuj się z pomocą techniczną, aby połączyć profil gry."],
+    "uk-UA": ["RedSuns ID створено. Увійди ще раз, щоб завантажити ігровий профіль.", "Для прив’язки ігрового профілю звернися до підтримки."],
+    "tr-TR": ["RedSuns ID oluşturuldu. Oyun profilini yüklemek için tekrar giriş yap.", "Oyun profilini bağlamak için destek ekibiyle iletişime geç."],
+    "nl-NL": ["Je RedSuns ID is aangemaakt. Meld je opnieuw aan om je spelprofiel te laden.", "Neem contact op met support om je spelprofiel te koppelen."],
+    "ja-JP": ["RedSuns ID を作成しました。再度ログインしてゲームプロフィールを読み込んでください。", "ゲームプロフィールの連携はサポートにお問い合わせください。"],
+    "ko-KR": ["RedSuns ID를 만들었습니다. 게임 프로필을 불러오려면 다시 로그인하세요.", "게임 프로필을 연결하려면 고객 지원에 문의하세요."],
+    "zh-CN": ["RedSuns ID 已创建。请重新登录以加载游戏档案。", "请联系客服绑定游戏档案。"],
+    "zh-TW": ["RedSuns ID 已建立。請重新登入以載入遊戲資料。", "請聯絡客服綁定遊戲資料。"],
+    "hi-IN": ["RedSuns ID बन गई है। गेम प्रोफ़ाइल लोड करने के लिए फिर से साइन इन करें।", "गेम प्रोफ़ाइल जोड़ने के लिए सहायता टीम से संपर्क करें।"],
+    "ar-SA": ["تم إنشاء RedSuns ID. سجّل الدخول مجددًا لتحميل ملفك في اللعبة.", "تواصل مع الدعم لربط ملفك في اللعبة."]
+  };
+  profileMessages["es-MX"] = profileMessages["es-ES"];
+  const profile = profileMessages[L.tag] || profileMessages["en-US"];
+  window.playerProfileNotice = reason => reason === "identity_link"
+    ? t("created") + " · " + profile[1] : profile[0];
+  window.playerAuthError = (status, code) => code === "identity_link" ? profile[1] :
+    t(status === 429 || code === "registration_pending" ? "slow" : status === 403 ? "denied"
     : status === 401 ? "wrong_login" : !status || status >= 500 ? "io_down" : "failed");
   const telegram = "https://t.me/redsuns_exe";
   const discord = "https://discord.com/invite/39gawhPvsf";

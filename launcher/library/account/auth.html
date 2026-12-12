@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script src="lang.js"></script>
 <script src="rules.js"></script>
-<script src="player.js"></script>
+<script src="player.js?v=signup-2"></script>
 <script src="preview-origin.js"></script>
 <title>Brokestar MP — вход</title>
 <!--
@@ -704,7 +704,7 @@ window.BACKEND = (() => {
     if (r.status === 200) return r.body;
     // No answer at all (status 0): the page says so itself; otherwise the service's own message.
     const e = new Error(r.status === 0 ? L.t("io_down") : r.body.message || L.t("err_status", { status: r.status }));
-    e.status = r.status; e.error = r.body.error; e.field = r.body.field;
+    e.status = r.status; e.error = r.body.error || r.body.detail; e.field = r.body.field;
     throw e;
   }
   return {
@@ -753,7 +753,10 @@ window.BACKEND = (() => {
   // ── Вход.
   $("l-go").onclick = async () => {
     const u = $("l-user").value.trim(), p = $("l-pass").value;
-    if (!u) { bad("l-user-f"); $("l-err").textContent = official ? "RedSuns ID · A–Z, 0–9, _ - (3–24)" : L.t("enter_login"); SFX.error(); return $("l-user").focus(); }
+    if (!u || (official && !/^[A-Za-zА-Яа-яЁё0-9_-]{3,24}$/.test(u))) {
+      bad("l-user-f"); $("l-err").textContent = official ? "RedSuns ID · A–Z, А–Я, 0–9, _ - (3–24)" : L.t("enter_login");
+      SFX.error(); return $("l-user").focus();
+    }
     if (!p) { bad("l-pass-f"); $("l-err").textContent = L.t("enter_pass"); SFX.error(); return $("l-pass").focus(); }
     if (busy) return;
     busy = true;
@@ -765,8 +768,8 @@ window.BACKEND = (() => {
       if (official) {
         const userError = e.status === 400 || e.status === 422;
         if (userError || e.status === 401) bad(userError ? "l-user-f" : "l-pass-f");
-        $("l-err").textContent = userError ? "RedSuns ID · A–Z, 0–9, _ - (3–24)" :
-            window.playerAuthError(e.status);
+        $("l-err").textContent = userError ? "RedSuns ID · A–Z, А–Я, 0–9, _ - (3–24)" :
+            window.playerAuthError(e.status, e.error);
         SFX.error();
         return;
       }
@@ -788,9 +791,10 @@ window.BACKEND = (() => {
     if (view === "forgot") { show("login"); window.playerRecovery(); }
     for (const id of ["l-user", "r-nick"]) {
       document.querySelector('label[for="' + id + '"]').textContent = "RedSuns ID";
-      $(id).maxLength = 24;
+      // Reject long pasted IDs explicitly instead of creating a truncated ID.
+      $(id).removeAttribute("maxlength");
     }
-    $("r-pass").maxLength = 128;
+    $("r-pass").maxLength = 256;
     for (const node of document.querySelectorAll('label[for="r-mail"],#r-mail-f,#r-mail-st')) node.style.display = "none";
     $("r-mail").disabled = true;
     const info = document.createElement("div");
@@ -840,7 +844,9 @@ window.BACKEND = (() => {
   regCheck = function () {
     const n = nickState($("r-nick").value.trim()), m = $("r-mail").value.trim(), s = strength($("r-pass").value);
     const mail = official || (testSignup && !m) || (mailOk(m) && mailState(m, true)[0] !== "no");
-    const ok = n[0] === "ok" && mail && s >= 2 && $("rules").getAttribute("aria-checked") === "true";
+    const length = Array.from($("r-pass").value).length;
+    const ok = n[0] === "ok" && mail && s >= 2 && (!official || (length >= 8 && length <= 128))
+      && $("rules").getAttribute("aria-checked") === "true";
     $("r-go").classList.toggle("off", !ok);
     return ok;
   };
@@ -851,8 +857,15 @@ window.BACKEND = (() => {
     if (!regCheck()) {
       if (!official) return pageRegister();
       SFX.error();
-      if (nickState($("r-nick").value.trim())[0] !== "ok") return $("r-nick").focus();
-      if (strength($("r-pass").value) < 2) return $("r-pass").focus();
+      if (nickState($("r-nick").value.trim())[0] !== "ok") {
+        bad("r-nick-f"); return $("r-nick").focus();
+      }
+      const length = Array.from($("r-pass").value).length;
+      if (length < 8 || length > 128) {
+        bad("r-pass-f"); $("r-str-t").textContent = L.t("lab_pass") + " · 8–128";
+        return $("r-pass").focus();
+      }
+      bad("rules");
       return $("rules").focus();
     }
     if (busy) return;
@@ -865,6 +878,16 @@ window.BACKEND = (() => {
           username: nick, password: $("r-pass").value, rules: true, requestId: signupId
         });
         signupId = null;
+        if (result.accountCreated && result.profileError) {
+          $("r-pass").value = "";
+          $("l-user").value = nick;
+          $("l-pass").value = "";
+          show("login");
+          $("l-err").textContent = window.playerProfileNotice(result.profileError);
+          $("l-pass").focus();
+          regCheck();
+          return;
+        }
         return hello(result.me.nick, result.fresh === true, result);
       }
       const r = await B.post("/api/v1/register", { nick, email, password: $("r-pass").value, rules: true });
@@ -877,9 +900,10 @@ window.BACKEND = (() => {
     } catch (e) {
       SFX.error();
       if (official) {
-        const message = e.status === 409 ? L.t("nick_taken") : window.playerAuthError(e.status);
+        const taken = e.status === 409 && (e.error === "username_taken" || e.error === "Этот RedSuns ID уже занят");
+        const message = taken ? L.t("nick_taken") : window.playerAuthError(e.status, e.error);
         paintState("r-nick-st", ["no", esc(message)]);
-        if (e.status === 409) { bad("r-nick-f"); $("r-nick").focus(); }
+        if (taken) { bad("r-nick-f"); $("r-nick").focus(); }
         return;
       }
       if (e.field === "nick") { nicks.set(nick.toLowerCase(), ["no", e.message]); paintState("r-nick-st", ["no", e.message]); bad("r-nick-f"); $("r-nick").focus(); }
