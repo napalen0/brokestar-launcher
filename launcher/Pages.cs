@@ -61,7 +61,7 @@ namespace Foxhound
 			private CoreWebView2Environment env;
 			private bool raised, raiseSaid;
 			private DateTime nextRaise;
-			private bool disposed, login, gReleased, wanted, ready, visible;
+			private bool disposed, login, gReleased, wanted, ready, visible, shopLoadFailed;
 			private bool waitForRelease;
 			private long closedAt;
 			private Rectangle bounds;
@@ -90,6 +90,8 @@ namespace Foxhound
 			{
 				if (disposed || destination != Destination(page) || sessionFile != owner.mpTicketFile || sessionAccount != owner.AccountToken()) return false;
 				if (closedAt != 0 && Stopwatch.GetTimestamp()-closedAt < Stopwatch.Frequency/5) return true;
+				// Don't reuse a failed preload or a dismissed error page. OpenGamePage starts a fresh request.
+				if (shopLoadFailed && !visible) return false;
 				// The game asks only while the page does not hold the input: a second G before the page could show
 				// takes the open back.
 				if (wanted) { if (!visible) wanted = false; return true; }
@@ -101,7 +103,7 @@ namespace Foxhound
 
 			private void ShowReady()
 			{
-				if (disposed || !wanted || !ready || visible || controller == null) return;
+				if (disposed || !wanted || (!ready && !shopLoadFailed) || visible || controller == null) return;
 				Place();
 				PageNative.Capture(Window, owner.Handle);
 				waitForRelease = false;
@@ -345,7 +347,14 @@ namespace Foxhound
 			private void OnMessage(string text)
 			{
 				if (text == null) return;
-				if (text=="shop-ready" && !login) { ready=true; ShowReady(); }
+				if (text=="shop-ready" && !login) { shopLoadFailed=false; ready=true; ShowReady(); }
+				else if (!login && text.StartsWith("shop-load-failed:", StringComparison.Ordinal)) {
+					// Only log the stage and a status or error class. Never log a URL, response body or stack.
+					if (text.Length < 64 && System.Text.RegularExpressions.Regex.IsMatch(text,
+						@"\Ashop-load-failed:(catalog|profile|prepare|render):(0|[1-5][0-9]{2}|invalid|timeout|script|TypeError|ReferenceError|RangeError)\z"))
+						Updater.Log("game page: " + text);
+					shopLoadFailed=true; ready=false; ShowReady();
+				}
 				else if (text.StartsWith("perf:",StringComparison.Ordinal)) Updater.Log("game page " + text);
 				else if (text.StartsWith("acct:",StringComparison.Ordinal)) owner.AccountMessage(text, Reply);
 				else if (text == "acct-restart-entry" && Joining && waitingForSpawn && restartOffered

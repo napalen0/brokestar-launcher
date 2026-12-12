@@ -6,7 +6,6 @@
 <script src="player.js"></script>
 <script src="preview-origin.js"></script>
 <script src="shop-legacy-art.js?v=1"></script>
-<script src="vehicle-art.js?v=1"></script>
 <title>Brokestar MP — магазин</title>
 <!--
   Исходник макета магазина. Готовый shop.html собирается из него с вшитыми логотипом и шрифтами HUD:
@@ -745,7 +744,8 @@ window.BACKEND = (() => {
   const wv = window.chrome && window.chrome.webview;
   const API = accountPreviewOrigin(location);
   const KEPT = "brokestar-dev-session:" + API;
-  let seq = 0;
+  // A late reply from a previous document must not satisfy a request after Retry.
+  let seq = Date.now();
   const waiting = new Map();
   if (wv) wv.addEventListener("message", (e) => {
     const a = e.data && e.data.acct;
@@ -757,7 +757,11 @@ window.BACKEND = (() => {
   function raw(method, path, body, key) {
     if (wv) return new Promise((done) => {
       const id = ++seq;
-      waiting.set(id, done);
+      // The launcher's HTTP timeout is 10s. A lost WebView reply must not stall a hidden preload.
+      const timer = method === "GET" ? setTimeout(() => {
+        if (waiting.delete(id)) done({ status: 0, body: { error: "timeout" } });
+      }, 15000) : null;
+      waiting.set(id, result => { clearTimeout(timer); done(result); });
       wv.postMessage("acct:" + JSON.stringify({ id, method, path, body: body || {}, key, lang: L.tag }));
     });
     if (!API) return Promise.resolve({ status: 503, body: { error: "accounts_configuration", message: L.t("io_down") } });
@@ -792,12 +796,34 @@ window.BACKEND = (() => {
 })();
 </script>
 <script>
+// Retry only the two idempotent reads at startup. Never replay a store action.
+async function shopRead(part, path) {
+  for (let attempt = 0; ; ++attempt) {
+    try {
+      const data = await BACKEND.get(path);
+      if (Array.isArray(data?.cars)) return data;
+      // The bridge may have received HTTP 200 but only part of the JSON.
+      if (attempt) throw new Error("invalid");
+    } catch (e) {
+      const status = e?.status;
+      if (attempt || ![0,408,500,502,503,504].includes(status) || e?.error === "accounts_configuration") {
+        const code = e?.error === "timeout" ? "timeout" : Number.isInteger(status) ? status : "invalid";
+        throw { part, status, code };
+      }
+    }
+    await new Promise(resolve => setTimeout(resolve, 450));
+  }
+}
+
 async function startShop() {
   const stage = document.getElementById("stage");
   stage.style.visibility = "hidden";
   const wv = window.chrome?.webview;
+  let phase = "prepare";
   try {
-    const [catalog, profile] = await Promise.all([BACKEND.get("/api/v1/catalog"), BACKEND.get("/api/v1/me")]);
+    const [catalog, profile] = await Promise.all([
+      shopRead("catalog", "/api/v1/catalog"), shopRead("profile", "/api/v1/me")
+    ]);
     const api = new URLSearchParams(location.search).get("api") || "http://127.0.0.1:7790";
     // Both WebViews have the shipped art. A catalog manifest is not proof
     // that the remote WebP is reachable from this WebView.
@@ -810,9 +836,6 @@ async function startShop() {
       return local;
     };
     window.CAR_IMG=images("vehicles",window.CAR_IMG); window.PLATE_IMG=images("plates",window.PLATE_IMG);
-    for (const car of catalog.cars) {
-      if (!window.CAR_IMG[car.model]) window.CAR_IMG[car.model] = window.vehicleArt?.(car.model);
-    }
     window.CASE_IMG=images("case-art",window.CASE_IMG); window.SVC_IMG=images("services",window.SVC_IMG);
     const shark=images("shark-cards",window.SHARK_IMG);
     const presentation=catalog.presentation || {plate_layout:window.PLATE_META,plus_art:window.PLUS_ART,
@@ -829,10 +852,13 @@ async function startShop() {
       MONEY_PACKS:catalog.money.map(m=>[m.cash,m.price,m.bonus]), PLUS_TERMS:catalog.plus.map(p=>[p.months,p.price,p.save]),
       BC_PACKS:catalog.bc_packs.map(p=>[p.bc,p.rub,p.bonus,p.hot]),
     };
+    phase = "render";
     await drawShop(catalog,profile,feed);
     stage.style.visibility="";
   } catch (e) {
-    if(e.status===401){ location.href=(typeof L==="undefined"?"auth.html#login":L.href("auth.html#login")); return; }
+    if(e?.status===401){ location.href=(typeof L==="undefined"?"auth.html#login":L.href("auth.html#login")); return; }
+    const read = e?.part === "catalog" || e?.part === "profile";
+    const reason = read ? e.code : ["TypeError","ReferenceError","RangeError"].includes(e?.name) ? e.name : "script";
     const msg=document.createElement("section");
     msg.style.cssText="position:fixed;inset:0;display:grid;place-content:center;gap:12px;color:white;text-align:center";
     const label=document.createElement("strong"), retry=document.createElement("button"), close=document.createElement("button");
@@ -841,9 +867,10 @@ async function startShop() {
     retry.textContent=ru?"Повторить":"Retry"; close.textContent=ru?"Закрыть":"Close";
     retry.onclick=()=>location.reload(); close.onclick=()=>BACKEND.send("acct-back");
     msg.append(label,retry,close);document.body.append(msg);
-  } finally {
-    wv?.postMessage("shop-ready");
+    wv?.postMessage("shop-load-failed:" + (read ? e.part : phase) + ":" + reason);
+    return;
   }
+  wv?.postMessage("shop-ready");
 }
 
 async function drawShop(catalog, profile, feed) {

@@ -196,6 +196,7 @@ namespace Foxhound
 			{
 				HttpWebRequest r = (HttpWebRequest)WebRequest.Create(api + path);
 				r.AllowAutoRedirect = false;
+				r.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
 				r.Method = method;
 				r.Timeout = 10000;
 				r.ReadWriteTimeout = 10000;
