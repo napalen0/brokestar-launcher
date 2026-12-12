@@ -2,8 +2,9 @@
 <html lang="ru" data-title="title_shop">
 <head>
 <meta charset="utf-8">
-<script src="lang.js"></script>
-<script src="player.js"></script>
+<script src="lang.js?v=1510"></script>
+<script src="shop-catalog.js?v=1510"></script>
+<script src="player.js?v=1510"></script>
 <script src="preview-origin.js"></script>
 <script src="shop-legacy-art.js?v=1"></script>
 <title>Brokestar MP — магазин</title>
@@ -12,7 +13,6 @@
     copy shop.src.html → shop.html, затем python -I ../scripts/embed_shop.py hud.html shop.html
   Кадр 1920×1080 (масштабируется под окно). Стиль как у HUD: Inter, Sora для названия, мягкий янтарь.
   BC (Broke Coin) — донат-валюта, везде показана монеткой. Класс машин — значок как в Forza (буква класса и PI).
-  Картинки Shark Cards и GTA+ — только для макета, грузятся с вики GTA; в релиз нужен свой арт.
 -->
 <style>
   :root {
@@ -249,10 +249,15 @@
   .money-grid .nm { display: flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 800; letter-spacing: -.02em; }
 
   /* ── Brokestar+ ── */
-  .plus-hero { position: relative; height: 380px; border-radius: 14px; overflow: hidden; background: var(--ph) center 78% / cover;
+  .plus-hero { position: relative; height: 380px; border-radius: 14px; overflow: hidden;
+               background: #b4b3c6 var(--case-studio) center / cover;
                outline: 1px solid rgba(255, 255, 255, .1); outline-offset: -1px; }
+  .plus-hero::before { content: ""; position: absolute; inset: 0 0 0 27%;
+                       background: var(--plus-car) center / cover no-repeat;
+                       mask-image: linear-gradient(90deg, transparent, black 20%, black 82%, transparent); }
   .plus-hero::after { content: ""; position: absolute; inset: 0;
-                      background: linear-gradient(0deg, rgba(0, 0, 0, .88) 0%, rgba(0, 0, 0, .45) 34%, transparent 62%); }
+                      background: linear-gradient(0deg, rgba(10,9,16,.82), transparent 49%),
+                                  linear-gradient(90deg, rgba(22,18,36,.65), transparent 62%); }
   /* Подпись одной строкой: «Машина месяца — название». */
   .plus-hero .cap { position: absolute; left: 36px; right: 36px; bottom: 30px; z-index: 1; display: flex; align-items: baseline; gap: 14px;
                     white-space: nowrap; text-shadow: 0 1px 4px rgba(0, 0, 0, .8); }
@@ -262,8 +267,13 @@
   .plus-low { display: grid; grid-template-columns: 1fr 460px; gap: 24px; margin-top: 24px; }
   .perks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-content: start; }
   .perk { display: flex; align-items: center; gap: 18px; padding: 10px 18px 10px 10px; border-radius: 12px; background: var(--card); }
-  .perk .img { width: 128px; height: 80px; flex: none; border-radius: 8px; background: var(--ph) center 25% / cover;
+  .perk .img { width: 128px; height: 80px; flex: none; border-radius: 8px;
+               background: var(--ph) center / cover no-repeat;
                outline: 1px solid rgba(255, 255, 255, .1); outline-offset: -1px; }
+  .perk .img[data-perk="money"], .perk .img[data-perk="shark"], .perk .img[data-perk="sale"] {
+    background-position: center, center; background-size: auto 84%, cover;
+  }
+  .perk .img[data-perk="sale"] { background-size: auto 100%, cover; }
   .perk b { display: block; font-size: 19px; font-weight: 700; }
   .perk span { display: block; margin-top: 5px; font-size: 16px; color: var(--faint); }
   .buybox { display: flex; flex-direction: column; padding: 20px; box-sizing: border-box; border-radius: 14px; background: var(--card); }
@@ -592,7 +602,7 @@
   .acc-ops .s .sg { width: .6em; text-align: center; }
   /* Brokestar+: шапка — тот же арт, что на странице подписки; дальше статус, срок полосой, что придёт и когда. */
   .acc-plus { overflow: hidden; padding: 0; }
-  .acc-plus .art { height: 132px; background: var(--ph) center 70% / cover; }
+  .acc-plus .art { height: 132px; background: var(--ph) var(--plus-car) center / cover; }
   .acc-plus .bd { padding: 24px 28px 28px; }
   .acc-plus .hd { display: flex; align-items: center; gap: 14px; font-size: 28px; font-weight: 800; letter-spacing: -.02em; }
   .acc-plus .hd em { font-style: normal; color: var(--accent); }
@@ -797,21 +807,51 @@ window.BACKEND = (() => {
 </script>
 <script>
 // Retry only the two idempotent reads at startup. Never replay a store action.
-async function shopRead(part, path) {
+function validCatalog(data) {
+  return ["cars","cases","cosmetics","services","money","plus","bc_packs"].every(k => Array.isArray(data?.[k]))
+    && data.rules && data.tags?.colours && (!data.presentation || Array.isArray(data.presentation.shark_cards));
+}
+
+async function shopRead(part, path, retry = true) {
   for (let attempt = 0; ; ++attempt) {
     try {
       const data = await BACKEND.get(path);
-      if (Array.isArray(data?.cars)) return data;
+      if (part === "catalog" ? validCatalog(data) : Array.isArray(data?.cars)) return data;
       // The bridge may have received HTTP 200 but only part of the JSON.
-      if (attempt) throw new Error("invalid");
+      if (attempt || !retry) throw new Error("invalid");
     } catch (e) {
       const status = e?.status;
-      if (attempt || ![0,408,500,502,503,504].includes(status) || e?.error === "accounts_configuration") {
+      if (attempt || !retry || ![0,408,500,502,503,504].includes(status) || e?.error === "accounts_configuration") {
         const code = e?.error === "timeout" ? "timeout" : Number.isInteger(status) ? status : "invalid";
-        throw { part, status, code };
+        throw { part, status, code, configuration: e?.error === "accounts_configuration" };
       }
     }
     await new Promise(resolve => setTimeout(resolve, 450));
+  }
+}
+
+// Only the official public price list can come from the installation.
+// The profile, inventory, balance and every transaction still require the API.
+async function shopCatalog(api) {
+  const local = window.REDSUNS_CATALOG;
+  if (!BACKEND.inLauncher || api !== "https://api.redsuns.ru" || !validCatalog(local)) {
+    return shopRead("catalog", "/api/v1/catalog");
+  }
+  let timer;
+  try {
+    return await Promise.race([
+      shopRead("catalog", "/api/v1/catalog", false),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject({part:"catalog", code:"timeout"}), 1200);
+      })
+    ]);
+  } catch (e) {
+    if (e?.part !== "catalog" || e.configuration ||
+        !(e.code === "invalid" || e.code === "timeout" || e.status === 0 || e.status === 408 || e.status >= 500)) throw e;
+    BACKEND.send("perf:shop-catalog-local:" + e.code);
+    return local;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -821,10 +861,10 @@ async function startShop() {
   const wv = window.chrome?.webview;
   let phase = "prepare";
   try {
-    const [catalog, profile] = await Promise.all([
-      shopRead("catalog", "/api/v1/catalog"), shopRead("profile", "/api/v1/me")
-    ]);
     const api = new URLSearchParams(location.search).get("api") || "http://127.0.0.1:7790";
+    const [catalog, profile] = await Promise.all([
+      shopCatalog(api), shopRead("profile", "/api/v1/me")
+    ]);
     // Both WebViews have the shipped art. A catalog manifest is not proof
     // that the remote WebP is reachable from this WebView.
     const images = (group, packaged) => {
@@ -838,7 +878,7 @@ async function startShop() {
     window.CAR_IMG=images("vehicles",window.CAR_IMG); window.PLATE_IMG=images("plates",window.PLATE_IMG);
     window.CASE_IMG=images("case-art",window.CASE_IMG); window.SVC_IMG=images("services",window.SVC_IMG);
     const shark=images("shark-cards",window.SHARK_IMG);
-    const presentation=catalog.presentation || {plate_layout:window.PLATE_META,plus_art:window.PLUS_ART,
+    const presentation=catalog.presentation || {plate_layout:window.PLATE_META,
       shark_cards:["red","tiger","bull","greatwhite","whale","megalodon"]};
     const feed = {
       CARS: catalog.cars.map(c=>({m:c.model,n:c.name,g:c.kind,d:c.drift ?? c.kind==="drift",t:c.tier,price:c.price,cls:c.cls,s:c.stats})),
@@ -847,7 +887,7 @@ async function startShop() {
         odds:Object.fromEntries(Object.entries(c.odds).map(([k,n])=>[k,n/100])),
         items:Object.fromEntries(Object.entries(c.items).map(([k,items])=>[k,items.map(i=>i.name)]))})),
       PLATES:catalog.cosmetics.filter(p=>p.kind==="plate").map(p=>({id:p.id.slice(6),n:p.title,st:L.text(p.sub),price:p.price})),
-      PLATE_META:presentation.plate_layout, PLUS_ART:presentation.plus_art,
+      PLATE_META:presentation.plate_layout,
       SHARK:catalog.money.map((m,i)=>shark[presentation.shark_cards[i]]),
       MONEY_PACKS:catalog.money.map(m=>[m.cash,m.price,m.bonus]), PLUS_TERMS:catalog.plus.map(p=>[p.months,p.price,p.save]),
       BC_PACKS:catalog.bc_packs.map(p=>[p.bc,p.rub,p.bonus,p.hot]),
@@ -862,9 +902,8 @@ async function startShop() {
     const msg=document.createElement("section");
     msg.style.cssText="position:fixed;inset:0;display:grid;place-content:center;gap:12px;color:white;text-align:center";
     const label=document.createElement("strong"), retry=document.createElement("button"), close=document.createElement("button");
-    const ru=document.documentElement.lang.startsWith("ru");
-    label.textContent=ru?"Не удалось загрузить магазин":"Could not load the shop";
-    retry.textContent=ru?"Повторить":"Retry"; close.textContent=ru?"Закрыть":"Close";
+    label.textContent=L.t(e?.part === "profile" ? "shop_profile_failed" : "shop_failed");
+    retry.textContent=L.t("shop_retry"); close.textContent=L.t("close");
     retry.onclick=()=>location.reload(); close.onclick=()=>BACKEND.send("acct-back");
     msg.append(label,retry,close);document.body.append(msg);
     wv?.postMessage("shop-load-failed:" + (read ? e.part : phase) + ":" + reason);
@@ -989,10 +1028,7 @@ addEventListener("keydown", (e) => {
   if ((e.key === "Enter" || e.key === " ") && t.getAttribute?.("role") === "button" && t.tagName !== "BUTTON") { e.preventDefault(); t.click(); }
 });
 
-// Арт для макета — с вики GTA (это арт Rockstar: в релиз заменить своим).
-const WIKI = (path, w) => `https://static.wikia.nocookie.net/gtawiki/images/${path}/revision/latest${w ? `/scale-to-width-down/${w}` : ""}`;
 const SHARK = feed.SHARK;
-const PLUS_ART = feed.PLUS_ART;
 
 const WALLET = { ...profile.wallet };
 
@@ -1218,6 +1254,18 @@ function renderMoney() {
 }
 
 // ── Brokestar+: подписка — деньги каждый месяц, машина месяца, бонусы.
+// Use the original local art on every subscription surface, including the
+// purchase sheet and receipt. No third-party requests from the WebView.
+const plusCar = window.CAR_IMG.infernus2;
+const plusArt = {
+  money: window.SHARK_IMG.whale, cars: plusCar, shark: window.SHARK_IMG.megalodon,
+  sale: window.CASE_IMG.street, home: window.SVC_IMG.slot, wear: window.SVC_IMG.nick
+};
+document.documentElement.style.setProperty("--plus-car", `url("${plusCar}")`);
+document.head.append(el("style", "", Object.entries(plusArt).map(([key, image]) => {
+  const studio = ["money", "shark", "sale"].includes(key) ? ",var(--case-studio)" : "";
+  return `.perk .img[data-perk="${key}"]{background-image:url("${image}")${studio}}`;
+}).join("\n")));
 const PLUS_TERMS = feed.PLUS_TERMS;
 let termAt = Math.min(1, PLUS_TERMS.length - 1);
 const months = (m) => L.p("months", m);
@@ -1231,10 +1279,10 @@ function renderPlus() {
     ["wear", L.t("perk_wear"), L.t("perk_wear_sub")],
   ];
   const [m, price] = PLUS_TERMS[termAt], full = PLUS_TERMS[0][1] * m;
-  $("plus").innerHTML = `<div class="plus-hero" style="background-image:url('${WIKI(PLUS_ART.hero, 1600)}')"><div class="cap">
+  $("plus").innerHTML = `<div class="plus-hero"><div class="cap">
       <span>${tx("car_of_month")}</span><i>—</i><b>'96 Infernus</b></div></div>
     <div class="plus-low">
-      <div class="perks">${perks.map(([k, t, s]) => `<div class="perk"><div class="img" style="background-image:url('${WIKI(PLUS_ART[k], 400)}')"></div>
+      <div class="perks">${perks.map(([k, t, s]) => `<div class="perk"><div class="img" data-perk="${k}" aria-hidden="true"></div>
         <div><b>${t}</b><span>${s}</span></div></div>`).join("")}</div>
       <div class="buybox">
         <div class="segc">${PLUS_TERMS.map(([mm, , sv], i) => `<button data-t="${i}" class="${i === termAt ? "on" : ""}">${months(mm)}${sv ? `<small>−${sv}%</small>` : ""}</button>`).join("")}</div>
@@ -1244,9 +1292,9 @@ function renderPlus() {
     </div>`;
   $("plus").querySelectorAll("[data-t]").forEach((t) => t.onclick = () => { termAt = +t.dataset.t; renderPlus(); });
   $("plus-buy").onclick = () => openBuy({ name: `Brokestar+ · ${months(m)}`, sub: L.t("plus_sub", { cash: cash(250000) }),
-    cover: WIKI(PLUS_ART.hero, 1280), price,
+    cover: plusCar, price,
     done: () => (plusAdd(m * 30), [`Brokestar<em style="font-style:normal;color:var(--accent)">+</em>`, L.t("plus_days", { days: L.p("days", m * 30) }),
-                 `<div class="cover" style="background-image:url('${WIKI(PLUS_ART.hero, 1280)}')"></div>`, L.t("plus_active")]) });
+                 `<div class="cover" style="background-image:var(--plus-car)"></div>`, L.t("plus_active")]) });
 }
 
 // ── Машины: весь транспорт игры (1.0.2.1) с картинкой — tools/make_shop_cars.py из таблицы цен (shop-work/prices.tsv).
@@ -1718,7 +1766,7 @@ function renderAccount() {
         ${OPS.slice(0, 6).map((o) => `<div class="op"><div class="t"><b>${esc(L.item(o[1]))}</b><span>${o[0]}</span></div>${amount(o)}</div>`).join("")}</div>
     </div>
     <div class="acc-col">
-      <div class="acc-box acc-plus"><div class="art" style="background-image:url('${WIKI(PLUS_ART.hero, 1000)}')"></div><div class="bd">
+      <div class="acc-box acc-plus"><div class="art"></div><div class="bd">
         <div class="hd"><span>Brokestar<em>+</em></span>${plus ? `<span class="chip gold">${tx("active")}</span>` : `<span class="chip soft">${tx("inactive")}</span>`}</div>
         ${plus ? `<div class="till"><span>${L.t("until", { date: esc(dayFmt(plusUntil())) })}</span><span>${esc(L.t("days_left", { days: L.p("days", ACCOUNT.plusLeft) }))}</span></div>
           <div class="bar"><i style="width:${Math.round(ACCOUNT.plusLeft / ACCOUNT.plusTerm * 100)}%"></i></div>

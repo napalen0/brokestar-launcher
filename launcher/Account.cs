@@ -206,11 +206,12 @@ namespace Foxhound
 				r.Accept = "application/json";
 				// The service's messages in the page's language.
 				r.Headers["Accept-Language"] = language;
-				if (installId.Length == 32)
+				bool publicCatalog = method == "GET" && path == "/api/v1/catalog";
+				if (!publicCatalog && installId.Length == 32)
 				{
 					r.Headers["X-Brokestar-Install"] = installId;
 				}
-				if (token.Length > 0)
+				if (!publicCatalog && token.Length > 0)
 				{
 					r.Headers["Authorization"] = "Bearer " + token;
 				}

@@ -56,6 +56,28 @@
   const telegram = "https://t.me/redsuns_exe";
   const discord = "https://discord.com/invite/39gawhPvsf";
   const verification = "/v1/account/verification";
+  // A rejected player session is distinct from an expired OAuth challenge.
+  const linkSignIn = () => ({
+    "en-US":"Sign in to Brokestar again to link your account.",
+    "ru-RU":"Чтобы привязать аккаунт, войди в Brokestar заново.",
+    "de-DE":"Melde dich zum Verknüpfen erneut bei Brokestar an.",
+    "fr-FR":"Reconnecte-toi à Brokestar pour associer ton compte.",
+    "es-ES":"Vuelve a iniciar sesión en Brokestar para vincular tu cuenta.",
+    "es-MX":"Vuelve a iniciar sesión en Brokestar para vincular tu cuenta.",
+    "pt-BR":"Entre novamente no Brokestar para vincular sua conta.",
+    "pt-PT":"Volta a iniciar sessão no Brokestar para associar a tua conta.",
+    "ja-JP":"アカウントを連携するには、Brokestar に再度ログインしてください。",
+    "it-IT":"Accedi di nuovo a Brokestar per collegare il tuo account.",
+    "ko-KR":"계정을 연결하려면 Brokestar에 다시 로그인하세요.",
+    "pl-PL":"Zaloguj się ponownie do Brokestar, aby połączyć konto.",
+    "zh-CN":"请重新登录 Brokestar 以绑定账号。",
+    "zh-TW":"請重新登入 Brokestar 以連結帳號。",
+    "uk-UA":"Щоб прив’язати акаунт, увійди в Brokestar знову.",
+    "tr-TR":"Hesabını bağlamak için Brokestar’a yeniden giriş yap.",
+    "ar-SA":"سجّل الدخول إلى Brokestar مجددًا لربط حسابك.",
+    "nl-NL":"Log opnieuw in bij Brokestar om je account te koppelen.",
+    "hi-IN":"अपना खाता लिंक करने के लिए Brokestar में फिर से साइन इन करें।"
+  })[L.tag] || t("login_h");
   const recovery = "/v1/auth/recovery/";
   const identity = "/v1/brokestar/identity/discord/";
 
@@ -199,6 +221,7 @@
       if (live === view) success(result);
     } catch (e) {
       if (live === view) {
+        if (e.status === 401 && (kind === "link" || kind === "linkStatus")) return view.error(linkSignIn());
         const message = e.status === 429 ? "slow"
           : kind === "code" && [400, 401, 422].includes(e.status) ? "invalid"
           : kind === "telegram" && e.status === 400 ? "expired"
@@ -287,7 +310,7 @@
   window.playerDiscordLogin = onLogin => discordFlow("login", onLogin);
 
   // Avoid overlapping polls. Stop on expiry or a terminal reply.
-  function waitFor(view, until, check, handle) {
+  function waitFor(view, until, check, handle, linking = false) {
     const poll = async () => {
       if (live !== view) return;
       if (expired(until)) { view.status(""); view.error(t("expired")); return; }
@@ -300,6 +323,8 @@
         if (live !== view) return;
         view.status("");
         if (error.status === 429) return view.error(t("slow"));
+        if (linking && error.status === 401) return view.error(linkSignIn());
+        if (linking && error.status === 403) return view.error(t("denied"));
         if (error.status === 401 || error.status === 403) return view.error(t("expired"));
         view.error(t("io_down"));
       }
@@ -377,7 +402,7 @@
           if (!status.links?.[provider]?.linked) return false;
           linkStatus(provider, status.links[provider]);
           return true;
-        });
+        }, true);
       }, "link");
     });
     view.button(t("forgot_link"), window.playerRecovery, true);
@@ -394,7 +419,7 @@
         else view.button(t("link") + " · " + name, () => linkStatus(id, links[id]));
       }
       view.button(t("forgot_h"), window.playerRecovery, true);
-    });
+    }, "linkStatus");
   };
 
   window.playerSupport = function () {

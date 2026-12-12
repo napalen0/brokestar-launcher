@@ -19,6 +19,28 @@ const ACCOUNT_WORDS = {
     "uk-UA": "Перезапустити вхід", "tr-TR": "Yeniden bağlan",
     "ar-SA": "إعادة الاتصال", "nl-NL": "Opnieuw verbinden", "hi-IN": "फिर से कनेक्ट करें"
   },
+  shopRecovery: {
+    keys: "shop_failed shop_profile_failed shop_retry",
+    "en-US": "Could not load the shop|Could not load your profile|Retry",
+    "ru-RU": "Не удалось загрузить магазин|Не удалось загрузить профиль|Повторить",
+    "de-DE": "Shop konnte nicht geladen werden|Profil konnte nicht geladen werden|Erneut versuchen",
+    "fr-FR": "Impossible de charger la boutique|Impossible de charger ton profil|Réessayer",
+    "es-ES": "No se ha podido cargar la tienda|No se ha podido cargar tu perfil|Reintentar",
+    "es-MX": "No se pudo cargar la tienda|No se pudo cargar tu perfil|Reintentar",
+    "pt-BR": "Não foi possível carregar a loja|Não foi possível carregar seu perfil|Tentar novamente",
+    "pt-PT": "Não foi possível carregar a loja|Não foi possível carregar o teu perfil|Tentar novamente",
+    "ja-JP": "ショップを読み込めませんでした|プロフィールを読み込めませんでした|再試行",
+    "it-IT": "Impossibile caricare il negozio|Impossibile caricare il profilo|Riprova",
+    "ko-KR": "상점을 불러올 수 없습니다|프로필을 불러올 수 없습니다|다시 시도",
+    "pl-PL": "Nie udało się wczytać sklepu|Nie udało się wczytać profilu|Spróbuj ponownie",
+    "zh-CN": "无法加载商店|无法加载个人资料|重试",
+    "zh-TW": "無法載入商店|無法載入個人資料|重試",
+    "uk-UA": "Не вдалося завантажити магазин|Не вдалося завантажити профіль|Повторити",
+    "tr-TR": "Mağaza yüklenemedi|Profilin yüklenemedi|Tekrar dene",
+    "ar-SA": "تعذر تحميل المتجر|تعذر تحميل ملفك الشخصي|أعد المحاولة",
+    "nl-NL": "Kan de winkel niet laden|Kan je profiel niet laden|Opnieuw proberen",
+    "hi-IN": "स्टोर लोड नहीं हो सका|आपकी प्रोफ़ाइल लोड नहीं हो सकी|फिर कोशिश करें"
+  },
   testdrive: {
     keys: "testdrive_started",
     "en-US": "test drive starts in the game",
