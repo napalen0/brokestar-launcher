@@ -5,6 +5,8 @@
 <script src="lang.js"></script>
 <script src="player.js"></script>
 <script src="preview-origin.js"></script>
+<script src="shop-legacy-art.js?v=1"></script>
+<script src="vehicle-art.js?v=1"></script>
 <title>Brokestar MP — магазин</title>
 <!--
   Исходник макета магазина. Готовый shop.html собирается из него с вшитыми логотипом и шрифтами HUD:
@@ -797,20 +799,20 @@ async function startShop() {
   try {
     const [catalog, profile] = await Promise.all([BACKEND.get("/api/v1/catalog"), BACKEND.get("/api/v1/me")]);
     const api = new URLSearchParams(location.search).get("api") || "http://127.0.0.1:7790";
-    if (!catalog.media) {
-      await new Promise((resolve,reject) => {
-        const script = document.createElement("script");
-        script.src = "shop-legacy-art.js";
-        script.onload = resolve;
-        script.onerror = reject;
-        document.head.append(script);
-      });
-    }
-    const images = (group, packaged) => !catalog.media ? packaged : Object.fromEntries(Object.entries(catalog.media[group]).map(([id,path]) => {
-      if (!/^\/api\/v1\/media\/[a-z-]+\/[a-z0-9_-]+\.webp$/.test(path)) throw Error("Invalid media path");
-      return [id,new URL(path,api).href];
-    }));
+    // Both WebViews have the shipped art. A catalog manifest is not proof
+    // that the remote WebP is reachable from this WebView.
+    const images = (group, packaged) => {
+      const local = { ...packaged };
+      for (const [id, path] of Object.entries(catalog.media?.[group] || {})) {
+        if (local[id] || !/^[a-z0-9_-]+$/.test(id) || path !== "/api/v1/media/" + group + "/" + id + ".webp") continue;
+        local[id] = new URL(path, api).href;
+      }
+      return local;
+    };
     window.CAR_IMG=images("vehicles",window.CAR_IMG); window.PLATE_IMG=images("plates",window.PLATE_IMG);
+    for (const car of catalog.cars) {
+      if (!window.CAR_IMG[car.model]) window.CAR_IMG[car.model] = window.vehicleArt?.(car.model);
+    }
     window.CASE_IMG=images("case-art",window.CASE_IMG); window.SVC_IMG=images("services",window.SVC_IMG);
     const shark=images("shark-cards",window.SHARK_IMG);
     const presentation=catalog.presentation || {plate_layout:window.PLATE_META,plus_art:window.PLUS_ART,
