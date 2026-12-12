@@ -1,5 +1,5 @@
 # The installer exe: Setup.cs with the release zip inside it (resource payload.zip), the launcher's icon, and the
-# release's version. Called by release-larp.ps1 -Setup.
+# release's version. Called by release-vodka.ps1 -Setup.
 #   tools\setup\build-setup.ps1 -Zip <release zip> -Version 1.4 -Output <...-Setup.exe>
 param(
     [Parameter(Mandatory)][string]$Zip,

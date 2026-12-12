@@ -607,7 +607,7 @@ namespace Foxhound
 			using (FolderBrowserDialog folderBrowserDialog = new FolderBrowserDialog())
 			{
 				string key;
-				if (LarpInstalled) key = "larp_cache";
+				if (VodkaInstalled) key = "larp_cache";
 				else if (Darner.Chosen(store))
 				{
 					key = "darner_cache";
@@ -621,7 +621,7 @@ namespace Foxhound
 					key = (Leonida.Chosen(store) ? "leonida_cache" : "cache_dir");
 				}
 				string text;
-				if (LarpInstalled) text = Path.Combine(here, "larp-cache");
+				if (VodkaInstalled) text = Path.Combine(here, "larp-cache");
 				else if (Darner.Chosen(store))
 				{
 					text = DataLayout.Cache(store, "darner");
@@ -700,7 +700,7 @@ namespace Foxhound
 			}
 			store.Set("extra", extraBox.Text.Replace("\r", ""));
 			store.Save();
-			if (LarpInstalled || Leonida.Chosen(store) || SandBar.Chosen(store) || Darner.Chosen(store))
+			if (VodkaInstalled || Leonida.Chosen(store) || SandBar.Chosen(store) || Darner.Chosen(store))
 			{
 				string text = store.Get("game_exe", "");
 				if (text.Length == 0 || !File.Exists(text))
@@ -712,9 +712,9 @@ namespace Foxhound
 						return;
 					}
 				}
-				if (LarpInstalled)
+				if (VodkaInstalled)
 				{
-					PlayLarp(text);
+					PlayVodka(text);
 				}
 				else if (Darner.Chosen(store))
 				{
@@ -1075,7 +1075,11 @@ namespace Foxhound
 			List<string> list = new List<string>();
 			foreach (DictionaryEntry environmentVariable in processStartInfo.EnvironmentVariables)
 			{
-				if (environmentVariable.Key.ToString().StartsWith("VICTORY_", StringComparison.OrdinalIgnoreCase))
+				string key = environmentVariable.Key.ToString();
+				if (key.StartsWith("VICTORY_", StringComparison.OrdinalIgnoreCase)
+					|| (env.ContainsKey("LARP_GAME_DIR") && (key.StartsWith("LARP_", StringComparison.OrdinalIgnoreCase)
+						|| key.StartsWith("BROKESTAR_MP_", StringComparison.OrdinalIgnoreCase)
+						|| key.Equals("BROKESTAR_LARP_SETTINGS", StringComparison.OrdinalIgnoreCase))))
 				{
 					list.Add(environmentVariable.Key.ToString());
 				}
@@ -1773,14 +1777,9 @@ namespace Foxhound
 				{
 					store.Set("launcher_language", text);
 					store.Save();
-					// LARP's menu follows the launcher's language at once (the game's own at its next start).
-					if (LarpInstalled && loading == null && game == null)
-					{
-						try { Larp.Set(store, here, "language", Larp.MenuLanguage(text)); } catch (Exception) { }
-					}
 				}
 			}
-			else if (action.StartsWith("option:") && LarpInstalled)
+			else if (action.StartsWith("option:") && VodkaInstalled)
 			{
 				string[] array = action.Split(new char[] { ':' }, 3);
 				if (array.Length == 3 && loading == null && game == null)
@@ -1790,7 +1789,7 @@ namespace Foxhound
 						Larp.Set(store, here, array[1], array[2]);
 						optionNote = null;
 					}
-					catch (Exception ex) { status.Text = "LARP settings: " + ex.Message; }
+					catch (Exception ex) { status.Text = "VODKA settings: " + ex.Message; }
 				}
 			}
 			else if (action.StartsWith("option:") && ((loading == null && game == null) || Darner.Chosen(store)))
@@ -1983,10 +1982,10 @@ namespace Foxhound
 					break;
 				}
 				case "recommend":
-					if (loading == null && game == null && LarpInstalled)
+					if (loading == null && game == null && VodkaInstalled)
 					{
 						try { optionNote = Larp.Recommend(store, here, card); }
-						catch (Exception ex) { status.Text = "LARP settings: " + ex.Message; }
+						catch (Exception ex) { status.Text = "VODKA settings: " + ex.Message; }
 					}
 					else if (loading == null && game == null && (Leonida.Chosen(store) || SandBar.Chosen(store) || Darner.Chosen(store)))
 					{
@@ -2072,8 +2071,8 @@ namespace Foxhound
 			Rules.Batch batch = Rules.Batch.Open(store, card);
 			try
 			{
-				if (LarpInstalled) LarpOptions(dictionary);
-				string[] array2 = LarpInstalled ? new string[0] : (flag3 ? Leonida.Keys : GraphicsKeys);
+				if (VodkaInstalled) LarpOptions(dictionary);
+				string[] array2 = VodkaInstalled ? new string[0] : (flag3 ? Leonida.Keys : GraphicsKeys);
 				foreach (string key in array2)
 				{
 					if (flag3 && (rules.Hidden.Contains(key) || (flag2 && Array.IndexOf(SandBar.Hidden, key) >= 0)))
@@ -2141,7 +2140,7 @@ namespace Foxhound
 			string path = text;
 			bool installed = File.Exists(text);
 			string cache;
-			if (LarpInstalled) cache = LarpCache;
+			if (VodkaInstalled) cache = LarpCache;
 			else if (Darner.Chosen(store))
 			{
 				cache = Darner.CacheDir(store);
@@ -2167,7 +2166,7 @@ namespace Foxhound
 				streamline = Settings.StreamlineDir(store),
 				extra = store.Get("extra", ""),
 				controls = Controls_(),
-				larpControls = LarpInstalled ? LarpControls.State(here) : null,
+				larpControls = VodkaInstalled ? LarpControls.State(here) : null,
 				about = About(),
 				phase = phase,
 				darnerGraphics = Darner.Chosen(store),
@@ -2190,8 +2189,8 @@ namespace Foxhound
 				mp = new
 				{
 					server = store.Get("mp_server", ""),
-					available = (LarpInstalled || Leonida.Chosen(store) || Darner.Chosen(store)) && File.Exists(MpTool("brokestar-agent.exe")),
-					// The list needs only the agent; joining needs LARP (or the Darner engine) too.
+					available = (VodkaInstalled || Leonida.Chosen(store) || Darner.Chosen(store)) && File.Exists(MpTool("brokestar-agent.exe")),
+					// The list needs only the agent; joining needs VODKA (or the Darner engine) too.
 					browser = File.Exists(MpTool("brokestar-agent.exe")),
 					browsing = mpBrowsing,
 					found = mpFound,
@@ -2201,7 +2200,7 @@ namespace Foxhound
 			}));
 		}
 
-		// LARP's settings as the page's rows (Larp.cs): read from the files the game and F10 use, at every publish.
+		// VODKA's settings as the page's rows (Larp.cs): read from the files the game and F10 use, at every publish.
 		private void LarpOptions(Dictionary<string, object> rows)
 		{
 			Larp.Migrate(store, here);
@@ -2321,9 +2320,9 @@ namespace Foxhound
 			{
 				return;
 			}
-			if (!LarpInstalled && !Leonida.Chosen(store) && !Darner.Chosen(store))
+			if (!VodkaInstalled && !Leonida.Chosen(store) && !Darner.Chosen(store))
 			{
-				status.Text = "Online needs LARP: the larp folder beside the launcher is missing. Install the launcher again.";
+				status.Text = "Missing VODKA runtime (vodka/vodka.exe). Reinstall Brokestar Launcher.";
 				return;
 			}
 			if (!File.Exists(MpTool("brokestar-agent.exe")))
@@ -2782,9 +2781,9 @@ namespace Foxhound
 			bool flag2 = SandBar.Chosen(store);
 			bool darner = Darner.Chosen(store);
 			string text;
-			string larpExe = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "larp", "larp.exe");
-			bool larp = File.Exists(larpExe);
-			if (larp) text = larpExe;
+			string vodkaExe = Larp.Runtime(Path.GetDirectoryName(Application.ExecutablePath));
+			bool larp = File.Exists(vodkaExe);
+			if (larp) text = vodkaExe;
 			else if (darner)
 			{
 				text = Darner.Exe(store);
@@ -2821,7 +2820,7 @@ namespace Foxhound
 			}
 			string productVersion = Application.ProductVersion;
 			string text4;
-			if (larp) text4 = LarpBuild(text);
+			if (larp) text4 = VodkaBuild(text);
 			else if (darner)
 			{
 				text4 = DarnerBuild(text);
@@ -2838,7 +2837,7 @@ namespace Foxhound
 			string base_ = text4;
 			string engine = text2;
 			string kind;
-			if (larp) kind = "larp";
+			if (larp) kind = "vodka";
 			else if (darner)
 			{
 				kind = "darner";
@@ -2854,11 +2853,9 @@ namespace Foxhound
 			return new { launcher, base_, engine, kind };
 		}
 
-		// LARP's release (BUILD-upstream.txt beside larp.exe: "LARP v1.2.3 (...)", from 1.2.4 "LarpCity v1.2.4 - Windows
-		// NVIDIA (FULL)") with Brokestar's client in it.
-		private static string LarpBuild(string exe)
+		private static string VodkaBuild(string exe)
 		{
-			string version = "LARP";
+			string version = "VODKA";
 			try
 			{
 				string f = Path.Combine(Path.GetDirectoryName(exe), "BUILD-upstream.txt");
@@ -2874,11 +2871,7 @@ namespace Foxhound
 			catch (Exception)
 			{
 			}
-			// Shown as Brokestar's (2026-12-10, the user): "LarpCity v1.3.1-rc.3" reads "Brokestar v1.3.1-rc.3". LARP's
-			// licence and readme stay beside larp.exe (LICENSE, README-larp.txt).
-			if (version.StartsWith("LarpCity", StringComparison.OrdinalIgnoreCase)) version = "Brokestar" + version.Substring(8);
-			else if (version.StartsWith("LARP", StringComparison.OrdinalIgnoreCase)) version = "Brokestar" + version.Substring(4);
-			return version;
+			return "Brokestar · " + version;
 		}
 
 		// What darner.exe says it is: darner-build.txt beside it (written by the release script), else the name.
@@ -3388,42 +3381,30 @@ namespace Foxhound
 			StartEngine(engineName, text2, text, env, flag, darner);
 		}
 
-		private bool LarpInstalled { get { return Directory.Exists(Path.Combine(here, "larp")); } }
+		private bool VodkaInstalled { get { return File.Exists(Larp.Runtime(here)); } }
 		private string LarpCache { get { string path = store.Get("larp_cache", ""); return path.Length > 0 ? path : Path.Combine(here, "larp-cache"); } }
 
-		private void PlayLarp(string exe)
+		private void PlayVodka(string exe)
 		{
-			string bin = Path.Combine(here, "larp");
-			string runtime = Path.Combine(bin, "larp.exe");
-			if (!File.Exists(runtime)) { BackToLauncher("LARP is missing: " + runtime); return; }
+			string runtime = Larp.Runtime(here);
+			if (!File.Exists(runtime)) { BackToLauncher("VODKA is missing: " + runtime); return; }
 			try
 			{
-				string profile = Path.Combine(here, "larp-data");
-				string cache = LarpCache;
-				Directory.CreateDirectory(profile);
-				Directory.CreateDirectory(cache);
-				var env = new Dictionary<string, string> {
-					{ "LARP_DATA_DIR", profile }, { "LARP_CACHE_DIR", cache },
-					{ "LARP_DLSS_PATH", Path.Combine(bin, "dlss") }, { "LARP_FSR_PATH", Path.Combine(bin, "fsr") }
-				};
-				if (Directory.Exists(Path.Combine(bin, "dittosr"))) env["LARP_DITTOSR_PATH"] = Path.Combine(bin, "dittosr");
-				// The console, the frame-rate cap and the rest come from LARP's own files (Larp.cs), as F10 left them:
-				// nothing here fixes them (a command line's --console or LARP_FRAME_RATE would lock F10's rows).
 				Larp.Migrate(store, here);
-				Larp.AddEnvironment(store, here, env);
+				var env = Larp.EnvironmentFor(store, here, exe, LarpCache);
+				// Keep the existing multiplayer profile across engine upgrades.
 				AddEngineMultiplayer(env, "LARP_DATA_DIR", "larp");
 				if (mpServer != null)
 				{
 					// Online reads and writes the story's own settings file (2026-12-06): one set of settings for both,
 					// changed in either (F10). The online profile's own copy was made once and then drifted apart.
 					Directory.CreateDirectory(env["LARP_DATA_DIR"]);
-					Directory.CreateDirectory(Path.Combine(profile, "7952987A"));
-					env["BROKESTAR_LARP_SETTINGS"] = Path.Combine(profile, "7952987A", "settings.ini");
-					Larp.MirrorMenu(here, env["LARP_DATA_DIR"]);
+					Directory.CreateDirectory(Path.GetDirectoryName(Larp.SettingsFile(here)));
+					env["BROKESTAR_LARP_SETTINGS"] = Larp.SettingsFile(here);
 				}
-				StartEngine("LARP", runtime, Larp.Arguments(store, exe), env, null, false);
+				StartEngine("VODKA", runtime, Larp.Arguments(store, here, exe), env, null, false);
 			}
-			catch (Exception e) { BackToLauncher("LARP: " + e.Message); }
+			catch (Exception e) { BackToLauncher("VODKA: " + e.Message); }
 		}
 
 		private void StartEngine(string engineName, string text2, string text, Dictionary<string, string> env, string flag, bool darner)

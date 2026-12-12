@@ -1,5 +1,5 @@
 "use strict";
-// LARP's mouse and keyboard (LarpControls.cs): the controls.ini the game's F10 -> Controls edits, by action.
+// VODKA's mouse and keyboard (LarpControls.cs): the bindings.ini the game's F10 -> Controls edits, by action.
 let larpListening=null, larpStamp="";
 const larpGroups=["foot","vehicle","menus","flight"];
 const larpMouseVk={0:1,2:2,1:4,3:5,4:6};
@@ -98,7 +98,7 @@ function renderLarpControls(){
     box.append(larpSwitch(lp("k_enabled"),o.enabled==="1",on=>larpSend("set","enabled",on?1:0)));
     box.append(larpSlider(lp("k_sensitivity"),o.sensitivity,0.1,5,0.05,v=>larpSend("set","sensitivity",v)));
     box.append(larpSlider(lp("k_ads_sensitivity"),o.ads_sensitivity,0.1,2,0.05,v=>larpSend("set","ads_sensitivity",v)));
-    for(const k of ["invert_y","wheel_invert","lmb_melee"]) box.append(larpSwitch(lp("k_"+k),o[k]==="1",on=>larpSend("set",k,on?1:0)));
+    for(const k of ["invert_y"]) box.append(larpSwitch(lp("k_"+k),o[k]==="1",on=>larpSend("set",k,on?1:0)));
 
     larpGroup(box,"cg_driving");
     box.append(larpSwitch(lp("k_keyboard_driving"),o.keyboard_driving==="1",on=>larpSend("set","keyboard_driving",on?1:0)));

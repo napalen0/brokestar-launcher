@@ -5,108 +5,84 @@ using System.IO;
 
 namespace Foxhound
 {
-	// LARP's mouse and keyboard: the controls.ini F10 -> Controls edits (crates/larp-hle/src/modules/gameinput/mouse.rs),
-	// by the same rules: a binding edited makes the profile Custom; Modern takes every binding out of the file (the
-	// built-in defaults), Classic writes its whole preset; key names as LARP writes them (vk_name).
+	// VODKA's bindings.ini is a full layout, not a series of overrides:
+	// a single assignment can disable every unspecified pad button. Create
+	// the complete file once, then edit it in place with F10.
 	internal static class LarpControls
 	{
 		private sealed class Control
 		{
-			public string Key;
-			public string Group;
-			public string Default;
-			public string[] Aliases;
+			public readonly string Key, Group, Bind, Default, Classic;
+			public readonly string[] Aliases;
 
-			public Control(string key, string group, string otherwise, params string[] aliases)
+			public Control(string key, string group, string bind, string standard, string classic, params string[] aliases)
 			{
 				Key = key;
 				Group = group;
-				Default = otherwise;
+				Bind = bind;
+				Default = standard;
+				Classic = classic ?? standard;
 				Aliases = aliases;
 			}
 		}
 
-		// LARP's CONTROLS (its order inside each group), with their default keys and old names.
+		// Page ID, group, VODKA key, Modern, Classic. Keep G free for the
+		// online shop: N is the horn, Num2 is gear, M is handled by MP.
 		private static readonly Control[] Controls = new Control[]
 		{
-			new Control("move_up", "foot", "W", "moveup"),
-			new Control("move_down", "foot", "S", "movedown"),
-			new Control("move_left", "foot", "A", "moveleft"),
-			new Control("move_right", "foot", "D", "moveright"),
-			new Control("sprint", "foot", "Shift", "a"),
-			new Control("jump", "foot", "Space", "x"),
-			new Control("reload", "foot", "R", "b"),
-			new Control("enter_vehicle", "foot", "F", "y"),
-			new Control("interact", "foot", "E"),
-			new Control("weapon_wheel", "foot", "Tab", "lb"),
-			new Control("cover", "foot", "Q", "rb"),
-			new Control("crouch", "foot", "Ctrl", "ls"),
-			new Control("look_behind", "foot", "C", "rs"),
-			new Control("focus", "foot", "CapsLock"),
-			new Control("shoot_key", "foot", "X", "rt"),
-			new Control("aim_key", "foot", "Z", "lt"),
-			new Control("walk", "foot", "none"),
-			new Control("handbrake", "vehicle", "Space"),
-			new Control("horn", "vehicle", "none"),
-			new Control("radio_wheel", "vehicle", "none"),
-			new Control("headlights", "vehicle", "none"),
-			new Control("menu", "menus", "Esc", "start"),
-			new Control("view", "menus", "V", "back", "select"),
-			new Control("dpad_up", "menus", "Up", "dpadup"),
-			new Control("dpad_down", "menus", "Down", "dpaddown"),
-			new Control("dpad_left", "menus", "Left", "dpadleft"),
-			new Control("dpad_right", "menus", "Right", "dpadright"),
-			new Control("right_stick_mouse", "menus", "Alt", "rightstickmouse"),
-			new Control("left_stick_drag", "menus", "none"),
-			new Control("right_stick_drag", "menus", "none"),
-			new Control("flight_throttle_up", "flight", "none"),
-			new Control("flight_throttle_down", "flight", "none"),
-			new Control("flight_yaw_left", "flight", "none"),
-			new Control("flight_yaw_right", "flight", "none"),
-			new Control("flight_pitch_down", "flight", "none"),
-			new Control("flight_pitch_up", "flight", "none"),
-			new Control("flight_roll_left", "flight", "none"),
-			new Control("flight_roll_right", "flight", "none"),
-			new Control("flight_fire", "flight", "none"),
-			new Control("flight_gear", "flight", "none")
+			new Control("move_up", "foot", "MoveUp", "W", null),
+			new Control("move_down", "foot", "MoveDown", "S", null),
+			new Control("move_left", "foot", "MoveLeft", "A", null),
+			new Control("move_right", "foot", "MoveRight", "D", null),
+			new Control("sprint", "foot", "A", "Shift, Enter", "Space, Enter"),
+			new Control("jump", "foot", "X", "Space, X", "Mouse3, B"),
+			new Control("reload", "foot", "B", "R, Backspace", "Ctrl, Backspace"),
+			new Control("enter_vehicle", "foot", "Y", "F", "F, E"),
+			new Control("weapon_wheel", "foot", "LB", "Tab", null),
+			new Control("cover", "foot", "RB", "Q, Mouse5", "Q"),
+			new Control("crouch", "foot", "LS", "Ctrl", "Shift"),
+			new Control("look_behind", "foot", "RS", "C, Mouse3", "C"),
+			new Control("focus", "foot", "Focus", "CapsLock, Mouse4", "CapsLock"),
+			new Control("shoot_key", "foot", "RT", "Mouse1", "Mouse1, X"),
+			new Control("aim_key", "foot", "LT", "Mouse2", "Mouse2, Z"),
+			new Control("handbrake", "vehicle", "Handbrake", "Space", null),
+			new Control("horn", "vehicle", "Horn", "N", null),
+			new Control("headlights", "vehicle", "Headlights", "H", null),
+			new Control("menu", "menus", "Menu", "Esc", null),
+			new Control("view", "menus", "View", "V", "V, M"),
+			new Control("dpad_up", "menus", "DpadUp", "Up", "Up, T"),
+			new Control("dpad_down", "menus", "DpadDown", "Down", null),
+			new Control("dpad_left", "menus", "DpadLeft", "Left", null),
+			new Control("dpad_right", "menus", "DpadRight", "E, Right", "Right"),
+			new Control("right_stick_mouse", "menus", "RightStickMouse", "Alt", null, "right_stick_mouse"),
+			new Control("flight_yaw_left", "flight", "AircraftYawLeft", "Q", null, "aircraft_yaw_left", "YawLeft"),
+			new Control("flight_yaw_right", "flight", "AircraftYawRight", "E", null, "aircraft_yaw_right", "YawRight"),
+			new Control("flight_pitch_down", "flight", "AircraftPitchForward", "Shift", "Num8"),
+			new Control("flight_pitch_up", "flight", "AircraftPitchBack", "Ctrl", "Num5"),
+			new Control("flight_gear", "flight", "AircraftGear", "Num2", null, "aircraft_gear", "LandingGear"),
+			// Other VODKA defaults still belong to a complete preset.
+			new Control(null, null, "Sprint", "none", null),
+			new Control(null, null, "QuickThrow", "G", null, "quick_throw"),
+			new Control(null, null, "SwitchShoulder", "X", null, "switch_shoulder"),
+			new Control(null, null, "Dive", "Ctrl", null),
+			new Control(null, null, "VehicleAim", "Mouse2", null, "vehicle_aim"),
+			new Control(null, null, "LookUp", "I", null),
+			new Control(null, null, "LookDown", "K", null),
+			new Control(null, null, "LookLeft", "J", null),
+			new Control(null, null, "LookRight", "L", null)
 		};
 
-		// LARP's CLASSIC_PRESET.
-		private static readonly string[][] Classic = new string[][]
-		{
-			new string[] { "move_up", "W" }, new string[] { "move_down", "S" }, new string[] { "move_left", "A" }, new string[] { "move_right", "D" },
-			new string[] { "walk", "G" }, new string[] { "sprint", "SPACE" }, new string[] { "jump", "MOUSE3, B" }, new string[] { "crouch", "SHIFT" },
-			new string[] { "reload", "CTRL" }, new string[] { "enter_vehicle", "F, E" }, new string[] { "interact", "none" },
-			new string[] { "weapon_wheel", "TAB" }, new string[] { "cover", "Q" }, new string[] { "look_behind", "C" },
-			new string[] { "focus", "CAPSLOCK" }, new string[] { "confirm", "ENTER" }, new string[] { "cancel", "BACKSPACE" },
-			new string[] { "view", "V, M" }, new string[] { "menu", "ESC" }, new string[] { "pause", "P" }, new string[] { "map", "none" },
-			new string[] { "dpad_up", "UP, T" }, new string[] { "dpad_down", "DOWN" }, new string[] { "dpad_left", "LEFT" },
-			new string[] { "dpad_right", "RIGHT" }, new string[] { "aim_key", "Z" }, new string[] { "shoot_key", "X" },
-			new string[] { "handbrake", "SPACE" }, new string[] { "right_stick_mouse", "ALT" }, new string[] { "horn", "G" },
-			new string[] { "radio_wheel", "Q" }, new string[] { "headlights", "H" }, new string[] { "left_stick_drag", "MOUSE4" },
-			new string[] { "right_stick_drag", "MOUSE5" }, new string[] { "flight_throttle_up", "NUMADD" },
-			new string[] { "flight_throttle_down", "NUMSUBTRACT" }, new string[] { "flight_yaw_left", "Q, NUM7" },
-			new string[] { "flight_yaw_right", "E, NUM9" }, new string[] { "flight_pitch_down", "W, NUM8" },
-			new string[] { "flight_pitch_up", "S, NUM5" }, new string[] { "flight_roll_left", "A, NUM4" },
-			new string[] { "flight_roll_right", "D, NUM6" }, new string[] { "flight_fire", "SPACE, NUM0" }, new string[] { "flight_gear", "G" }
-		};
-
-		// Keys a Classic file written before these were added still lacks (LARP's PRESET_ADDITIONS).
-		private static readonly string[] ClassicAdditions = new string[]
-		{
-			"left_stick_drag", "right_stick_drag", "flight_throttle_up", "flight_throttle_down", "flight_yaw_left", "flight_yaw_right",
-			"flight_pitch_down", "flight_pitch_up", "flight_roll_left", "flight_roll_right", "flight_fire", "flight_gear"
-		};
-
-		// The options of the file (not bindings), as the page shows them, with their defaults.
+		// The page's sensitivities are multipliers. VODKA uses distinct
+		// absolute values for the virtual stick and native mouse look.
 		private static readonly string[][] Options = new string[][]
 		{
-			new string[] { "enabled", "1" }, new string[] { "sensitivity", "1" }, new string[] { "ads_sensitivity", "1" },
-			new string[] { "invert_y", "0" }, new string[] { "wheel_invert", "0" }, new string[] { "lmb_melee", "0" },
-			new string[] { "keyboard_driving", "0" }, new string[] { "vehicle_auto_center", "1" }
+			new string[] { "enabled", "Enabled", "1" },
+			new string[] { "sensitivity", "Sensitivity", "1", "0.135" },
+			new string[] { "ads_sensitivity", "AimSensitivity", "1", "0.0015" },
+			new string[] { "invert_y", "InvertY", "0" },
+			new string[] { "keyboard_driving", "KeyboardDriving", "1" },
+			new string[] { "vehicle_auto_center", "VehicleAutoCenter", "auto" }
 		};
-
-		// The menu's own file's input rows (menu_style.ini).
 		private static readonly string[][] MenuRows = new string[][]
 		{
 			new string[] { "controls", "auto", "auto", "mnk", "pad" },
@@ -114,217 +90,180 @@ namespace Foxhound
 			new string[] { "ds_triggers", "auto", "auto", "1", "0" }
 		};
 
-		private static string PresetValue(string key)
+		private static string ReadOption(Dictionary<string, string> entries, string[] option, bool legacy)
 		{
-			foreach (string[] p in Classic)
-			{
-				if (p[0] == key) return p[1];
-			}
-			return null;
+			string value;
+			if (!entries.TryGetValue(legacy ? option[0] : option[1], out value)
+				&& !entries.TryGetValue(option[0], out value)
+				&& (option[0] != (legacy ? "sensitivity" : "ads_sensitivity")
+					|| !entries.TryGetValue(legacy ? "mouse_sensitivity" : "MouseSensitivity", out value))) return option[2];
+			return OptionValue(option, value, !legacy, false);
 		}
 
-		private static List<string> BindingKeys()
+		private static string OptionValue(string[] option, string value, bool fromFile, bool toFile)
 		{
-			List<string> names = new List<string>();
-			foreach (Control c in Controls)
+			if (option.Length == 4)
 			{
-				names.Add(c.Key);
-				names.AddRange(c.Aliases);
+				double n;
+				double scale = double.Parse(option[3], CultureInfo.InvariantCulture);
+				if (!double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out n)
+					|| double.IsNaN(n) || double.IsInfinity(n) || n <= 0) n = fromFile ? scale : 1;
+				if (fromFile) n /= scale;
+				n = Math.Max(0.1, Math.Min(option[0] == "sensitivity" ? 5 : 2, n));
+				return (toFile ? n * scale : n).ToString("0.#######", CultureInfo.InvariantCulture);
 			}
-			names.AddRange(new string[] { "melee", "confirm", "cancel", "pause", "map" });
-			return names;
+			value = value.ToLowerInvariant();
+			if (option[0] == "vehicle_auto_center" && value == "auto") return value;
+			return value == "1" || value == "on" || value == "true" || value == "yes" ? "1" : "0";
 		}
 
-		private static string Profile(Dictionary<string, string> e)
+		private static string KeyName(int vk)
 		{
-			string p;
-			if (e.TryGetValue("profile", out p))
-			{
-				p = p.Trim().ToLowerInvariant();
-				if (p == "modern" || p == "classic" || p == "custom") return p;
-			}
-			// No profile line: Modern while no binding is in the file, else Custom (LARP compares the bindings).
-			foreach (string k in BindingKeys())
-			{
-				if (e.ContainsKey(k)) return "custom";
-			}
-			return "modern";
+			// VODKA accepts virtual key codes, but not the old NumAdd etc.
+			return vk >= 0x6A && vk <= 0x6F ? "0x" + vk.ToString("X2") : VkName(vk);
 		}
 
-		// A binding as LARP reads it: its key names joined by ", ", "" unbound.
-		private static string Binding(Dictionary<string, string> e, string profile, Control c)
+		private static string Keys(string raw, string fallback)
 		{
-			string raw = null;
-			if (!e.TryGetValue(c.Key, out raw))
-			{
-				foreach (string a in c.Aliases)
-				{
-					if (e.TryGetValue(a, out raw)) break;
-				}
-			}
-			if (raw == null && profile == "classic" && Array.IndexOf(ClassicAdditions, c.Key) >= 0) raw = PresetValue(c.Key);
-			if (raw == null) raw = c.Default;
-			string t = raw.Trim();
-			if (t.Length == 0 || t.Equals("none", StringComparison.OrdinalIgnoreCase) || t.Equals("unbound", StringComparison.OrdinalIgnoreCase)) return "";
-			List<string> names = new List<string>();
-			foreach (string part in t.Split(','))
+			if (string.IsNullOrEmpty(raw)) return fallback;
+			raw = raw.Trim().ToLowerInvariant();
+			if (raw == "none" || raw == "off" || raw == "unbound") return "none";
+			var names = new List<string>();
+			foreach (string part in raw.Split(','))
 			{
 				int vk = ParseVk(part.Trim());
-				if (vk >= 0) names.Add(VkName(vk));
+				if (vk > 0 && vk < 255) names.Add(KeyName(vk));
 			}
-			if (names.Count == 0) return c.Default == "none" ? "" : c.Default;
-			return string.Join(", ", names.ToArray());
+			return names.Count == 0 ? fallback : string.Join(", ", names.ToArray());
+		}
+
+		private static string LegacyKeys(Control c, Dictionary<string, string> old, bool classic)
+		{
+			string keys = classic ? c.Classic : c.Default;
+			string raw;
+			if (c.Key == null || !old.TryGetValue(c.Key, out raw)) return keys;
+			string mapped = Keys(raw, keys);
+			// The legacy triggers were extra keys, separate from mouse aim/fire.
+			if (c.Bind == "RT" || c.Bind == "LT")
+				return mapped == "none" || mapped == c.Default ? c.Default : c.Default + ", " + mapped;
+			if (mapped == "none") return mapped;
+			if (c.Bind == "A") return mapped + ", Enter";
+			if (c.Bind == "B") return mapped + ", Backspace";
+			return mapped;
+		}
+
+		private static string NewBindings(Dictionary<string, string> old, string prompts)
+		{
+			string profile;
+			bool classic = old.TryGetValue("profile", out profile) && profile == "classic";
+			string text = "# Brokestar / VODKA - F10 -> Controls\r\nNativeAim = 1\r\nMenuMouse = 1\r\n" +
+				"NativeActions = 1\r\nWheelWeaponSwitch = 1\r\nSprintMode = tap\r\nPrompts = " + prompts + "\r\n";
+			foreach (string[] option in Options)
+				text += option[1] + " = " + OptionValue(option, ReadOption(old, option, true), false, true) + "\r\n";
+			foreach (Control c in Controls) text += c.Bind + " = " + LegacyKeys(c, old, classic) + "\r\n";
+			return text;
+		}
+
+		public static void EnsureBindings(string here)
+		{
+			string path = Larp.ControlsFile(here);
+			if (File.Exists(path)) return;
+			var old = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+			foreach (string file in new string[] { Path.Combine(Larp.DataDir(here), "controls.ini"),
+				Path.Combine(here, "larp", "controls.ini"), Path.Combine(here, "controls.ini") })
+			{
+				if (!File.Exists(file)) continue;
+				old = Larp.Entries(Larp.Read(file));
+				break;
+			}
+			string prompts;
+			if (!Larp.MenuValues(Larp.MenuFile(here)).TryGetValue("prompts", out prompts)
+				|| Array.IndexOf(MenuRows[1], prompts, 2) < 0) prompts = "auto";
+			Larp.Write(path, NewBindings(old, prompts));
 		}
 
 		public static object State(string here)
 		{
 			Dictionary<string, string> e = Larp.Entries(Larp.Read(Larp.ControlsFile(here)));
-			string profile = Profile(e);
-			Dictionary<string, string> options = new Dictionary<string, string>();
-			foreach (string[] o in Options)
-			{
-				string v;
-				if (!e.TryGetValue(o[0], out v) && o[0] == "sensitivity") e.TryGetValue("mouse_sensitivity", out v);
-				options[o[0]] = Normal(o[0], v ?? o[1], o[1]);
-			}
+			var options = new Dictionary<string, string>();
+			foreach (string[] o in Options) options[o[0]] = ReadOption(e, o, false);
 			SortedDictionary<string, string> menuFile = Larp.MenuValues(Larp.MenuFile(here));
-			Dictionary<string, object> menu = new Dictionary<string, object>();
+			var menu = new Dictionary<string, object>();
 			foreach (string[] m in MenuRows)
 			{
 				string v;
-				if (!menuFile.TryGetValue(m[0], out v) || Array.IndexOf(m, v, 2) < 0) v = m[1];
+				if (!(m[0] == "prompts" ? e.TryGetValue("Prompts", out v) : menuFile.TryGetValue(m[0], out v))
+					|| Array.IndexOf(m, v, 2) < 0) v = m[1];
 				string[] values = new string[m.Length - 2];
 				Array.Copy(m, 2, values, 0, values.Length);
 				menu[m[0]] = new { current = v, values = values };
 			}
-			List<object> binds = new List<object>();
+			var binds = new List<object>();
+			bool modern = true, classic = true;
 			foreach (Control c in Controls)
 			{
-				binds.Add(new { key = c.Key, group = c.Group, keys = Binding(e, profile, c), standard = Binding(new Dictionary<string, string>(), "modern", c) });
+				if (c.Key == null) continue;
+				string raw;
+				if (!e.TryGetValue(c.Bind, out raw))
+					foreach (string alias in c.Aliases) if (e.TryGetValue(alias, out raw)) break;
+				string keys = Keys(raw, e.Count == 0 ? c.Default : "none");
+				modern &= keys == c.Default;
+				classic &= keys == c.Classic;
+				binds.Add(new { key = c.Key, group = c.Group, keys = keys == "none" ? "" : keys, standard = c.Default });
 			}
-			return new { profile = profile, options = options, menu = menu, binds = binds, file = Larp.ControlsFile(here) };
+			return new { profile = modern ? "modern" : classic ? "classic" : "custom", options = options, menu = menu, binds = binds, file = Larp.ControlsFile(here) };
 		}
 
-		private static bool On(string v)
-		{
-			v = v.Trim().ToLowerInvariant();
-			return v == "1" || v == "true" || v == "on";
-		}
-
-		private static string Normal(string key, string v, string otherwise)
-		{
-			double d;
-			switch (key)
-			{
-			case "sensitivity":
-				return double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out d) && d >= 0.01 ? Num(Math.Min(10.0, d)) : otherwise;
-			case "ads_sensitivity":
-				return double.TryParse(v, NumberStyles.Float, CultureInfo.InvariantCulture, out d) ? Num(Math.Max(0.1, Math.Min(2.0, d))) : otherwise;
-			case "vehicle_auto_center":
-				v = v.Trim().ToLowerInvariant();
-				if (v == "auto") return "auto";
-				if (v == "0" || v == "off" || v == "false") return "0";
-				return "1";
-			case "enabled":
-				return (v.Trim() == "0" || v.Trim().ToLowerInvariant() == "false" || v.Trim().ToLowerInvariant() == "off") ? "0" : "1";
-			default:
-				return On(v) ? "1" : "0";
-			}
-		}
-
-		private static string Num(double d)
-		{
-			return d.ToString("0.00", CultureInfo.InvariantCulture);
-		}
-
-		private static Control Find(string key)
-		{
-			foreach (Control c in Controls)
-			{
-				if (c.Key == key) return c;
-			}
-			return null;
-		}
-
-		// "ctl:larp:<verb>:<argument>:<value>" from the page.
+		// "ctl:larp:<verb>:<argument>:<value>" is the existing WebView bridge.
 		public static void Handle(string here, string[] parts)
 		{
 			if (parts.Length < 3) return;
+			EnsureBindings(here);
 			string path = Larp.ControlsFile(here);
 			string text = Larp.Read(path);
-			if (text.Trim().Length == 0) text = "# Mouse & Keyboard controls for larp (editable live via F10 -> Controls)\r\n";
+			if (text.Trim().Length == 0) throw new IOException("Cannot read " + path);
 			string verb = parts[2];
 			string arg = parts.Length > 3 ? parts[3] : "";
 			string value = parts.Length > 4 ? parts[4] : "";
-			if (verb == "bind")
+			if (verb == "bind" || verb == "clear" || verb == "standard")
 			{
-				Control c = Find(arg);
-				int vk;
-				if (c == null || !int.TryParse(value, out vk) || vk <= 0 || vk > 0xFE) return;
-				text = Larp.Upsert(text, null, c.Key, c.Aliases, VkName(Normalize(vk)));
-				text = Larp.Upsert(text, null, "profile", null, "custom");
-			}
-			else if (verb == "clear")
-			{
-				Control c = Find(arg);
+				Control c = Array.Find(Controls, row => row.Key == arg);
 				if (c == null) return;
-				text = Larp.Upsert(text, null, c.Key, c.Aliases, "none");
-				text = Larp.Upsert(text, null, "profile", null, "custom");
-			}
-			else if (verb == "standard")
-			{
-				// One binding back to its default: its line taken out (Modern), or the preset's (Classic, Custom).
-				Control c = Find(arg);
-				if (c == null) return;
-				text = Larp.Upsert(text, null, c.Key, c.Aliases, null);
-				text = Larp.Upsert(text, null, "profile", null, "custom");
+				string binding = verb == "clear" ? "none" : c.Default;
+				if (verb == "bind")
+				{
+					int vk;
+					if (!int.TryParse(value, out vk) || vk <= 0 || vk > 0xFE) return;
+					binding = KeyName(Normalize(vk));
+				}
+				text = Larp.Upsert(text, null, c.Bind, c.Aliases, binding);
 			}
 			else if (verb == "profile")
 			{
-				if (arg != "modern" && arg != "classic" && arg != "custom") return;
-				if (arg != "custom")
-				{
-					foreach (string k in BindingKeys()) text = Larp.Upsert(text, null, k, null, null);
-					if (arg == "classic")
-					{
-						foreach (string[] p in Classic) text = Larp.Upsert(text, null, p[0], null, p[1]);
-					}
-				}
-				text = Larp.Upsert(text, null, "profile", null, arg);
+				if (arg != "modern" && arg != "classic") return;
+				foreach (Control c in Controls)
+					text = Larp.Upsert(text, null, c.Bind, c.Aliases, arg == "modern" ? c.Default : c.Classic);
 			}
 			else if (verb == "set")
 			{
-				string otherwise = null;
-				foreach (string[] o in Options)
-				{
-					if (o[0] == arg) otherwise = o[1];
-				}
-				if (otherwise == null) return;
-				string[] aliases = arg == "sensitivity" ? new string[] { "mouse_sensitivity" } : null;
-				text = Larp.Upsert(text, null, arg, aliases, Normal(arg, value, otherwise));
+				string[] option = Array.Find(Options, o => o[0] == arg);
+				if (option == null) return;
+				string[] aliases = new string[] { arg, arg == "ads_sensitivity" ? "MouseSensitivity" : arg };
+				text = Larp.Upsert(text, null, option[1], aliases, OptionValue(option, value, false, true));
 			}
 			else if (verb == "menu")
 			{
-				foreach (string[] m in MenuRows)
-				{
-					if (m[0] == arg && Array.IndexOf(m, value, 2) >= 0)
-					{
-						Larp.SetMenu(Larp.MenuFile(here), arg, value);
-					}
-				}
-				return;
+				string[] row = Array.Find(MenuRows, m => m[0] == arg);
+				if (row == null || Array.IndexOf(row, value, 2) < 0) return;
+				if (arg == "prompts") text = Larp.Upsert(text, null, "Prompts", null, value);
+				else { Larp.SetMenu(Larp.MenuFile(here), arg, value); return; }
 			}
 			else if (verb == "reset")
 			{
-				foreach (string k in BindingKeys()) text = Larp.Upsert(text, null, k, null, null);
-				foreach (string[] o in Options) text = Larp.Upsert(text, null, o[0], o[0] == "sensitivity" ? new string[] { "mouse_sensitivity" } : null, null);
-				text = Larp.Upsert(text, null, "profile", null, "modern");
+				text = NewBindings(new Dictionary<string, string>(), "auto");
 				foreach (string[] m in MenuRows) Larp.SetMenu(Larp.MenuFile(here), m[0], null);
 			}
-			else
-			{
-				return;
-			}
+			else return;
 			Larp.Write(path, text);
 		}
 
@@ -363,6 +302,8 @@ namespace Foxhound
 			}
 			switch (s)
 			{
+			case "WHEELUP": return 0x0E;
+			case "WHEELDOWN": return 0x0F;
 			case "MOUSE1": case "LMB": case "LEFTMOUSE": return 0x01;
 			case "MOUSE2": case "RMB": case "RIGHTMOUSE": return 0x02;
 			case "MOUSE3": case "MMB": return 0x04;
@@ -421,6 +362,8 @@ namespace Foxhound
 			if (vk >= 0x60 && vk <= 0x69) return "Num" + (vk - 0x60);
 			switch (vk)
 			{
+			case 0x0E: return "WheelUp";
+			case 0x0F: return "WheelDown";
 			case 0x01: return "Mouse1";
 			case 0x02: return "Mouse2";
 			case 0x04: return "Mouse3";

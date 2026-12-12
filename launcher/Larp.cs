@@ -7,14 +7,10 @@ using System.Windows.Forms;
 
 namespace Foxhound
 {
-	// LARP's own settings, read and written where the game reads them, so the launcher and the menu over the game (F10)
-	// always show the same thing (2026-12-07):
-	//   <larp-data>\7952987A\settings.ini, section [picture]: the picture options (LARP's larp-game settings table);
-	//   <larp-data>\7952987A\menu_style.ini: the menu's start options (console, window, budgets, MFG Unlocker...),
-	//     read by `larp run` before the title starts;
-	//   <larp-data>\controls.ini (LARP_CONTROLS_INI): mouse and keyboard, the same keys F10 -> Controls writes;
-	//   the launcher's own store (larp.*): what LARP takes from the environment only (HDR, intro, pipelines).
-	// Online reads the story's settings.ini (BROKESTAR_LARP_SETTINGS) and its menu_style.ini is copied over at start.
+	// VODKA 0.7 keeps LARP_* as its public CLI contract. Keep Brokestar's
+	// existing data/cache locations and store keys through launcher updates.
+	// settings.ini and bindings.ini are shared with F10. menu_style.ini
+	// supplies startup options translated to VODKA arguments and variables.
 	internal static class Larp
 	{
 		public const string Title = "7952987A";
@@ -63,52 +59,47 @@ namespace Foxhound
 			return l.ToArray();
 		}
 
-		// In the page's order. Values as LARP keeps them; "default" leaves the title's own (picture options).
+		// In the page's order. Values as VODKA keeps them; "default" leaves the title's own (picture options).
 		public static readonly Def[] Defs = new Def[]
 		{
 			D("console", Where.Menu, "console", "cards", "series-x", "series-s", "series-x"),
 
-			D("resolution", Where.Picture, "display", "list", "default", Picture("3840x2160", "5120x1440", "3440x1440", "2560x1440", "1920x1080", "1664x936", "1280x720")),
-			D("display_mode", Where.Menu, "display", "list", "windowed", "windowed", "borderless"),
-			D("stretch", Where.Menu, "display", "toggle", "0", "0", "1"),
-			D("frame_rate", Where.Picture, "display", "list", "default", Picture("30", "40", "60")),
+			D("resolution", Where.Picture, "display", "list", "default", Picture("3840x2400", "3840x2160", "3440x1440", "2560x1600", "2560x1440", "1920x1200", "1920x1080", "1680x1050", "1664x936", "1280x800", "1280x720")),
+			D("display_mode", Where.Picture, "display", "list", "borderless", "windowed", "borderless"),
+			D("frame_rate", Where.Picture, "display", "list", "default", Picture("20", "30", "40", "60")),
 			D("sync_interval", Where.Picture, "display", "list", "default", Picture("1", "2", "3", "4")),
 			D("no_tearing", Where.Launcher, "display", "toggle", "off", "off", "on"),
-			D("hdr", Where.Launcher, "display", "toggle", "off", "off", "on"),
+			D("hdr", Where.Picture, "display", "toggle", "off", "off", "on"),
 			D("hdr_paper_white", Where.Launcher, "display", "list", "150", "80", "100", "150", "200", "250", "300", "400", "500"),
 
-			D("upscaler", Where.Picture, "upscaling", "list", "default", Picture("off", "dlss", "fsr", "dittosr")),
+			D("upscaler", Where.Picture, "upscaling", "list", "default", Picture("off", "dlss", "fsr", "xess")),
 			D("upscaler_mode", Where.Picture, "upscaling", "list", "default", Picture("native", "ultra quality", "quality", "balanced", "performance", "ultra performance")),
 			D("upscaler_sharpening", Where.Picture, "upscaling", "slider", "default", Picture("off", "0.1", "0.2", "0.3", "0.4", "0.5", "0.6", "0.7", "0.8", "0.9", "1")),
 			D("scaling_mode", Where.Picture, "upscaling", "list", "default", Picture("1/1", "1/2", "2/3", "3/4", "4/5", "5/6", "7/8", "9/10", "11/12", "14/15", "29/30")),
 			D("taa", Where.Picture, "upscaling", "list", "default", Picture("0", "1", "2")),
 
-			D("frame_generation", Where.Picture, "framegen", "list", "default", Picture("off", "2x", "3x", "4x", "5x", "6x")),
-			D("frame_generator", Where.Picture, "framegen", "list", "default", Picture("dlss", "fsr", "mvfg", "ditto")),
-			D("fg_backend", Where.Menu, "framegen", "list", "ngx", "ngx", "streamline"),
+			D("frame_generation", Where.Picture, "framegen", "list", "default", Picture("off", "2x", "3x", "4x")),
+			D("frame_generator", Where.Picture, "framegen", "list", "default", Picture("dlss", "fsr", "xess")),
 			D("mfg_unlocker", Where.Menu, "framegen", "toggle", "0", "0", "1"),
 			D("reflex", Where.Picture, "framegen", "list", "default", Picture("off", "on", "boost")),
 
+			D("ray_reconstruction", Where.Picture, "image", "list", "default", Picture("off", "on")),
+			D("reflection_quality", Where.Picture, "image", "list", "default", Picture("low", "medium", "high", "ultra")),
 			D("texture_detail", Where.Picture, "image", "list", "default", Picture("full", "1 level down", "2 levels down")),
-			D("exposure", Where.Picture, "image", "slider", "default", Picture("-2.0", "-1.5", "-1.0", "-0.75", "-0.5", "-0.25", "0.0", "+0.25", "+0.5", "+0.75", "+1.0", "+1.5", "+2.0")),
 			D("gamma", Where.Picture, "image", "slider", "default", Picture(Range(0, 30))),
 			D("motion_blur", Where.Picture, "image", "list", "default", Picture("off", "on")),
 			D("motion_blur_limit", Where.Picture, "image", "list", "default", Picture("4", "8", "12", "16", "24", "32")),
 			D("motion_blur_scale", Where.Picture, "image", "list", "default", Picture("0.25", "0.5", "0.75", "1", "1.5", "2")),
 
-			D("language", Where.Picture, "game", "list", "default", Picture("en", "de", "fr", "it", "pl", "tr", "zh-CN", "zh-TW", "es", "pt-BR", "ru")),
 			D("first_person", Where.Picture, "game", "list", "default", Picture("off", "on")),
-			D("hud_placement", Where.Picture, "game", "list", "default", Picture("centered", "screen edges")),
-			D("hud_scale", Where.Picture, "game", "list", "default", Picture("50%", "75%", "100%", "125%", "150%")),
+			D("first_person_fov", Where.Picture, "game", "slider", "default", Picture(Range(70, 120))),
+			D("panel_scale", Where.Picture, "game", "list", "default", Picture("75%", "100%", "125%", "150%", "200%")),
 			D("perf_overlay", Where.Menu, "game", "list", "0", "0", "mini", "1"),
-			D("advisor", Where.Menu, "game", "toggle", "1", "0", "1"),
 			D("skip_intro", Where.Launcher, "game", "toggle", "on", "off", "on"),
 
 			D("stream_budget", Where.Menu, "memory", "list", "auto", "auto", "2000", "3000", "4000", "5000", "6000"),
 			D("card_budget", Where.Menu, "memory", "list", "auto", "auto", "4096", "6144", "8192", "10240", "12288"),
-			D("nvapi_cvv", Where.Picture, "memory", "list", "default", Picture("off", "on")),
 			D("preload_threads", Where.Launcher, "memory", "list", "auto", "auto", "low", "medium", "high", "max"),
-			D("pipeline_wait", Where.Launcher, "memory", "list", "8", "0", "4", "8", "16", "33", "100"),
 			D("keep_pipelines", Where.Launcher, "memory", "toggle", "off", "off", "on")
 		};
 
@@ -121,10 +112,11 @@ namespace Foxhound
 			return null;
 		}
 
+		public static string Runtime(string here) { return Path.Combine(here, "vodka", "vodka.exe"); }
 		public static string DataDir(string here) { return Path.Combine(here, "larp-data"); }
 		public static string SettingsFile(string here) { return Path.Combine(DataDir(here), Title, "settings.ini"); }
 		public static string MenuFile(string here) { return Path.Combine(DataDir(here), Title, "menu_style.ini"); }
-		public static string ControlsFile(string here) { return Path.Combine(DataDir(here), "controls.ini"); }
+		public static string ControlsFile(string here) { return Path.Combine(DataDir(here), "bindings.ini"); }
 
 		// ---- files -------------------------------------------------------------------------------------------------
 
@@ -301,7 +293,7 @@ namespace Foxhound
 				if (string.Equals(x, v, StringComparison.OrdinalIgnoreCase)) return x;
 			}
 			// Old spellings LARP still takes, else what the file has is not one LARP reads.
-			if (d.Key == "mfg_unlocker" || d.Key == "stretch") return (v == "on" || v == "true") ? "1" : d.Default;
+			if (d.Key == "mfg_unlocker") return (v == "on" || v == "true") ? "1" : d.Default;
 			return d.Default;
 		}
 
@@ -310,33 +302,33 @@ namespace Foxhound
 		{
 			Dictionary<string, string> why = new Dictionary<string, string>();
 			bool nvidia = card != null && card.Nvidia;
-			bool amd = card != null && card.Amd;
+			string bin = Path.GetDirectoryName(Runtime(here));
 			switch (d.Key)
 			{
 			case "upscaler":
-				if (!Directory.Exists(Path.Combine(here, "larp", "dittosr"))) why["dittosr"] = "w_dittosr";
-				if (!Directory.Exists(Path.Combine(here, "larp", "dlss"))) why["dlss"] = "w_files";
-				if (!Directory.Exists(Path.Combine(here, "larp", "fsr"))) why["fsr"] = "w_files";
-				if (card != null && !nvidia && card.Name.Length > 0 && !why.ContainsKey("dlss")) why["dlss"] = "w_nvidia";
-				break;
 			case "frame_generator":
+				bool fg = d.Key == "frame_generator";
 				if (card != null && !nvidia && card.Name.Length > 0) why["dlss"] = "w_nvidia";
-				if (!Directory.Exists(Path.Combine(here, "larp", "dittosr"))) why["ditto"] = "w_dittosr";
+				else if (!File.Exists(fg ? Path.Combine(bin, "streamline", "sl.dlss_g.dll") : Path.Combine(bin, "dlss", "nvngx_dlss.dll"))) why["dlss"] = "w_files";
+				if (!File.Exists(Path.Combine(bin, "fsr", fg ? "amd_fidelityfx_framegeneration_dx12.dll" : "amd_fidelityfx_upscaler_dx12.dll"))) why["fsr"] = "w_files";
+				if (!File.Exists(Path.Combine(bin, "xess", fg ? "libxess_fg.dll" : "libxess.dll"))) why["xess"] = "w_files";
 				break;
 			case "reflex":
 				if (card != null && !nvidia && card.Name.Length > 0) { why["on"] = "w_nvidia"; why["boost"] = "w_nvidia"; }
 				break;
-			case "nvapi_cvv":
-				if (card != null && !nvidia && card.Name.Length > 0) why["on"] = "w_nvidia";
+			case "mfg_unlocker":
+				if (card != null && !nvidia && card.Name.Length > 0) why["1"] = "w_nvidia";
+				else if (!File.Exists(Path.Combine(bin, "mfg", "MFGUnlocker.dll"))) why["1"] = "w_files";
 				break;
-			case "fg_backend":
-				if (card != null && !nvidia && card.Name.Length > 0) why["streamline"] = "w_nvidia";
+			case "ray_reconstruction":
+				if (card != null && !nvidia && card.Name.Length > 0) why["on"] = "w_nvidia";
+				else if (!File.Exists(Path.Combine(bin, "dlss", "nvngx_dlssd.dll"))) why["on"] = "w_files";
 				break;
 			case "keep_pipelines":
 				if (MemoryCheck.RamGb() < 60) why["on"] = "w_ram64";
 				break;
 			case "hdr_paper_white":
-				if (store.Get("larp.hdr", "off") != "on")
+				if (Current(store, s, Find("hdr")) != "on")
 				{
 					foreach (string v in d.Values) why[v] = "w_hdr";
 				}
@@ -372,36 +364,30 @@ namespace Foxhound
 		{
 			string text = Read(path);
 			if (text.Trim().Length > 0) return text;
-			return "; The compatibility layer's settings for this title (LARP). The menu over the game (F10) and the Brokestar\r\n"
+			return "; The compatibility layer's settings for this title (VODKA). The menu over the game (F10) and the Brokestar\r\n"
 				+ "; launcher show the same options and write each change here.\r\n\r\n[picture]\r\n";
 		}
 
 		// Once: the console the launcher used to fix on the command line (Series S) kept as the menu's choice, and a
-		// controls.ini of an older place moved where LARP_CONTROLS_INI points.
+		// controls.ini of an older installation imported as bindings.ini.
 		public static void Migrate(Store store, string here)
 		{
 			try
 			{
+				LarpControls.EnsureBindings(here);
 				if (store.Get("larp.migrated", "") != "1")
 				{
 					string menu = MenuFile(here);
 					if (!MenuValues(menu).ContainsKey("console")) SetMenu(menu, "console", "series-s");
-					string controls = ControlsFile(here);
-					if (!File.Exists(controls))
-					{
-						foreach (string old in new string[] { Path.Combine(here, "larp", "controls.ini"), Path.Combine(here, "controls.ini") })
-						{
-							if (File.Exists(old))
-							{
-								Directory.CreateDirectory(Path.GetDirectoryName(controls));
-								File.Copy(old, controls);
-								break;
-							}
-						}
-					}
 					store.Set("larp.migrated", "1");
 					store.Save();
 				}
+				string settings = SettingsFile(here);
+				Dictionary<string, string> picture = Entries(Read(settings));
+				string display;
+				if (!picture.ContainsKey("display_mode") && MenuValues(MenuFile(here)).TryGetValue("display_mode", out display))
+					Set(store, here, "display_mode", display);
+				if (!picture.ContainsKey("hdr") && store.Get("larp.hdr", "") == "on") Set(store, here, "hdr", "on");
 				if (store.Get("larp.migrated2", "") != "1")
 				{
 					// Values an older LARP (1.1.x) wrote that 1.2.3 no longer reads and leaves at the title's own: DLSS ray
@@ -444,63 +430,45 @@ namespace Foxhound
 			return "en-US";
 		}
 
-		// The launcher's language as LARP's menu language (F10, its overlay and advisor): one of its own, else English.
-		public static string MenuLanguage(string launcher)
+		// Store paths and cache are deliberately not under vodka/: a runtime
+		// update replaces binaries, never the player's files.
+		public static Dictionary<string, string> EnvironmentFor(Store store, string here, string exe, string cache)
 		{
-			if (string.IsNullOrEmpty(launcher)) return "en";
-			if (string.Equals(launcher, "zh-CN", StringComparison.OrdinalIgnoreCase) || string.Equals(launcher, "zh-TW", StringComparison.OrdinalIgnoreCase) || string.Equals(launcher, "pt-BR", StringComparison.OrdinalIgnoreCase))
+			string bin = Path.GetDirectoryName(Runtime(here));
+			string shaders = Path.Combine(bin, "shader-replace");
+			if (!Directory.Exists(shaders) || Directory.GetFiles(shaders, "*.dxil").Length == 0)
+				throw new DirectoryNotFoundException("Missing VODKA shaders: " + shaders + ". Reinstall Brokestar Launcher.");
+			Directory.CreateDirectory(DataDir(here));
+			Directory.CreateDirectory(cache);
+			LarpControls.EnsureBindings(here);
+			var env = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) {
+				{ "LARP_DATA_DIR", DataDir(here) }, { "LARP_CACHE_DIR", cache },
+				{ "LARP_GAME_DIR", Path.GetDirectoryName(exe) }, { "LARP_SHADER_REPLACE", shaders },
+				{ "LARP_DLSS_PATH", Path.Combine(bin, "dlss") }, { "LARP_FSR_PATH", Path.Combine(bin, "fsr") },
+				{ "LARP_MNK_BINDINGS", ControlsFile(here) }, { "LARP_RT", "hardware" }, { "NO_COLOR", "1" }
+			};
+			Snapshot settings = Open(here);
+			Func<string, string> current = k => Current(store, settings, Find(k));
+			if (File.Exists(Path.Combine(bin, "streamline", "sl.interposer.dll")))
 			{
-				return launcher.Substring(0, 3).ToLowerInvariant() + launcher.Substring(3).ToUpperInvariant();
+				env["LARP_STREAMLINE_DIR"] = Path.Combine(bin, "streamline");
+				string mfg = Path.Combine(bin, "mfg", "MFGUnlocker.dll");
+				if (current("mfg_unlocker") == "1" && current("frame_generator") != "xess" && File.Exists(mfg))
+					env["LARP_MFG_UNLOCKER"] = mfg;
 			}
-			string two = launcher.Split('-')[0].ToLowerInvariant();
-			switch (two)
-			{
-			case "de": case "fr": case "it": case "pl": case "tr": case "es": case "ru":
-				return two;
-			default:
-				return "en";
-			}
-		}
-
-		// The game and LARP speak the launcher's language: the title's locale (LARP_TITLE_LOCALE, Brokestar's LARP
-		// answers GetUserDefaultLocaleName with it) and LARP's menu language, written to settings.ini as F10 would.
-		// Without a language chosen in the launcher both keep Windows'.
-		public static void ApplyLanguage(Store store, string here, Dictionary<string, string> env)
-		{
+			if (Directory.Exists(Path.Combine(bin, "xess"))) env["LARP_XESS_PATH"] = Path.Combine(bin, "xess");
 			string language = store.Get("launcher_language", "");
-			if (language.Length == 0) return;
-			env["LARP_TITLE_LOCALE"] = GameLocale(language);
-			try
-			{
-				string menu = MenuLanguage(language);
-				string path = SettingsFile(here);
-				Dictionary<string, string> now = Entries(Read(path));
-				string current;
-				if (!now.TryGetValue("language", out current) || current != menu) Set(store, here, "language", menu);
-			}
-			catch (Exception)
-			{
-			}
-		}
-
-		// What LARP takes from the environment only, from the launcher's choices.
-		public static void AddEnvironment(Store store, string here, Dictionary<string, string> env)
-		{
-			env["LARP_CONTROLS_INI"] = ControlsFile(here);
-			ApplyLanguage(store, here, env);
-			if (store.Get("larp.hdr", "off") == "on")
-			{
-				env["LARP_HDR"] = "1";
-				env["LARP_HDR_PAPER_WHITE"] = store.Get("larp.hdr_paper_white", "150");
-			}
-			if (store.Get("larp.no_tearing", "off") == "on") env["LARP_NO_TEARING"] = "1";
-			if (store.Get("larp.skip_intro", "on") == "on") env["LARP_SKIP_INTRO"] = "1";
-			string wait = store.Get("larp.pipeline_wait", "8");
-			if (wait != "0") env["LARP_PIPELINE_WAIT_MS"] = wait;
-			string threads = store.Get("larp.preload_threads", "auto");
-			if (threads != "auto") env["LARP_PRELOAD_THREADS"] = threads;
-			if (store.Get("larp.keep_pipelines", "off") == "on" && MemoryCheck.RamGb() >= 60) env["LARP_KEEP_GRAPHICS_PIPELINES"] = "1";
-			// The Extra box (Settings, Graphics): NAME=value lines, # comments, for anything LARP reads that has no row.
+			if (language.Length > 0) env["LARP_GAME_LANGUAGE"] = GameLocale(language);
+			string value;
+			env["LARP_MNK"] = settings.Menu.TryGetValue("controls", out value) && value == "pad" ? "0" : "1";
+			if (settings.Menu.TryGetValue("ds_triggers", out value) && (value == "0" || value == "1"))
+				env["LARP_DS_TRIGGERS"] = value;
+			env["LARP_PERF_OVERLAY"] = current("perf_overlay");
+			if (current("hdr") == "on") env["LARP_HDR_PAPER_WHITE"] = current("hdr_paper_white");
+			if (current("no_tearing") == "on") env["LARP_NO_TEARING"] = "1";
+			if (current("preload_threads") != "auto") env["LARP_PRELOAD_THREADS"] = current("preload_threads");
+			if (current("keep_pipelines") == "on" && MemoryCheck.RamGb() >= 60) env["LARP_KEEP_GRAPHICS_PIPELINES"] = "1";
+			// The Extra box (Settings, Graphics): NAME=value lines, # comments, for anything VODKA reads that has no row.
 			foreach (string raw in store.Get("extra", "").Replace("\r", "").Split('\n'))
 			{
 				string line = raw.Trim();
@@ -510,29 +478,21 @@ namespace Foxhound
 				if (name.IndexOf(' ') >= 0) continue;
 				env[name] = line.Substring(eq + 1).Trim();
 			}
+			return env;
 		}
 
-		public static string Arguments(Store store, string exe)
+		public static string Arguments(Store store, string here, string exe)
 		{
-			string args = "run \"" + exe + "\" --execute";
-			if (store.Get("larp.skip_intro", "on") == "on") args += " -- -skipToIIS";
-			return args;
-		}
-
-		// Online: LARP_DATA_DIR is the online profile, where `larp run` reads the menu's start options; they are the
-		// story's (one set of settings for both, as the settings file itself).
-		public static void MirrorMenu(string here, string onlineData)
-		{
-			try
+			// Unlike LarpCity, VODKA does not consume menu_style.ini.
+			Snapshot settings = Open(here);
+			string args = "run \"" + exe + "\" --execute --console " + Current(store, settings, Find("console"));
+			foreach (string key in new string[] { "stream_budget", "card_budget" })
 			{
-				string from = MenuFile(here);
-				if (!File.Exists(from)) return;
-				string to = Path.Combine(onlineData, Title, "menu_style.ini");
-				Directory.CreateDirectory(Path.GetDirectoryName(to));
-				File.Copy(from, to, true);
+				string value = Current(store, settings, Find(key));
+				if (value != "auto") args += " --" + key.Replace('_', '-') + " " + value;
 			}
-			catch (IOException) { }
-			catch (UnauthorizedAccessException) { }
+			if (Current(store, settings, Find("skip_intro")) == "on") args += " -- -skipToIIS";
+			return args;
 		}
 
 		// ---- recommended -------------------------------------------------------------------------------------------
@@ -553,7 +513,7 @@ namespace Foxhound
 				Set(store, here, "upscaler_mode", gb <= 8 ? "balanced" : "quality");
 				Set(store, here, "upscaler_sharpening", "0.2");
 				Set(store, here, "reflex", "on");
-				if (card.FgNative)
+				if (card.FgNative && File.Exists(Path.Combine(here, "vodka", "streamline", "sl.dlss_g.dll")))
 				{
 					Set(store, here, "frame_generator", "dlss");
 					Set(store, here, "frame_generation", card.Rtx50 ? "3x" : "2x");
@@ -570,8 +530,10 @@ namespace Foxhound
 				Set(store, here, "upscaler_mode", gb <= 8 ? "balanced" : "quality");
 				Set(store, here, "upscaler_sharpening", "0.3");
 				Set(store, here, "frame_generator", "fsr");
-				Set(store, here, "frame_generation", "2x");
-				Set(store, here, "reflex", "default");
+				Set(store, here, "frame_generation", "off");
+				Set(store, here, "reflex", "off");
+				Set(store, here, "ray_reconstruction", "off");
+				Set(store, here, "mfg_unlocker", "0");
 			}
 			else
 			{

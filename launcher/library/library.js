@@ -130,14 +130,15 @@ function lpName(key,value) {
         case "display_mode": return lp("v_"+value);
         case "frame_rate": return value+" FPS";
         case "sync_interval": return value==="1" ? lp("v_refresh1") : lpn("v_refreshn",value);
-        case "upscaler": return {off:lp("v_upscaler_off"),dlss:"NVIDIA DLSS",fsr:"AMD FSR",dittosr:"DittoSR"}[value]||value;
+        case "upscaler": return {off:lp("v_upscaler_off"),dlss:"NVIDIA DLSS",fsr:"AMD FSR",xess:"Intel XeSS"}[value]||value;
         case "upscaler_mode": return lp("v_"+value.replace(" ","_"));
         case "upscaler_sharpening": return value==="off" ? word("off") : Math.round(value*100)+"%";
         case "scaling_mode": { const [a,b]=value.split("/"); return value+" · "+Math.round(100*a/b)+"%"; }
         case "taa": return value==="0" ? word("off") : lp(value==="1"?"v_taa_on":"v_taa_strong");
         case "frame_generation": return value==="off" ? word("off") : value.replace("x","×");
-        case "frame_generator": return {dlss:"NVIDIA DLSS",fsr:"AMD FSR",mvfg:"MVFG",ditto:"DittoSR"}[value]||value;
-        case "fg_backend": return value==="ngx" ? lp("v_ngx") : "NVIDIA Streamline";
+        case "frame_generator": return {dlss:"NVIDIA DLSS",fsr:"AMD FSR",xess:"Intel XeSS"}[value]||value;
+        case "reflection_quality": return value==="ultra" ? "Ultra" : lp("v_"+value);
+        case "first_person_fov": return value+"°";
         case "reflex": return value==="boost" ? lp("v_boost") : onOff(value);
         case "texture_detail": return lp({"full":"v_full","1 level down":"v_down1","2 levels down":"v_down2"}[value]);
         case "exposure": return value+" EV";
@@ -572,7 +573,7 @@ function renderAbout(){
     $("updateCheck").disabled=u==="checking";
     $("aboutEngine").textContent=a.engine||"—";
     $("aboutBase").textContent=a.base_||"";
-    const list=a.kind==="larp" ? larpFixes.map(lp) : (aboutFixes[a.kind]||aboutFixes.foxhound).map(aboutWord);
+    const list=a.kind==="vodka" ? larpFixes.map(lp) : (aboutFixes[a.kind]||aboutFixes.foxhound).map(aboutWord);
     $("credits").textContent=aboutWord("photos")+": Der. Bellemer, Newfiebluejay · Wikimedia Commons · CC BY 4.0";
     $("fixList").replaceChildren(...list.map(t=>{const li=document.createElement("li"); li.textContent=t; return li;}));
 }
