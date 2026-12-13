@@ -1,7 +1,25 @@
-# Build outputs (scriptsuild-brokestar.ps1 -OutputFolder) and local leftovers
+# Build products and local development files
 out/
 build/
 *.exe
 *.pdb
 data/
 *.before*
+*.bak
+*.orig
+*~
+__pycache__/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.partial
+*.zip
+*.zip.sha256
+launcher.ini
+server.cfg
+larp-cache/
+larp-data/

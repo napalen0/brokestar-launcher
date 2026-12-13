@@ -1,0 +1,632 @@
+# VODKA 0.7.0 reviewed distribution. Paths are exact, case-sensitive, no wildcards.
+# Binary dependency/asset changes require review of the new SHA-256.
+[payload]
+Brokestar Launcher.exe
+Microsoft.Web.WebView2.Core.dll 88a3b62f45225a811cdb85df6dfd95c2bff9a0e43e3b04f813b125eaca56cc9f
+Microsoft.Web.WebView2.WinForms.dll 29fc954c3fde1749817d158f3dd5ebe9efd3b3ce9708d86092fb1e9f023a1cb0
+THIRD-PARTY.txt
+WebView2-LICENSE.txt
+WebView2Loader.dll 462b36fd1be6ca9f7563466a89e57c41ef4a4def3e0a84fa885d203aea4a3aaf
+game.ico 2fee7eb7223849e893909f33a3af7e440fb2705dab24a6dab34b98b27bd7e9bc
+library/account/auth.html
+library/account/hud-sfx/CREDITS.txt
+library/account/hud-sfx/back.wav 01663f448d3e8615ee25535e87a79f5425c833cc3a769741a9485d4c795832e2
+library/account/hud-sfx/close.wav 9c015cfdd6887507fc8f3047fab8bb43499292a8b8d68fcee61c55d0f8a4c23e
+library/account/hud-sfx/daily.wav dda21534ff9beaedc2cd39bdce87bc8edd0e4cf8ed2e79803b487434304ae5af
+library/account/hud-sfx/error.wav 5e5401bee380f9851b829e13754298c998b259aa16837df1bfb76d3e0d019322
+library/account/hud-sfx/event.wav 56e6dd4113bdf1393eb8e873a16a89df51370f1eebccd1e829110a10c03482d1
+library/account/hud-sfx/gain.wav 981885962b384bc99b9852a1248e25d574f1433a31076196c64314760329c598
+library/account/hud-sfx/info.wav fe80dd52696bc3b404bdce7b21aade95acf9a8703a26a27b7b7a4f726acbc739
+library/account/hud-sfx/key.wav 89067bf55b170db8b12438f0958a038a9016b9c2448a5279c3a46a821ee6eacc
+library/account/hud-sfx/large.wav 4a718c127416fdea1974631326755df56d09493cd89ef8631952b4f98c3de456
+library/account/hud-sfx/none.wav c60d6f103799cc89b07861adf8a76948b49b5f78ce8e9c44d83e0242e02aa327
+library/account/hud-sfx/open.wav 9ab5a601bd9b4790c8088cc4b9c108dbfa691fe61d2871cc24d5619a1934497f
+library/account/hud-sfx/scroll-wrap.wav 447419498631d79bb156a03640c1375208dabbaa31bea502a4280caf1de81a63
+library/account/hud-sfx/scroll.wav 25df658b22c6adac8f8b14f4fd2314bea8eee1c2f24d270d5f42e0440dbfdb87
+library/account/hud-sfx/spawn.wav 3e12dc9d379bff3a95672335c1498efacf770d682067b6f5868120e1c06dfd1f
+library/account/hud-sfx/spend.wav 9b1de5e1db6e208f7fdb4802e083fe9c1ef1bae54ca5d60d9d6f0568f2d60b1b
+library/account/hud-sfx/success.wav a1d0eb9918621b7ed4dc08a1c15fd8ab8717290adacf71dc4e71af2cf7dc5918
+library/account/hud-sfx/tick.wav 666b550d8b16f19145986f09c2392b8c9a20df43a44a6396dd0f93bae504a80c
+library/account/hud-sfx/warning.wav 4bbaaf25dbfdd461db8bfb0790279fca90ff3d696f228b92ee0bc68cad48f2b7
+library/account/hud-sfx/wrap.wav 30eb12cb500c9df4ccb20ccfcf8909981db994b00defc69707171b08645cb480
+library/account/lang.js
+library/account/player.js
+library/account/preview-origin.js
+library/account/rules.js
+library/account/shop-catalog.js
+library/account/shop-legacy-art.js
+library/account/shop.html
+library/account/vehicle-art.js
+library/art/brokestar-512.png 3ccd75335a7750b8f8dd66a01e71f65382d07ef494a53672d7280a245d2f4d5a
+library/art/brokestar.png 372090b02224f7cec4dfd6082f2a4607512162f32d9690ab9f7bb330e0f43495
+library/art/gta-online.svg
+library/art/online-wide.jpg 32ca313d7df69f2d258862c6c35018ef024f988a854f4ba1b2d10e1c4bc57d39
+library/art/series-s.png 8dbbeeeae7fa468363c6528b7b906ecb3a2a4ccb08f7f08bec8eea798bf099e3
+library/art/series-x.png cddcdf1ad723c0c1a79f34a7767ba18f7a65ae1fe46069207ad1d9f96a1081ab
+library/art/story-wide.jpg fe3ece2e02d577b4b40476b8bbd00d1c32ca31890750a4a85b4b327c8b310cc2
+library/art/vi-mark.png c6e2305b710df60895ed4dc8027110c8a7aaa8bf83c01bd52dac282a9d0e4814
+library/art/vi.png 59630513115995825eeebc652c0070c1b54b393c97441db4ac7e52ab2c4cba2b
+library/brands/amd-full.svg
+library/brands/amd.svg
+library/brands/btc.svg
+library/brands/discord.svg
+library/brands/donationalerts.svg
+library/brands/fluxer.svg
+library/brands/native.svg
+library/brands/nvidia-full.svg
+library/brands/nvidia.svg
+library/brands/playstation.svg
+library/brands/telegram.svg
+library/brands/usdt.svg
+library/brands/windows.svg
+library/brands/xbox.svg
+library/builds/darner.json
+library/builds/leonida.json
+library/builds/sandbar.json
+library/flags/LICENSE
+library/flags/ad.svg
+library/flags/ae.svg
+library/flags/af.svg
+library/flags/ag.svg
+library/flags/ai.svg
+library/flags/al.svg
+library/flags/am.svg
+library/flags/ao.svg
+library/flags/aq.svg
+library/flags/ar.svg
+library/flags/as.svg
+library/flags/at.svg
+library/flags/au.svg
+library/flags/aw.svg
+library/flags/ax.svg
+library/flags/az.svg
+library/flags/ba.svg
+library/flags/bb.svg
+library/flags/bd.svg
+library/flags/be.svg
+library/flags/bf.svg
+library/flags/bg.svg
+library/flags/bh.svg
+library/flags/bi.svg
+library/flags/bj.svg
+library/flags/bl.svg
+library/flags/bm.svg
+library/flags/bn.svg
+library/flags/bo.svg
+library/flags/bq.svg
+library/flags/br.svg
+library/flags/bs.svg
+library/flags/bt.svg
+library/flags/bv.svg
+library/flags/bw.svg
+library/flags/by.svg
+library/flags/bz.svg
+library/flags/ca.svg
+library/flags/cc.svg
+library/flags/cd.svg
+library/flags/cf.svg
+library/flags/cg.svg
+library/flags/ch.svg
+library/flags/ci.svg
+library/flags/ck.svg
+library/flags/cl.svg
+library/flags/cm.svg
+library/flags/cn.svg
+library/flags/co.svg
+library/flags/cr.svg
+library/flags/cu.svg
+library/flags/cv.svg
+library/flags/cw.svg
+library/flags/cx.svg
+library/flags/cy.svg
+library/flags/cz.svg
+library/flags/de.svg
+library/flags/dj.svg
+library/flags/dk.svg
+library/flags/dm.svg
+library/flags/do.svg
+library/flags/dz.svg
+library/flags/ec.svg
+library/flags/ee.svg
+library/flags/eg.svg
+library/flags/eh.svg
+library/flags/er.svg
+library/flags/es.svg
+library/flags/et.svg
+library/flags/fi.svg
+library/flags/fj.svg
+library/flags/fk.svg
+library/flags/fm.svg
+library/flags/fo.svg
+library/flags/fr.svg
+library/flags/ga.svg
+library/flags/gb.svg
+library/flags/gd.svg
+library/flags/ge.svg
+library/flags/gf.svg
+library/flags/gg.svg
+library/flags/gh.svg
+library/flags/gi.svg
+library/flags/gl.svg
+library/flags/gm.svg
+library/flags/gn.svg
+library/flags/gp.svg
+library/flags/gq.svg
+library/flags/gr.svg
+library/flags/gs.svg
+library/flags/gt.svg
+library/flags/gu.svg
+library/flags/gw.svg
+library/flags/gy.svg
+library/flags/hk.svg
+library/flags/hm.svg
+library/flags/hn.svg
+library/flags/hr.svg
+library/flags/ht.svg
+library/flags/hu.svg
+library/flags/id.svg
+library/flags/ie.svg
+library/flags/il.svg
+library/flags/im.svg
+library/flags/in.svg
+library/flags/io.svg
+library/flags/iq.svg
+library/flags/ir.svg
+library/flags/is.svg
+library/flags/it.svg
+library/flags/je.svg
+library/flags/jm.svg
+library/flags/jo.svg
+library/flags/jp.svg
+library/flags/ke.svg
+library/flags/kg.svg
+library/flags/kh.svg
+library/flags/ki.svg
+library/flags/km.svg
+library/flags/kn.svg
+library/flags/kp.svg
+library/flags/kr.svg
+library/flags/kw.svg
+library/flags/ky.svg
+library/flags/kz.svg
+library/flags/la.svg
+library/flags/lb.svg
+library/flags/lc.svg
+library/flags/li.svg
+library/flags/lk.svg
+library/flags/lr.svg
+library/flags/ls.svg
+library/flags/lt.svg
+library/flags/lu.svg
+library/flags/lv.svg
+library/flags/ly.svg
+library/flags/ma.svg
+library/flags/mc.svg
+library/flags/md.svg
+library/flags/me.svg
+library/flags/mf.svg
+library/flags/mg.svg
+library/flags/mh.svg
+library/flags/mk.svg
+library/flags/ml.svg
+library/flags/mm.svg
+library/flags/mn.svg
+library/flags/mo.svg
+library/flags/mp.svg
+library/flags/mq.svg
+library/flags/mr.svg
+library/flags/ms.svg
+library/flags/mt.svg
+library/flags/mu.svg
+library/flags/mv.svg
+library/flags/mw.svg
+library/flags/mx.svg
+library/flags/my.svg
+library/flags/mz.svg
+library/flags/na.svg
+library/flags/nc.svg
+library/flags/ne.svg
+library/flags/nf.svg
+library/flags/ng.svg
+library/flags/ni.svg
+library/flags/nl.svg
+library/flags/no.svg
+library/flags/np.svg
+library/flags/nr.svg
+library/flags/nu.svg
+library/flags/nz.svg
+library/flags/om.svg
+library/flags/pa.svg
+library/flags/pe.svg
+library/flags/pf.svg
+library/flags/pg.svg
+library/flags/ph.svg
+library/flags/pk.svg
+library/flags/pl.svg
+library/flags/pm.svg
+library/flags/pn.svg
+library/flags/pr.svg
+library/flags/ps.svg
+library/flags/pt.svg
+library/flags/pw.svg
+library/flags/py.svg
+library/flags/qa.svg
+library/flags/re.svg
+library/flags/ro.svg
+library/flags/rs.svg
+library/flags/ru.svg
+library/flags/rw.svg
+library/flags/sa.svg
+library/flags/sb.svg
+library/flags/sc.svg
+library/flags/sd.svg
+library/flags/se.svg
+library/flags/sg.svg
+library/flags/sh.svg
+library/flags/si.svg
+library/flags/sj.svg
+library/flags/sk.svg
+library/flags/sl.svg
+library/flags/sm.svg
+library/flags/sn.svg
+library/flags/so.svg
+library/flags/sr.svg
+library/flags/ss.svg
+library/flags/st.svg
+library/flags/sv.svg
+library/flags/sx.svg
+library/flags/sy.svg
+library/flags/sz.svg
+library/flags/tc.svg
+library/flags/td.svg
+library/flags/tf.svg
+library/flags/tg.svg
+library/flags/th.svg
+library/flags/tj.svg
+library/flags/tk.svg
+library/flags/tl.svg
+library/flags/tm.svg
+library/flags/tn.svg
+library/flags/to.svg
+library/flags/tr.svg
+library/flags/tt.svg
+library/flags/tv.svg
+library/flags/tw.svg
+library/flags/tz.svg
+library/flags/ua.svg
+library/flags/ug.svg
+library/flags/um.svg
+library/flags/us.svg
+library/flags/uy.svg
+library/flags/uz.svg
+library/flags/va.svg
+library/flags/vc.svg
+library/flags/ve.svg
+library/flags/vg.svg
+library/flags/vi.svg
+library/flags/vn.svg
+library/flags/vu.svg
+library/flags/wf.svg
+library/flags/ws.svg
+library/flags/ye.svg
+library/flags/yt.svg
+library/flags/za.svg
+library/flags/zm.svg
+library/flags/zw.svg
+library/fonts/ArchivoBlack-OFL.txt
+library/fonts/ArchivoBlack.ttf dd9a89a019b4849f66ab75455fe7bdf931311042cbb0f0f97acc061539703180
+library/fonts/Inter-OFL.txt
+library/fonts/Inter.ttf 29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031
+library/fonts/Manrope-OFL.txt
+library/fonts/Manrope.ttf 3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6
+library/fonts/Unbounded-Black-cyrillic.woff2 47cf6520d0ac057a7b1d5deed45a0f7dfcfc569898e3d59942c31159c784ee3a
+library/fonts/Unbounded-OFL.txt
+library/icons/LICENSE
+library/icons/arrow-up-right.svg
+library/icons/check.svg
+library/icons/chevron-down.svg
+library/icons/chevron-left.svg
+library/icons/chevron-right.svg
+library/icons/circle-play.svg
+library/icons/copy.svg
+library/icons/folder.svg
+library/icons/gamepad-2.svg
+library/icons/globe.svg
+library/icons/history.svg
+library/icons/image.svg
+library/icons/info.svg
+library/icons/library.svg
+library/icons/link-2.svg
+library/icons/loader.svg
+library/icons/lock.svg
+library/icons/minus.svg
+library/icons/network.svg
+library/icons/panel-left-close.svg
+library/icons/panel-left-open.svg
+library/icons/refresh-cw.svg
+library/icons/scroll-text.svg
+library/icons/search.svg
+library/icons/server.svg
+library/icons/settings.svg
+library/icons/sliders-horizontal.svg
+library/icons/square.svg
+library/icons/star.svg
+library/icons/x.svg
+library/index.html
+library/languages.js
+library/larp-controls.js
+library/larp-labels.js
+library/library.css
+library/library.js
+library/pad/LICENSE-kenney.txt
+library/pad/ps_a.svg
+library/pad/ps_b.svg
+library/pad/ps_lb.svg
+library/pad/ps_ls.svg
+library/pad/ps_lt.svg
+library/pad/ps_menu.svg
+library/pad/ps_rb.svg
+library/pad/ps_rs.svg
+library/pad/ps_rt.svg
+library/pad/ps_view.svg
+library/pad/ps_x.svg
+library/pad/ps_y.svg
+library/pad/xbox_a.svg
+library/pad/xbox_b.svg
+library/pad/xbox_lb.svg
+library/pad/xbox_ls.svg
+library/pad/xbox_lt.svg
+library/pad/xbox_menu.svg
+library/pad/xbox_rb.svg
+library/pad/xbox_rs.svg
+library/pad/xbox_rt.svg
+library/pad/xbox_view.svg
+library/pad/xbox_x.svg
+library/pad/xbox_y.svg
+online/brokestar-agent.exe
+source/vodka-brokestar.patch
+vodka/BUILD-upstream.txt
+vodka/D3D12/D3D12Core.dll 70a6d47d335b4a15180544c01a35b84474522a369dc582d85fe057313a3aeaa0
+vodka/D3D12/LICENSE-CODE.txt
+vodka/D3D12/LICENSE.txt
+vodka/LICENSE
+vodka/SDL3.dll 66844f10251cc1c10619ed5d8e4e3224f564900ee6d69ba87d63de782addae40
+vodka/dlss/LICENSE.txt
+vodka/dlss/nvngx_dlss.dll d00b5b0ab29c3ca101b70c3a5ecb3a01b7ef33766a3383a28a18623083e6123e
+vodka/dlss/nvngx_dlssd.dll b49435ae346f227feafe7bbe937d88277ea0ee7323975ec06488f377fdb46cee
+vodka/fsr/LICENSE.md
+vodka/fsr/amd_fidelityfx_framegeneration_dx12.dll e6843252f58b0341a0d80f6a20bc0d840643ee95bc48c22cac08745344577bb6
+vodka/fsr/amd_fidelityfx_loader_dx12.dll e2191d3c0828be45eb8affd4e3ec0378f2293adc345b772a7170edcf3b021ecb
+vodka/fsr/amd_fidelityfx_upscaler_dx12.dll aad4fccccb29084a655f9a4f9f613bd22c8c03fb4a0f8840148cc6543b4ccace
+vodka/licenses/D3D12MA-LICENSE.txt
+vodka/licenses/D3D12MA-NOTICES.txt
+vodka/licenses/VI-Ultrawide-CREDITS.txt
+vodka/msvcp140.dll def46aa6a8f72f27bafac0c43334419486a4d1dcdb6c479a8ef7034b3e1fa4cb
+vodka/sdl3-license.txt
+vodka/shader-replace/002e93a6cc2aa355.compute.dxil de3daa9ed4448c0a306cff3dc79f18f15428899816ecbdde098fea1123be51bd
+vodka/shader-replace/002e93a6cc2aa355.compute.interface
+vodka/shader-replace/002e93a6cc2aa355.compute.views
+vodka/shader-replace/02737aba304c298a.compute.dxil a816d566d25a98d70a5fdb757559012719fc289640f4438aa50d3e69509e1c3c
+vodka/shader-replace/02737aba304c298a.compute.views
+vodka/shader-replace/07c93bfb77fecebb.compute.dxil 26f77c07f86637ee3987ef438ac2899547018e2e54ed160f49fa37889f92f84f
+vodka/shader-replace/07c93bfb77fecebb.compute.interface
+vodka/shader-replace/07c93bfb77fecebb.compute.views
+vodka/shader-replace/07fb4c723c4241ed.compute.dxil f18974b2d75cbb4a7914078a9403428b71c0850f100ac00615c3a9035e9e2e7d
+vodka/shader-replace/0873f80dd84a3c5c.compute.dxil fc22d5847a358bc57bb6d5b33ffe8f093d4487eff3c8bdcf0017e62ddc16e594
+vodka/shader-replace/0873f80dd84a3c5c.compute.views
+vodka/shader-replace/08e50a381bf0a55d.compute.dxil b3ccb33bf8dee58a08ce6980ff7f1a7d05f230484ba3afa977f4db0e0b1d7484
+vodka/shader-replace/08e50a381bf0a55d.compute.views
+vodka/shader-replace/0908c3a85098c08c.compute.dxil e18d7675be3fe02bafd37e77da180ede343d36c1f28a7ff10d3b4bbd6062cca3
+vodka/shader-replace/0e64f14fae060d04.compute.dxil 63cf667104a90d0ac6fdd27801d77fab2b4cefb508df65b0ff4704e0fe6fda1f
+vodka/shader-replace/0e64f14fae060d04.compute.interface
+vodka/shader-replace/0e64f14fae060d04.compute.views
+vodka/shader-replace/0f9382de73901605.compute.dxil 7357a5d9a47e6cac913560451a0b63c9aaaa88b9caeab0f420ad92e5253cd625
+vodka/shader-replace/0f9382de73901605.compute.views
+vodka/shader-replace/0fa0a1fcb90a8d21.compute.dxil 2dca5f84380c8bac8de3f601498e2893535ecdc7658463f48461d069f0bdc488
+vodka/shader-replace/0fa0a1fcb90a8d21.compute.views
+vodka/shader-replace/1250dc0656b3c091.compute.dxil c8b62a1eb34995a03d110cd3c3a23d278e9ae392687ca9e7e2ed36047b071525
+vodka/shader-replace/1250dc0656b3c091.compute.views
+vodka/shader-replace/136986812880cead.compute.dxil a18afaaec5b07e741e5f7ff2a1e2c689f2a79f6e52138afaf46c9113b0d82a83
+vodka/shader-replace/17829ac71aab4e8d.compute.dxil 0e64167f4421b4d21ebae25806494f873bf8be56dd164df7ee9ca9d982cf5626
+vodka/shader-replace/17829ac71aab4e8d.compute.views
+vodka/shader-replace/191ecaed66eea3b1.compute.dxil 4fda3d7a6f808d71c5fba0b600c0008e4ef76138248e7918ecd1ea34c8fb9d1a
+vodka/shader-replace/1aa247ed3653b616.compute.dxil b168302fea8bf1c70e9805c1863323992486e8356960153581df225090286c80
+vodka/shader-replace/1f1fbd86759b3da2.compute.dxil 77d4d84216f4e3df078fcd687e597dcff446351456d765f1f5b5e4679ea346c1
+vodka/shader-replace/221925bf9ed4e06e.compute.dxil 2a22fb4aa058ab2a4bc65d925ba878e2d9af429163cae9f35313a8f83dacc719
+vodka/shader-replace/221925bf9ed4e06e.compute.views
+vodka/shader-replace/22f3f0f74693bff9.compute.dxil dfe47a046771e2ef0d32aa97f95b4f0436aff1466c0e82d0cba770dfaa011088
+vodka/shader-replace/22f3f0f74693bff9.compute.views
+vodka/shader-replace/2561af9577c47289.compute.dxil 2b2144a46ffd536f288755d332279e9993db13b7069d1c43dccbfabd9aa756bf
+vodka/shader-replace/2dc364df5d3278b8.compute.dxil 983bbacb9f2acf371e4e7ee16564f7eff72d0efee096871c3378acca8084efc5
+vodka/shader-replace/306e8053bb5c7b83.compute.dxil 6e13546c0cafea6173ccacf091d0d704ffa593f709242859c10b59b88adb04f5
+vodka/shader-replace/306e8053bb5c7b83.compute.views
+vodka/shader-replace/32ed072b9f845048.compute.dxil 9a134469c1f4a7fb99836716156a1e447a0d028570c46be6d90446c638a9112e
+vodka/shader-replace/32ed072b9f845048.compute.views
+vodka/shader-replace/34fb51b8a0312e82.compute.dxil 5be2e019d8cd6538773f5acacdbaaa20c44b24c8763c4ca963b25308e56b55c4
+vodka/shader-replace/3592426e3e9142d8.compute.dxil 040ec00cc72cc7b45c70964a99d4e1aa2eba1f716b9c0e292a1dd13397d0131e
+vodka/shader-replace/3592426e3e9142d8.compute.views
+vodka/shader-replace/36f04a4ed0ad1d9b.compute.dxil 3b53c1c7f081705d300e1a8abbae95c43cdb97d7d6e8e8878b1bcbf793515b55
+vodka/shader-replace/36f04a4ed0ad1d9b.compute.views
+vodka/shader-replace/381ef16494cc782d.compute.dxil 9cd8c4f5acb5f943bee9ef57f21b8e96c2a7cc2fa0924d13201fa6fad1c1049c
+vodka/shader-replace/381ef16494cc782d.compute.views
+vodka/shader-replace/3adb6fc86da11a5b.compute.dxil 43ab911f648c6fa05207b17e81485e1828f09c8242cb12229c8499aef1266de6
+vodka/shader-replace/3adb6fc86da11a5b.compute.views
+vodka/shader-replace/3d121c93c7f9a057.compute.dxil 9be5b46dd2af22a697318f03949b3336a07c46ddc03c6c66364efe3f5a13d028
+vodka/shader-replace/3d121c93c7f9a057.compute.views
+vodka/shader-replace/41d9434155880e8a.compute.dxil 4aebe497dd67a11a3b28509c044a0e7d97aa61d3c994a065f9d6644d76362d47
+vodka/shader-replace/41d9434155880e8a.compute.views
+vodka/shader-replace/43ce3255529b200a.compute.dxil 3ea54ba5b15b6269b824bb10e53a69ff17875d3a841d0f448b61c6b6eb412b9c
+vodka/shader-replace/43ce3255529b200a.compute.views
+vodka/shader-replace/47c46db387f30d7e.compute.dxil dc8a61ce561ac1f01c03a85095ae631c1f84c4860f216e32fd79fb8932801144
+vodka/shader-replace/47c46db387f30d7e.compute.views
+vodka/shader-replace/4e816e1ef600ddcf.compute.dxil 336c32ba82b94e7b172ca32bb59f9b5dfa8067a4257caa1dacde4c4dc33b606c
+vodka/shader-replace/4e816e1ef600ddcf.compute.views
+vodka/shader-replace/51ada146938b49a2.compute.dxil dd51702e3d325fa83c6bb70f02234b0ea7253d12e3fe7d9ea28316df8f788886
+vodka/shader-replace/51ada146938b49a2.compute.views
+vodka/shader-replace/534b3645dd344ab2.compute.dxil d844d50d132dbb66030bf777045ab9c025401b03cb54fcde1be7ab41c34042b3
+vodka/shader-replace/534b3645dd344ab2.compute.views
+vodka/shader-replace/559d9f0184e15fe3.compute.dxil 8212fde51f65f11d4f92d88e9d8f7c294a0c70e34a7cf689cde7b69e9d4272ae
+vodka/shader-replace/559d9f0184e15fe3.compute.views
+vodka/shader-replace/5f13c9550dc4ab39.compute.dxil a8e5df7a39f600e241f1504795f05451db1d7adbdcc3e50387514cccb8f1134b
+vodka/shader-replace/5f13c9550dc4ab39.compute.views
+vodka/shader-replace/645f920002a6a43f.compute.dxil a138cc76dc1d4d4c33a14a3fda1dc5141a307986312650444141689cf2e52635
+vodka/shader-replace/645f920002a6a43f.compute.views
+vodka/shader-replace/6871d6e4b3ac9a10.compute.dxil 4ea09ac3276ed428362a11e0b8a123d71b35fe67c1252d5663dd35e00d00cb0a
+vodka/shader-replace/693d1d787d4a22eb.compute.dxil 14f776ab49318aed18cd36f4d4c8ab767907c90a9afa06569c1baa8b07b3182c
+vodka/shader-replace/693d1d787d4a22eb.compute.views
+vodka/shader-replace/6d7fe7745ab9c6d8.compute.dxil 4ba11031f0145576ead534b30daf73d8cf3427e4df06f70b9bf598b7cd28f9e6
+vodka/shader-replace/6d7fe7745ab9c6d8.compute.views
+vodka/shader-replace/7c1419b5888b6d38.compute.dxil e6c0d426e3de539a423d71b26f4214dded58c7a2473dc3ea453c6bad017c01dd
+vodka/shader-replace/7c649c422f6208e4.pixel.dxil 3f8f6d98b5080bb337212e0bde2cf40dd069fbb05be940c1905b0864f3c0258c
+vodka/shader-replace/7ec122fc9eedf367.compute.dxil d6871bca3c9ad4e1cb0b14dcfd511f26d135b71532ab6f8bcb0e0ce587528455
+vodka/shader-replace/7ec122fc9eedf367.compute.views
+vodka/shader-replace/813783478ebb80e6.compute.dxil ca13b230d9c1cbb77cb2b1e48fcccb53a7cc0339acd7968c6094f67bdbdde70c
+vodka/shader-replace/813783478ebb80e6.compute.views
+vodka/shader-replace/881646f629ed5b13.compute.dxil 805ccd02b248f8e0604219189e1b13f579d4d5ca395c8a421d6f4b4963f5e70e
+vodka/shader-replace/881646f629ed5b13.compute.views
+vodka/shader-replace/8e5d070d8d4793ea.compute.dxil 5d373670e922246c49b846d7aceb607b84d1523874e9d18490f5b2512967c0fe
+vodka/shader-replace/8e5d070d8d4793ea.compute.views
+vodka/shader-replace/926c46bab3b86bd6.compute.dxil 2bc2c6622ee5ba9c828e5af93df8b1121d950ae5b5eeced709863e1bcb7cfeee
+vodka/shader-replace/940c2635dc1312f4.compute.dxil 9739b29fded08da7b599a0d55eb7835c5c48d37b657bcdc837670e32ae849293
+vodka/shader-replace/96ccb14ef981fd85.compute.dxil 8de0eb51ea9f26e480372046337db0ebbd893dda70c0551a34f4db8772f86494
+vodka/shader-replace/96ccb14ef981fd85.compute.interface
+vodka/shader-replace/96ccb14ef981fd85.compute.views
+vodka/shader-replace/9701445db7a7e2f9.compute.dxil e66a81bddfeeaa03b1f306afc8d85043d3e886b9a8871f6d2c6c8ead0689f6a9
+vodka/shader-replace/9701445db7a7e2f9.compute.views
+vodka/shader-replace/9ac4b1d124bf5473.compute.dxil 3dd7f9e85f1f662c0311ab03e5f98e9034171673045e96f8f63f6def99a1d539
+vodka/shader-replace/9ac4b1d124bf5473.compute.views
+vodka/shader-replace/9ad3577822ed8af2.compute.dxil b5e3887eb4417a4ab9256bb5dc77f8db6831495d0e1c3b6b5e69a68e4c5fc93e
+vodka/shader-replace/9ad3577822ed8af2.compute.views
+vodka/shader-replace/a10179ab7eda0dc3.compute.dxil 70b85e3682abffb7e2afe04718ea78eeadbf78c5f7635c23614e55633b88a0b5
+vodka/shader-replace/a1b20bc47e3c9597.compute.dxil c24ae6b43243cb595dba289e468370713e01e3a98af8725f3a996817eb65ea4e
+vodka/shader-replace/a1b20bc47e3c9597.compute.views
+vodka/shader-replace/a1bf269d5b19f025.compute.dxil 137fb01372d10cba41ab9a55e625188f0c4c7a9b78bca747c21e0df4fb8fc420
+vodka/shader-replace/a25ed0e3d4d521ba.compute.dxil e9824eed406c57bf1fdf534ec2b9eec782ca1053040653badf800a91ea6667b2
+vodka/shader-replace/a41f0b553a07e79d.compute.dxil 1291679f57035327ba286a46fd7c16853991a33bc721b3721653a3efeb1de955
+vodka/shader-replace/a41f0b553a07e79d.compute.views
+vodka/shader-replace/a74a0746279f960d.compute.dxil 3778af35849992f2b1641bf4a498ff9ca052fc3b7b37d3dbb36565813bf62329
+vodka/shader-replace/a74a0746279f960d.compute.views
+vodka/shader-replace/a96bb7e19625fc8d.compute.dxil 72ccbe68966be4de78f26cb19f94b992a4648241700f5be5eb39df271a4dc6d1
+vodka/shader-replace/a96bb7e19625fc8d.compute.views
+vodka/shader-replace/aeb93e0888250bd3.compute.dxil c212c9e7635c9ee04bafdf7be0d0021700a700fda10b2147653c42e70ffbd7d4
+vodka/shader-replace/aeb93e0888250bd3.compute.views
+vodka/shader-replace/afeea48bbb9913ad.compute.dxil 3ad7cc0fd3a05b143e66f68b75913da87566c7a8cd6ae5fcee9fc8d99f478514
+vodka/shader-replace/afeea48bbb9913ad.compute.views
+vodka/shader-replace/b0f711280e298008.compute.dxil de7447c3287fa43c0e9e31813ea7f7c619186d136fc0f6cfd69abcbf8752500d
+vodka/shader-replace/b0f711280e298008.compute.views
+vodka/shader-replace/b1317a69b11072be.compute.dxil ee8235bac8ffa540313928b23fe373c9fdc2225ad6767073af8bc994cb8c0ce1
+vodka/shader-replace/b1e1f8b58b12a8bb.compute.dxil 843b3e8bf17ecefe03b2c924062e2ce6f591178dd87d1acf4bc9413b466802b9
+vodka/shader-replace/b1e1f8b58b12a8bb.compute.views
+vodka/shader-replace/b1eb5db361c10621.compute.dxil 70482204b2e7d9a5cb3fd79e5f58ec31a6c479a9c5e2d8a60c094627e056f74f
+vodka/shader-replace/b58eb3ca6ee46427.compute.dxil 3be42f4036964a5cd30c5d9230bfc875323c7f0754be31963955231df18b0df6
+vodka/shader-replace/b58eb3ca6ee46427.compute.views
+vodka/shader-replace/b8f3f7979d6bbc50.compute.dxil 25fad1ab1456768fc2c18bc4e61ee03649a9c4b672d8fcb7abbf1783de2d88f9
+vodka/shader-replace/b96880482a17f632.compute.dxil 2fd9bd4d7a58b80838af3304737f12a5adb18c7232322408ad27868a4bfae676
+vodka/shader-replace/be1e7049f0bd75d0.compute.dxil 27956a425722c1558879fc36b33493a3936a8941f30bbc03adf9cbf6ee109ebd
+vodka/shader-replace/be1e7049f0bd75d0.compute.views
+vodka/shader-replace/be59cd593738e557.compute.dxil bd0cc11a67ca5e379890e8cddfe7328543b680ff9554b20180f8998a2566a2c0
+vodka/shader-replace/be59cd593738e557.compute.views
+vodka/shader-replace/c07823591d4c66c0.compute.dxil 405b814f14ea04a727d42d1bf57f7f8a2bd86ebf573b3c2bf45758b2c5805cb5
+vodka/shader-replace/c2d3fdeffa839418.compute.dxil 8789c1873ec8883a9be0c8d510f79c37eadb5e5a882ec5361b36b082511e04e6
+vodka/shader-replace/c2d3fdeffa839418.compute.views
+vodka/shader-replace/c3f65a5eb6b8cbb3.pixel.dxil dc24a4bba3c202483fc2753fc00ffdaafe65b8f95b5f1a76afe3aa12badc02a3
+vodka/shader-replace/c4183d3cbee28e8e.compute.dxil 3c5890bb1cd0fcee08211bf8da4ccb30eff90f8bf296588bb47ae43c5b9972f9
+vodka/shader-replace/c44697c4f620d86e.compute.dxil 27956a425722c1558879fc36b33493a3936a8941f30bbc03adf9cbf6ee109ebd
+vodka/shader-replace/c44697c4f620d86e.compute.views
+vodka/shader-replace/ca91c1392fd098a4.compute.dxil 7c9f1a8ab6bb4917084cd5576c46830df8729cba4e4ed305b624aac0743cceb3
+vodka/shader-replace/ca91c1392fd098a4.compute.views
+vodka/shader-replace/caf96a3229145fa6.compute.dxil 9769002ad14f7436cee667d8930ad2642d947b25cb34ce4d2a1df30d234ecaaf
+vodka/shader-replace/caf96a3229145fa6.compute.views
+vodka/shader-replace/d3c330847c597f3c.compute.dxil ba243058a6c4d6b6089d907252b9a36dece4fe0b92f0f396a715a9575be106fd
+vodka/shader-replace/d50c03da6d935d87.compute.dxil 9f103971dbb5b1bb76dbf4e27103a393e36a8039e439bb2e90fb9495bea9717d
+vodka/shader-replace/d50c03da6d935d87.compute.views
+vodka/shader-replace/d5f6125b52723fc9.compute.dxil 7c9f1a8ab6bb4917084cd5576c46830df8729cba4e4ed305b624aac0743cceb3
+vodka/shader-replace/d5f6125b52723fc9.compute.views
+vodka/shader-replace/d72397c79be4bd1a.compute.dxil a827029ca6f8d02de5772995a7e3700dc4053cee21ff5c8ae8a0b7b8116c21c9
+vodka/shader-replace/dbdbf36298727135.compute.dxil a40363b69dfaf47a6dc38a2aa930cf25cc5a171727a9ece8df4a0c69a347a7e4
+vodka/shader-replace/dbdbf36298727135.compute.interface
+vodka/shader-replace/dbdbf36298727135.compute.views
+vodka/shader-replace/e4a9f58e3acfcf7b.compute.dxil 8d6546187852f99874b7e4a0416eae2c608726e002443471658df3b4019e60c0
+vodka/shader-replace/e8c962358d862e3f.compute.dxil 58bf2ea144050d057f2a7f6c78520e77d609faf4c3127653f4380a5bc7e95aa5
+vodka/shader-replace/e8c962358d862e3f.compute.views
+vodka/shader-replace/e9c39e7efe3c508d.compute.dxil f6b59ce81757ed564408728c0b44ec70558c9c95d13feff9944e6f8c59222c1e
+vodka/shader-replace/e9c39e7efe3c508d.compute.views
+vodka/shader-replace/eae3498e6553afa8.compute.dxil 2b87107db60cf563e7187a483eefb7d761627f97006e88dc28304a82c062ba68
+vodka/shader-replace/ecbdc68c0c21db6f.compute.dxil 314d9424dc424045974061580182b53fa41487d674ff37d192e66fe2c9c38892
+vodka/shader-replace/f0c91b4d2578f5bf.compute.dxil d9b3fa144621f6eb3c85a4093662e737d3b8c58d5346b0714ea4ded08c9b336b
+vodka/shader-replace/f22a76fcb967ee59.compute.dxil 7e16e7de0e971190d7790b2e494bd0df6efe28aa537b6ee2bf0d587822a72083
+vodka/shader-replace/f22a76fcb967ee59.compute.views
+vodka/shader-replace/f607780aa8e502d0.compute.dxil 33fce96b0c054c9d1f43d0d3d04814a18ed43ac88250e75a38059279d0639133
+vodka/shader-replace/f607780aa8e502d0.compute.views
+vodka/shader-replace/f656e96a62bb116b.compute.dxil 29ad94593890c8afe97669626943eeb07f59826ede249d56146667b2446dd923
+vodka/shader-replace/f656e96a62bb116b.compute.views
+vodka/shader-replace/f76abe011ea678b3.compute.dxil 7357a5d9a47e6cac913560451a0b63c9aaaa88b9caeab0f420ad92e5253cd625
+vodka/shader-replace/f76abe011ea678b3.compute.views
+vodka/shader-replace/fb515ca95d694c18.compute.dxil b4019e2461185d53154074d2b7aaec26c194260e14a7051e979f67008f4bffa1
+vodka/shader-replace/fb515ca95d694c18.compute.views
+vodka/shader-replace/ffd9788ba9fec033.compute.dxil 8f8c7ae9b8c26007cad4cd7ea9ff2737f7b79b86c25e232ad840804e6f0b54e9
+vodka/shader-replace/ffd9788ba9fec033.compute.views
+vodka/shader-replace/nvidia-od/191ecaed66eea3b1.compute.dxil b6c24a376807276cc34813b1553979ceb4e0f41c9370dbc07b6a45945fb0449e
+vodka/streamline/3rd-party-licenses.md
+vodka/streamline/license.txt
+vodka/streamline/nvngx_dlss.license.txt
+vodka/streamline/nvngx_dlssg.dll 8d59d49b36410dd6b62fef2503a5871d347415bd85d943fa0848563a95dd50c7
+vodka/streamline/reflex.license.txt ebf83c07fb3b2939908c3795d887afde3161c89a28ba391724efc784ce1bdabe
+vodka/streamline/sl.common.dll 38eea3b4209afc455636ea372b5933d65fcc13becec6c84d101dcfc4d8648f75
+vodka/streamline/sl.dlss_g.dll 3ed9538df724993bea8a050195a6a78b9c8c8a566d5b05ade477aab3c390e90f
+vodka/streamline/sl.interposer.dll b1d7395aebd7b9722841d64dcf7433680020b6a8e421f851c16d5ba0c2182edf
+vodka/streamline/sl.pcl.dll 5698c38e722318681f215c9fe68e45b9bedd51378acc699d8eee26e961e57770
+vodka/streamline/sl.reflex.dll 443577e869352436ff7ec8f4d9c90418d3e95368436ce219261e0f4f07a38122
+vodka/vcruntime140.dll 184146852727a9db4eea06178716bec3cdbb1015c911f6b0f915b184ad7775b2
+vodka/vcruntime140_1.dll e6bfb3662ab4b1969a73441dbe35c96d51441b6bff8cf1fe7430bd5b246ca605
+vodka/vodka.exe
+
+# VODKA changes against ad61e457. The seven binary sections use payload hashes.
+# A leading ? permits a path introduced after the 1.7.1 release.
+[patch]
+?crates/larp-core/src/policy.rs
+Cargo.lock
+Cargo.toml
+apps/larp/Cargo.toml
+apps/larp/brokestar.ico 49b6cf47f213b2ca02b2416ed449fa29a3e9250c5eadc7d1d1761571b2f843a4
+apps/larp/build.rs
+apps/larp/src/run.rs
+crates/larp-brokestar/Cargo.toml
+crates/larp-brokestar/assets/entry-save/Player~333dc56ddffd8ea0/v327/0 591eb7682f8013c5dba7418c279714ad5ad2dc9fddf7e4259bab87b1430eccd6
+crates/larp-brokestar/assets/entry-save/Player~333dc56ddffd8ea0/v327/1 9fc0fcd84d7112a9e281cefe1829365931034a1ab44cac59537c979682c397ee
+crates/larp-brokestar/assets/entry-save/Player~333dc56ddffd8ea0/v327/manifest f2753e87597b529b6dbec9d54a6af18220d367347af30c5e2af153bf7a67c052
+crates/larp-brokestar/assets/entry-save/SARC0015~f3ad35e1a05a7da0/v870/0 968d106588618bbc5e422bbd6caf2aae5c58736fc7c6f431f61a6fef7e9d5250
+crates/larp-brokestar/assets/entry-save/SARC0015~f3ad35e1a05a7da0/v870/1 502614e8dde1efe916ec9170d33487380ba188f0010a134c3258df30635c0daa
+crates/larp-brokestar/assets/entry-save/SARC0015~f3ad35e1a05a7da0/v870/manifest 50958065eed3650087801761e9a03a8b49ceed13f84202eeca0243e4659ab314
+crates/larp-brokestar/build.rs
+crates/larp-brokestar/src/bridge.rs
+crates/larp-brokestar/src/entry_save.rs
+crates/larp-brokestar/src/game.rs
+crates/larp-brokestar/src/game_actions.rs
+crates/larp-brokestar/src/lib.rs
+crates/larp-brokestar/src/mem.rs
+crates/larp-gpu/Cargo.toml
+crates/larp-gpu/src/brokestar_blend.rs
+crates/larp-gpu/src/capture.rs
+crates/larp-gpu/src/draw.rs
+crates/larp-gpu/src/host.rs
+crates/larp-gpu/src/hud_layout.rs
+crates/larp-gpu/src/lib.rs
+crates/larp-gpu/src/modinput.rs
+crates/larp-gpu/src/overlay.rs
+crates/larp-gpu/src/pager.rs
+crates/larp-gpu/src/pictures.rs
+crates/larp-gpu/src/pipeline.rs
+crates/larp-gpu/src/pipeline/blobs.rs
+crates/larp-gpu/src/pipeline/larp_cache.rs
+crates/larp-gpu/src/pipeline/make.rs
+crates/larp-gpu/src/planes.rs
+crates/larp-gpu/src/planes/shop.rs
+crates/larp-hle/src/modules/dstorage/store.rs
+crates/larp-hle/src/modules/gameinput.rs
+crates/larp-hle/src/modules/gameinput/mnk.rs
+crates/larp-hle/src/modules/kernel.rs
+crates/larp-hle/src/modules/lifecycle.rs
+crates/larp-hle/src/native_actions.rs
+crates/larp-hle/src/runtime.rs
+?crates/larp-hle/src/modules/gameinput/taps.rs

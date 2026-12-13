@@ -103,6 +103,8 @@ Every donation goes into testing, optimisation and new builds.
 
 ## Building
 
-Use `scripts\build-brokestar.ps1 -OutputFolder out\build -Harness` for the launcher and `out\build\harness.exe vodka` for the migration check. The runtime is built separately from [the Brokestar VODKA branch](https://github.com/napalen0/brokestar-larp/tree/brokestar-vodka-0.7.0) in the sibling `vodka` checkout. Place Microsoft's redistributable x64 MSVC DLLs (msvcp140, vcruntime140 and vcruntime140_1) in the runtime cache. Run `scripts\release-vodka.ps1 -OutputFolder <empty-dir> -RuntimeFolder <cache> -AgentExe <agent> -Zip -Setup` to package the compiled runtime and multiplayer agent. The packaging script fetches and verifies missing graphics dependencies with VODKA's helper.
+Build the Windows launcher with `scripts\build-brokestar.ps1 -OutputFolder out\build -Harness`. Run `out\build\harness.exe updater` to check rollback and `out\build\harness.exe vodka` to check migration.
+
+Packaging requires Python 3.10+, Git, a separately built multiplayer agent and the [Brokestar VODKA runtime](https://github.com/napalen0/brokestar-larp). Build each program separately to keep the client and host dependencies apart. Run `scripts\release-vodka.ps1 -OutputFolder out\Brokestar-Launcher-<version> -RuntimeFolder <cache> -AgentExe <agent> -Zip -Setup`. The packaging script checks client build roles, the list of approved files, dependency checksums, the runtime patch and the final ZIP. It does not publish to GitHub.
 
 <sub>GPL-3.0-or-later. Engine: [VODKA](https://github.com/skuza-oss/vodka) by skuza, based on LarpCity. Runtime changes ship with each release (`source/vodka-brokestar.patch`). Third parties include NVIDIA DLSS and Streamline, AMD FidelityFX, SDL3, Microsoft D3D12 and WebView2.</sub>

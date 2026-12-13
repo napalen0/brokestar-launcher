@@ -1,11 +1,10 @@
 # Brokestar Launcher: builds the exe (the .NET Framework's own compiler, C# 5, nothing to install) and puts its
 # library pages and WebView2 beside it.
-#   scripts\build-brokestar.ps1 -OutputFolder D:\Claude\tmp-codex\fs-build\out
+#   scripts\build-brokestar.ps1 -OutputFolder out\build
 #   scripts\build-brokestar.ps1 -OutputFolder <dir> -Harness     also tools\harness\harness.exe (the settings check)
 #   scripts\build-brokestar.ps1 -OutputFolder <dir> -PackFolder <a release folder>
 #       also the shared pack beside the exe (streamline, fidelityfx, mfg-unlocker), as the release puts it: without it
 #       the launcher finds no frame generation on cards without native DLSS-G and saves it as off (2026-12-03).
-# The sources were recovered from the built exe on 2026-12-02 (ILSpy) after the original tree was deleted.
 param(
     [Parameter(Mandatory)][string]$OutputFolder,
     [switch]$Harness,
