@@ -1,10 +1,8 @@
 <div align="center">
 
-<img src="docs/cover.jpg" alt="Brokestar MP" width="100%">
+# Brokestar MP & Launcher
 
-# Brokestar MP · Launcher
-
-**Play GTA VI on PC with friends, join a drift server or run your own world.**
+**Join the official Drift server, play on community servers or host your own GTA VI game mode on PC.**
 
 [![Download](https://img.shields.io/github/v/release/napalen0/brokestar-launcher?style=for-the-badge&color=ffb000&label=Download)](https://github.com/napalen0/brokestar-launcher/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/napalen0/brokestar-launcher/total?style=for-the-badge&color=2b2b33)](https://github.com/napalen0/brokestar-launcher/releases)
@@ -12,9 +10,21 @@
 
 [**Telegram**](https://t.me/redsuns_exe) · [**Discord**](https://discord.com/channels/1538574484905394197/1538581244353323108) · [**Fluxer**](https://fluxer.gg/0tfy2wZC) · [Website](https://redsuns.ru/brokestar/) · [Wiki](https://redsuns.ru/brokestar/wiki/) · [Server Kit](https://github.com/napalen0/brokestar-server-kit/releases/latest)
 
+<img src="docs/screenshot.jpg" alt="Brokestar Launcher showing the game library, single player and Grand Theft Auto Online II" width="100%">
+
 </div>
 
-Brokestar MP is a community multiplayer mod for GTA VI. The Windows launcher includes the multiplayer client and a Brokestar build of [VODKA 0.7.0](https://github.com/skuza-oss/vodka/releases/tag/v0.7.0). Use the same library to switch between online play and single player.
+## Multiplayer
+
+**The multiplayer core is live.** You can join **Brokestar 1** today or run a dedicated server with the [Brokestar Server Kit](https://github.com/napalen0/brokestar-server-kit/releases/latest). The Windows launcher includes the multiplayer client and a Brokestar build of [VODKA 0.7.0](https://github.com/skuza-oss/vodka/releases/tag/v0.7.0).
+
+| Available now | What you can do |
+| --- | --- |
+| **Server browser** | Find official and community servers in the same list. Compare modes, player counts and ping, save favourites or connect by address. |
+| **Player and vehicle sync** | See nearby players move, enter cars and ride together. The server reserves seats during entry and transfers control when the driver sits down. |
+| **Voice, chat and maps** | Talk to players nearby, send text messages and find teammates using overhead names and map markers. Hosts can set the voice range and player visibility. |
+| **Official Drift server** | Choose a vehicle from your garage, visit tuning shops and chain drifts for a higher score. |
+| **Community servers** | Run a dedicated Windows or Linux server, set your own rules and build a game mode with Lua 5.4. |
 
 ## Join a server
 
@@ -24,11 +34,17 @@ Brokestar MP is a community multiplayer mod for GTA VI. The Windows launcher inc
 
 <img src="docs/server-browser.png" alt="Brokestar server browser showing the official Brokestar 1 Drift server, player count, ping and Connect button" width="100%">
 
-Check the mode, player count and ping before you join. Use **Favourites** to save servers, **Recent** to get back into a session or **Direct connect** for a server address. The **LAN** tab lists servers on your local network.
+Use **Recent** to rejoin a session or **LAN** to look for servers on your local network. For single player, select **Grand Theft Auto VI** in the same library.
 
-## On the road
+## Brokestar 1: Official Drift Server
 
-Drive together, ride as a passenger and talk to nearby players. On **Brokestar 1**, open the garage to choose a car, visit a mod shop on the map and build a drift combo. Community servers can change the rules, controls and activities.
+**Brokestar 1 is our playable demo of what you can build with the [Brokestar Server Kit](https://github.com/napalen0/brokestar-server-kit).** Join the official Drift server to try the multiplayer core and see how a custom game mode uses it.
+
+Open the garage with **F6**, pick a car and head to a tuning shop marked on the map. Take a friend along as a passenger, chain a few drifts and type `/top` in chat to see how your best run compares with the rest of the session.
+
+**How the leaderboard works:** when a player finishes a drift, the server sends the [`drift` event](https://redsuns.ru/brokestar/wiki/api/server/#event-drift) to Lua with the player, score, multiplier and duration. Our Drift script keeps each player's best run, announces a new leader and answers `/top`. Your own script could use the same event to run timed competitions or team challenges.
+
+The Server Kit gives community hosts the same multiplayer core, the Lua API and a [starter resource](https://github.com/napalen0/brokestar-server-kit/tree/main/resources/welcome). The official Drift mode, its garage and its economy are specific to Brokestar 1 and are not bundled with the kit.
 
 <img src="docs/multiplayer.jpg" alt="Players driving together under an overpass on Brokestar 1, with the multiplayer HUD and minimap visible" width="100%">
 
@@ -41,7 +57,15 @@ Drive together, ride as a passenger and talk to nearby players. On **Brokestar 1
 | **G** | Shop on Brokestar 1 |
 | **F10** | Graphics settings |
 
-Multiplayer is in development. Vehicle contacts, seating and character animations can still look different between clients. [Report an issue](https://github.com/napalen0/brokestar-launcher/issues) with your launcher version, GPU, server name and steps to reproduce it.
+Vehicle contacts, seating transitions and character animations can still look different between clients. [Report an issue](https://github.com/napalen0/brokestar-launcher/issues) with your launcher version, GPU, server name and steps to reproduce it.
+
+## Host a community server
+
+1. Download the [Windows or Linux x64 Server Kit](https://github.com/napalen0/brokestar-server-kit/releases/latest). No game files or GPU are needed on the server.
+2. Register your server in [Keymaster](https://redsuns.ru/dev/). Put the key in your private `server.cfg` and follow the [hosting guide](https://redsuns.ru/brokestar/wiki/hosting/) to configure the network and start the server.
+3. Try `/online` in the included [welcome resource](https://github.com/napalen0/brokestar-server-kit/tree/main/resources/welcome). It replies in the player's launcher language. Use the [Lua API](https://redsuns.ru/brokestar/wiki/api/) to handle joins, create commands, share game state and add [map blips](https://redsuns.ru/brokestar/wiki/api/#catalog).
+
+The launcher updates the client for every server. Hosts [update the server executable separately](https://redsuns.ru/brokestar/wiki/hosting/#upgrade) and keep their own configuration and resources.
 
 ## Launcher and requirements
 
@@ -50,21 +74,13 @@ Multiplayer is in development. Vehicle contacts, seating and character animation
 Choose from 19 interface languages. Configure keyboard and mouse controls, resolution, scaling, frame generation, HDR and frame limits in **Settings**. Available graphics options depend on your hardware.
 
 <details>
-<summary>Single-player library and updates</summary>
+<summary>Updates and migration from earlier versions</summary>
 
-<img src="docs/screenshot.jpg" alt="Single-player library in Brokestar Launcher" width="100%">
-
-Select **Grand Theft Auto VI** in the library for single player. To update, quit the game, restart the launcher and accept the update from GitHub Releases. The launcher checks the ZIP against its SHA-256 checksum and preserves your settings, saves and cache.
+To update, quit the game, restart the launcher and accept the update from GitHub Releases. The launcher checks the ZIP against its SHA-256 checksum and preserves your settings, saves and cache.
 
 Upgrading from 1.5.x? Keep your existing data and shader cache. The first launch imports keyboard settings into `larp-data\bindings.ini`, preserves `controls.ini` and may rebuild some shaders. The runtime now starts from `vodka\vodka.exe`.
 
 </details>
-
-## Host a community server
-
-Download the [Server Kit for Windows or Linux x64](https://github.com/napalen0/brokestar-server-kit/releases/latest), register a server in [Keymaster](https://redsuns.ru/dev/) and follow the [hosting guide](https://redsuns.ru/brokestar/wiki/hosting/). The kit includes a working Lua example. Use the [Lua API](https://redsuns.ru/brokestar/wiki/api/) to create a mode, add [map blips](https://redsuns.ru/brokestar/wiki/api/#catalog) and handle player events.
-
-The launcher updates players' clients. Server owners update the server executable separately. Keep your server key private.
 
 ## Community
 
