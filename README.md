@@ -1,61 +1,76 @@
 <div align="center">
 
-<img src="docs/logo.png" width="96" alt="Brokestar">
+<img src="docs/cover.jpg" alt="Brokestar MP" width="100%">
 
-# Brokestar Launcher
+# Brokestar MP · Launcher
 
-**GTA VI on PC in one click.**<br>
-Brokestar multiplayer and single player on VODKA, with settings and automatic updates in one launcher.
+**Play GTA VI on PC with friends, join a drift server or run your own world.**
 
-[![Release](https://img.shields.io/github/v/release/napalen0/brokestar-launcher?style=for-the-badge&color=8f7cff&label=release)](https://github.com/napalen0/brokestar-launcher/releases/latest)
+[![Download](https://img.shields.io/github/v/release/napalen0/brokestar-launcher?style=for-the-badge&color=ffb000&label=Download)](https://github.com/napalen0/brokestar-launcher/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/napalen0/brokestar-launcher/total?style=for-the-badge&color=2b2b33)](https://github.com/napalen0/brokestar-launcher/releases)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-2b2b33?style=for-the-badge&logo=windows&logoColor=white)
-![Languages](https://img.shields.io/badge/languages-19-2b2b33?style=for-the-badge)
 
-[**Download**](https://github.com/napalen0/brokestar-launcher/releases/latest) · [Telegram](https://t.me/redsuns_exe) · [Fluxer](https://fluxer.gg/0tfy2wZC) · [Support](#support-the-project)
-
-<img src="docs/screenshot.jpg" alt="Brokestar Launcher" width="100%">
+[**Telegram**](https://t.me/redsuns_exe) · [**Discord**](https://discord.com/channels/1538574484905394197/1538581244353323108) · [**Fluxer**](https://fluxer.gg/0tfy2wZC) · [Website](https://redsuns.ru/brokestar/) · [Wiki](https://redsuns.ru/brokestar/wiki/) · [Server Kit](https://github.com/napalen0/brokestar-server-kit/releases/latest)
 
 </div>
 
-## Why Brokestar
+Brokestar MP is a community multiplayer mod for GTA VI. The Windows launcher includes the multiplayer client and a Brokestar build of [VODKA 0.7.0](https://github.com/skuza-oss/vodka/releases/tag/v0.7.0). Use the same library to switch between online play and single player.
 
-| | |
-|---|---|
-| **One click to play** | Point the launcher at your game folder once, then press **Play**. No scripts, no command lines, no config files to edit by hand. |
-| **The build comes with it** | The launcher ships Brokestar's build of [VODKA 0.7.0](https://github.com/skuza-oss/vodka/releases/tag/v0.7.0) with everything it needs beside it: DLSS, FSR, frame generation, the replacement shaders. Nothing else to download or put together. |
-| **Steady frame rate** | Frame-rate cap and sync interval, pipelines prepared before you play, shader waits kept short, memory budgets for your card, NVIDIA Reflex. |
-| **Settings that make sense** | Console mode (Series X / S), resolution, window, upscaler and its quality, frame generation, HDR, HUD, motion blur, memory: each with a plain explanation, on one page. F10 opens the in-game picture settings. Some changes take effect after restart. |
-| **Your language everywhere** | 19 languages. The game and multiplayer HUD follow the launcher's language (English where the game has none). |
-| **Keyboard and mouse** | Bindings and mouse settings in the launcher, the same ones the game uses. |
-| **Updates itself** | New versions come from this page and install from the launcher, checked by SHA-256. Your saves, caches and settings stay as they are. |
-| **Installer or zip** | `Setup.exe` installs into your own folder with shortcuts, no administrator rights needed. Or unpack the zip anywhere. |
+## Join a server
 
-## Multiplayer · in development
+1. [Download the latest release](https://github.com/napalen0/brokestar-launcher/releases/latest). Run **Setup.exe**, or extract the **ZIP** to a writable folder and open `Brokestar Launcher.exe`.
+2. Select your game folder when prompted. **Game files are not included.** You need your own copy.
+3. Choose **Grand Theft Auto Online II** in **My library**. Open **All**, find **Brokestar 1** for the official Drift server or pick a community server, then select **Connect**.
 
-**Grand Theft Auto Online II** is Brokestar's multiplayer mod: free roam on community servers, the first ones built around drifting.
+<img src="docs/server-browser.png" alt="Brokestar server browser showing the official Brokestar 1 Drift server, player count, ping and Connect button" width="100%">
 
-- Brokestar account, login and server list right in the launcher; join a server in one click.
-- Our own synchronisation of cars and players, made for driving: smooth copies of other players' cars, contact that feels like a car, engine sound and gears.
-- The server, its documentation (API), a reference client and the Brokestar server forum get their own home, separate from this launcher.
+Check the mode, player count and ping before you join. Use **Favourites** to save servers, **Recent** to get back into a session or **Direct connect** for a server address. The **LAN** tab lists servers on your local network.
 
-The launcher gives you the game build and the connection to servers. News and updates on [Telegram](https://t.me/redsuns_exe) and [Fluxer](https://fluxer.gg/0tfy2wZC).
+## On the road
 
-## Quick start
+Drive together, ride as a passenger and talk to nearby players. On **Brokestar 1**, open the garage to choose a car, visit a mod shop on the map and build a drift combo. Community servers can change the rules, controls and activities.
 
-1. Download from [Releases](https://github.com/napalen0/brokestar-launcher/releases/latest):
-   - `Brokestar-Launcher-<version>-Setup.exe` (installs, adds shortcuts), or
-   - `Brokestar-Launcher-<version>.zip` (unpack to any folder you can write to and run `Brokestar Launcher.exe`).
-2. Select your game folder (the one with the game's `.exe`).
-3. Press **Play**.
+<img src="docs/multiplayer.jpg" alt="Players driving together under an overpass on Brokestar 1, with the multiplayer HUD and minimap visible" width="100%">
 
-**Requirements:** Windows 10/11 x64 · DirectX 12 GPU (NVIDIA RTX recommended; experimental support for AMD RDNA 2 and newer with FSR) · 16 GB RAM or more (with 16 GB keep Windows' page file on).<br>
-**No game files are included.** You need your own copy of the game.
+| Default key | Action |
+| --- | --- |
+| **V** (hold) | Proximity voice chat |
+| **T** | Text chat |
+| **M** | Map |
+| **F6** | Garage on Brokestar 1 |
+| **G** | Shop on Brokestar 1 |
+| **F10** | Graphics settings |
+
+Multiplayer is in development. Vehicle contacts, seating and character animations can still look different between clients. [Report an issue](https://github.com/napalen0/brokestar-launcher/issues) with your launcher version, GPU, server name and steps to reproduce it.
+
+## Launcher and requirements
+
+**Windows 10 or 11 x64** · **DirectX 12 GPU** · **16 GB RAM or more**. NVIDIA RTX is recommended. AMD RDNA 2 and newer with FSR are experimental. Leave the Windows page file enabled on 16 GB systems.
+
+Choose from 19 interface languages. Configure keyboard and mouse controls, resolution, scaling, frame generation, HDR and frame limits in **Settings**. Available graphics options depend on your hardware.
+
+<details>
+<summary>Single-player library and updates</summary>
+
+<img src="docs/screenshot.jpg" alt="Single-player library in Brokestar Launcher" width="100%">
+
+Select **Grand Theft Auto VI** in the library for single player. To update, quit the game, restart the launcher and accept the update from GitHub Releases. The launcher checks the ZIP against its SHA-256 checksum and preserves your settings, saves and cache.
+
+Upgrading from 1.5.x? Keep your existing data and shader cache. The first launch imports keyboard settings into `larp-data\bindings.ini`, preserves `controls.ini` and may rebuild some shaders. The runtime now starts from `vodka\vodka.exe`.
+
+</details>
+
+## Host a community server
+
+Download the [Server Kit for Windows or Linux x64](https://github.com/napalen0/brokestar-server-kit/releases/latest), register a server in [Keymaster](https://redsuns.ru/dev/) and follow the [hosting guide](https://redsuns.ru/brokestar/wiki/hosting/). The kit includes a working Lua example. Use the [Lua API](https://redsuns.ru/brokestar/wiki/api/) to create a mode, add [map blips](https://redsuns.ru/brokestar/wiki/api/#catalog) and handle player events.
+
+The launcher updates players' clients. Server owners update the server executable separately. Keep your server key private.
 
 ## Community
 
-[![Telegram](https://img.shields.io/badge/Telegram-redsuns__exe-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/redsuns_exe)
-[![Fluxer](https://img.shields.io/badge/Fluxer-English%20community-4641D9?style=for-the-badge)](https://fluxer.gg/0tfy2wZC)
+[Telegram · RedSuns](https://t.me/redsuns_exe) · [Fluxer · English community](https://fluxer.gg/0tfy2wZC) · [GitHub Issues](https://github.com/napalen0/brokestar-launcher/issues)
+
+[Discord server rules](https://discord.com/channels/1538574484905394197/1538581244353323108) (members only) · [Telegram community chat](https://t.me/redsuns_chat)
 
 ## Support the project
 
@@ -69,10 +84,6 @@ Every donation goes into testing, optimisation and new builds.
 | **USDT (TRC-20)** | `TCjiFjFGooYEroL48jwV816ztuxSU2Q7T8` |
 
 ---
-
-## Upgrading from 1.5.x
-
-Restart the launcher, apply the update and restart the game. Keep the existing data and shader cache; some shaders will be rebuilt on the first launch. The new build runs `vodka\vodka.exe`. On first use the launcher imports keyboard settings into `larp-data\bindings.ini` and keeps the original `controls.ini`. Online defaults: V for voice, M for map, G for shop, N for horn, Num2 for landing gear.
 
 ## Building
 
