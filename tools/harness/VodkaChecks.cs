@@ -27,7 +27,7 @@ namespace Foxhound
 					"stream_budget = 4000", "card_budget = 8192", "prompts = keys"
 				});
 				string settings = Path.Combine(title, "settings.ini");
-				File.WriteAllLines(settings, new[] { "[picture]", "gamma = 12", "upscaler = fsr" });
+				File.WriteAllLines(settings, new[] { "[picture]", "gamma = 12", "upscaler = fsr", "resolution = 1920X1080" });
 				string old = Path.Combine(data, "controls.ini");
 				const string original = "move_up = J\nsensitivity = 1.5\ninvert_y = 1\nflight_gear = NumAdd\n";
 				File.WriteAllText(old, original);
@@ -52,6 +52,22 @@ namespace Foxhound
 				var picture = Larp.Entries(File.ReadAllText(settings));
 				Check(picture["gamma"] == "12" && picture["upscaler"] == "fsr");
 				Check(picture["hdr"] == "on" && picture["display_mode"] == "windowed");
+
+				Check(!picture.ContainsKey("resolution") && env["LARP_RESOLUTION"] == "1920x1080");
+				// Both console presets must honor the same explicit output size.
+				Larp.Set(store, here, "console", "series-x");
+				Larp.Set(store, here, "display_mode", "borderless");
+				Larp.Migrate(store, here);
+				Check(Larp.Arguments(store, here, game).Contains("--console series-x"));
+				Check(Larp.Open(here).Picture["display_mode"] == "borderless");
+				Check(Larp.EnvironmentFor(store, here, game, cache)["LARP_RESOLUTION"] == "1920x1080");
+				Larp.Set(store, here, "resolution", "2560x1600");
+				File.AppendAllText(settings, "resolution = 3840x2160\n");
+				Larp.Migrate(store, here);
+				Check(Larp.EnvironmentFor(store, here, game, cache)["LARP_RESOLUTION"] == "2560x1600");
+				Check(!Larp.Open(here).Picture.ContainsKey("resolution"));
+				Larp.Set(store, here, "resolution", "default");
+				Check(!Larp.EnvironmentFor(store, here, game, cache).ContainsKey("LARP_RESOLUTION"));
 
 				LarpControls.Handle(here, new[] { "ctl", "larp", "bind", "move_left", "80" });
 				Larp.Migrate(store, here);

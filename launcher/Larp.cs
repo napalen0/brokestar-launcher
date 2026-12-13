@@ -64,7 +64,7 @@ namespace Foxhound
 		{
 			D("console", Where.Menu, "console", "cards", "series-x", "series-s", "series-x"),
 
-			D("resolution", Where.Picture, "display", "list", "default", Picture("3840x2400", "3840x2160", "3440x1440", "2560x1600", "2560x1440", "1920x1200", "1920x1080", "1680x1050", "1664x936", "1280x800", "1280x720")),
+			D("resolution", Where.Menu, "display", "list", "default", Picture("3840x2400", "3840x2160", "3440x1440", "2560x1600", "2560x1440", "1920x1200", "1920x1080", "1680x1050", "1664x936", "1280x800", "1280x720")),
 			D("display_mode", Where.Picture, "display", "list", "borderless", "windowed", "borderless"),
 			D("frame_rate", Where.Picture, "display", "list", "default", Picture("20", "30", "40", "60")),
 			D("sync_interval", Where.Picture, "display", "list", "default", Picture("1", "2", "3", "4")),
@@ -384,6 +384,21 @@ namespace Foxhound
 				}
 				string settings = SettingsFile(here);
 				Dictionary<string, string> picture = Entries(Read(settings));
+				// VODKA makes its output buffers before applying picture settings.
+				// Keep resolution with this installation's other startup options.
+				string legacy;
+				if (picture.TryGetValue("resolution", out legacy))
+				{
+					string menu = MenuFile(here);
+					string size = Array.Find(Find("resolution").Values,
+						v => string.Equals(v, legacy, StringComparison.OrdinalIgnoreCase));
+					if (size != null)
+					{
+						if (!MenuValues(menu).ContainsKey("resolution")) SetMenu(menu, "resolution", size);
+						// Only retire the old entry after the launch option has been saved.
+						Write(settings, Upsert(Read(settings), "picture", "resolution", null, null));
+					}
+				}
 				string display;
 				if (!picture.ContainsKey("display_mode") && MenuValues(MenuFile(here)).TryGetValue("display_mode", out display))
 					Set(store, here, "display_mode", display);
@@ -478,6 +493,10 @@ namespace Foxhound
 				if (name.IndexOf(' ') >= 0) continue;
 				env[name] = line.Substring(eq + 1).Trim();
 			}
+			// An explicit selection takes priority over stale Extra entries. On
+			// "Game default" users can still supply their own launch override.
+			string resolution = current("resolution");
+			if (resolution != "default") env["LARP_RESOLUTION"] = resolution;
 			return env;
 		}
 
