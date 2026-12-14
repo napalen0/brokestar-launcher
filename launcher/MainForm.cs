@@ -2571,6 +2571,7 @@ namespace Foxhound
 				return;
 			}
 			env["BROKESTAR_MP_SERVER"] = mpServer;
+			env["BROKESTAR_MP_LAB"] = IsDriftLab ? "1" : "0";
 			env["BROKESTAR_MP_NAME"] = mpName ?? "";
 			env["BROKESTAR_MP_PASSWORD"] = mpPassword ?? "";
 			// The accounts service's join ticket for this server (protocol 8; Account.cs); the agent sends it.
@@ -2603,6 +2604,7 @@ namespace Foxhound
 				return;
 			}
 			env["BROKESTAR_MP_SERVER"] = mpServer;
+			env["BROKESTAR_MP_LAB"] = IsDriftLab ? "1" : "0";
 			env["BROKESTAR_MP_NAME"] = mpName ?? "";
 			env["BROKESTAR_MP_PASSWORD"] = mpPassword ?? "";
 			env["BROKESTAR_MP_AGENT"] = MpTool("brokestar-agent.exe");
@@ -2627,6 +2629,7 @@ namespace Foxhound
 		// offered again.
 		private void CheckUpdate(bool asked = false)
 		{
+			if (Store.LocalLab) return;
 			if (!asked && store.Get("update_check", "on") == "off")
 			{
 				return;

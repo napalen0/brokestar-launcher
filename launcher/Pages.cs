@@ -16,6 +16,7 @@ namespace Foxhound
 		private static readonly int OpenPageMessage = PageNative.RegisterWindowMessage("BrokestarOpenPage");
 
 		private GamePage gamePage;
+		private bool IsDriftLab { get { return Store.LocalLab && mpServer == "127.0.0.1:17788"; } }
 
 		protected override void WndProc(ref Message m)
 		{
@@ -30,7 +31,9 @@ namespace Foxhound
 
 		private void OpenGamePage(int page, int pid)
 		{
-			if (page < 1 || page > 5 || game == null || game.HasExited || mpTicketFile == null) return;
+			if (page < 1 || page > 6 || game == null || game.HasExited || mpTicketFile == null) return;
+			if ((page == 1 || page == 5) && IsDriftLab) return;
+			if (page == 5 && AccountToken().Length == 0) return;
 			IntPtr window = PageNative.MainWindowOf(pid);
 			if (window == IntPtr.Zero || PageNative.IsIconic(window)) return;
 			if (gamePage != null && gamePage.Window == window)
@@ -39,7 +42,8 @@ namespace Foxhound
 					if (page == 5) gamePage.DeferPreload(pid);
 					return;
 				}
-				if (page == 5 || (page != 4 && gamePage.Reopen(page))) return;
+				if (page == 6 && gamePage.visible) return;
+				if (page == 5 || (page != 4 && page != 6 && gamePage.Reopen(page))) return;
 			}
 			if (!PageNative.FromLaunch(pid, game.Id)) return;
 			if (gamePage != null) gamePage.Dispose();
@@ -61,7 +65,11 @@ namespace Foxhound
 			private CoreWebView2Environment env;
 			private bool raised, raiseSaid;
 			private DateTime nextRaise;
-			private bool disposed, login, gReleased, wanted, ready, visible, shopLoadFailed;
+			private bool disposed, login, gReleased, wanted, ready, shopLoadFailed;
+			internal bool visible;
+			private readonly bool panel;
+			private string panelNonce;
+			private DateTime panelExpiry;
 			private bool waitForRelease;
 			private long closedAt;
 			private Rectangle bounds;
@@ -71,10 +79,11 @@ namespace Foxhound
 				this.owner = owner;
 				Window = window;
 				Joining = page == 4;
+				panel = page == 6;
 				sessionFile = owner.mpTicketFile;
-				sessionAccount = owner.AccountToken();
+				sessionAccount = panel ? "" : owner.AccountToken();
 				wanted = page != 5;
-				login = Joining || owner.AccountToken().Length == 0;
+				login = !panel && (Joining || owner.AccountToken().Length == 0);
 				destination = Destination(page);
 				gReleased = !PageNative.GDown();
 				follow.Interval = 40;
@@ -88,7 +97,7 @@ namespace Foxhound
 
 			internal bool Reopen(int page)
 			{
-				if (disposed || destination != Destination(page) || sessionFile != owner.mpTicketFile || sessionAccount != owner.AccountToken()) return false;
+				if (panel || disposed || destination != Destination(page) || sessionFile != owner.mpTicketFile || sessionAccount != owner.AccountToken()) return false;
 				if (closedAt != 0 && Stopwatch.GetTimestamp()-closedAt < Stopwatch.Frequency/5) return true;
 				// Don't reuse a failed preload or a dismissed error page. OpenGamePage starts a fresh request.
 				if (shopLoadFailed && !visible) return false;
@@ -107,11 +116,11 @@ namespace Foxhound
 				Place();
 				PageNative.Capture(Window, owner.Handle);
 				waitForRelease = false;
-				if (!login) PageNative.MarkShop(Window, owner.Handle);
+				if (!panel && !login) PageNative.MarkShop(Window, owner.Handle);
 				controller.IsVisible = true;
 				visible = true;
 				if (PageNative.IsForeground(Window)) controller.MoveFocus(CoreWebView2MoveFocusReason.Programmatic);
-				Header();
+				if (!panel) Header();
 			}
 
 			internal async void Open()
@@ -122,7 +131,7 @@ namespace Foxhound
 					// frames, and backgrounds a renderer it thinks unseen: the G menu lagged with the blur gone (2026-12-08).
 					var options = new CoreWebView2EnvironmentOptions("--disable-features=CalculateNativeWinOcclusion "
 						+ "--disable-renderer-backgrounding --disable-backgrounding-occluded-windows --disable-background-timer-throttling");
-					env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Store.Dir, "game-webview"), options);
+					env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Store.Dir, panel ? "resource-webview" : "game-webview"), options);
 					if (disposed || !PageNative.IsWindow(Window)) { Dispose(); return; }
 					var c = await env.CreateCoreWebView2ControllerAsync(Window);
 					if (disposed || !PageNative.IsWindow(Window)) { c.Close(); Dispose(); return; }
@@ -133,6 +142,7 @@ namespace Foxhound
 					core.Settings.IsZoomControlEnabled = false;
 					core.Settings.IsStatusBarEnabled = false;
 					core.Settings.IsSwipeNavigationEnabled = false;
+					if (panel) { OpenPanel(core); return; }
 					core.SetVirtualHostNameToFolderMapping(new Uri(LibraryIndex).Host, Path.Combine(owner.here, "library"), CoreWebView2HostResourceAccessKind.DenyCors);
 					core.NavigationStarting += (s,e) => { if (!IsAccountPage(e.Uri)) e.Cancel = true; };
 					core.NewWindowRequested += (s,e) => { e.Handled = true; };
@@ -141,6 +151,12 @@ namespace Foxhound
 						if (!e.IsSuccess) { Failed(new InvalidOperationException("account page " + e.WebErrorStatus)); return; }
 						if (!IsAccountPage(core.Source)) return;
 						try {
+							// A 401 or sign-out can also take a running shop to the login page.
+							if (!login && new Uri(core.Source).AbsolutePath.EndsWith("/auth.html",StringComparison.Ordinal)) {
+								login = true;
+								if (visible) { PageNative.ClearShop(Window); Place(); }
+								c.DefaultBackgroundColor = Color.FromArgb(14,15,17);
+							}
 							// Older installed shop pages finish rendering during navigation.
 							if (login || await core.ExecuteScriptAsync("typeof startShop !== 'function'")=="true") {
 								if (!disposed) { ready = true; ShowReady(); }
@@ -172,13 +188,21 @@ namespace Foxhound
 						requestAnimationFrame(tick);
 						addEventListener('visibilitychange',()=>{ last=0; n=0; worst=0; slow=0; since=performance.now(); });
 					}");
-					await core.AddScriptToExecuteOnDocumentCreatedAsync(@"addEventListener('keydown', e => {
-						if (e.repeat || !/shop\.html$/.test(location.pathname)) return;
-						const g=e.code==='KeyG' && !e.ctrlKey && !e.altKey && !e.metaKey && !e.target.closest('input,textarea,select,[contenteditable=true]');
-						if (g || (e.key==='Escape' && !document.querySelector('.modal.on'))) {
-							e.stopImmediatePropagation(); e.preventDefault(); chrome.webview.postMessage(g?'menu-g':'acct-close');
-						}
-					},true);");
+					await core.AddScriptToExecuteOnDocumentCreatedAsync(@"{
+						const auth=/auth\.html$/.test(location.pathname) && !/ingame=1/.test(location.search);
+						const close=(e,msg)=>{e.stopImmediatePropagation(); e.preventDefault(); chrome.webview.postMessage(msg);};
+						const back=()=>document.querySelector('#v-code.on,#v-forgot.on');
+						// Optional sign-in has no splash to go back to. Leave nested recovery and verification alone.
+						if (auth) addEventListener('click',e=>{
+							if (e.target.closest('#leave') && !back()) close(e,'acct-close');
+						},true);
+						if (auth || /shop\.html$/.test(location.pathname)) addEventListener('keydown', e => {
+							if (e.repeat || e.isComposing || document.querySelector('dialog[open]')) return;
+							const g=e.code==='KeyG' && !e.ctrlKey && !e.altKey && !e.metaKey && !e.target.closest('input,textarea,select,[contenteditable=true]');
+							if (g || (e.key==='Escape' && !document.querySelector('.modal.on') && !(auth && back())))
+								close(e,g?'menu-g':'acct-close');
+						},true);
+					}");
 					await core.AddScriptToExecuteOnDocumentCreatedAsync(@"if (/auth\.html$/.test(location.pathname) && !/ingame=1/.test(location.search)) {
 						document.addEventListener('DOMContentLoaded', () => {
 							const style=document.createElement('style');
@@ -198,6 +222,78 @@ namespace Foxhound
 				catch (Exception ex) { Failed(ex); }
 			}
 
+			// A resource never shares a document, profile, host mapping or message handler with Accounts.
+			private void OpenPanel(CoreWebView2 core)
+			{
+				string file = Path.ChangeExtension(sessionFile,"panel");
+				if (!File.Exists(file) || new FileInfo(file).Length > 131100) { Dispose(); return; }
+				string packet = File.ReadAllText(file);
+				if (packet.Length < 17 || packet[16] != '\n') { Dispose(); return; }
+				panelNonce = packet.Substring(0,16);
+				panelExpiry = DateTime.UtcNow.AddSeconds(120);
+				core.Settings.AreHostObjectsAllowed = false;
+				core.Settings.AreDevToolsEnabled = false;
+				core.Settings.AreDefaultScriptDialogsEnabled = false;
+				core.Settings.AreBrowserAcceleratorKeysEnabled = false;
+				core.PermissionRequested += (s,e) => { e.State = CoreWebView2PermissionState.Deny; };
+				core.NewWindowRequested += (s,e) => { e.Handled = true; };
+				core.DownloadStarting += (s,e) => { e.Cancel = true; };
+				// NavigateToString reports a data URI at NavigationStarting, then about:blank
+				// as the document/message origin. Only the exact initial document is allowed.
+				string document = PanelDocument(packet.Substring(17));
+				string initial = "data:text/html;charset=utf-8;base64," + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(document));
+				bool first = true;
+				core.NavigationStarting += (s,e) => {
+					e.Cancel = !first || (e.Uri != "about:blank" && e.Uri != initial);
+					first = false;
+				};
+				core.FrameNavigationStarting += (s,e) => { e.Cancel = e.Uri != "about:srcdoc" && e.Uri != "about:blank"; };
+				core.AddWebResourceRequestedFilter("*",CoreWebView2WebResourceContext.All);
+				core.WebResourceRequested += (s,e) => {
+					if (!disposed && !e.Request.Uri.StartsWith("about:",StringComparison.Ordinal))
+						e.Response = env.CreateWebResourceResponse(null,403,"Blocked","");
+				};
+				core.WebMessageReceived += (s,e) => {
+					if (disposed || e.Source != "about:blank") return;
+					try {
+						string text = e.TryGetWebMessageAsString();
+						if (text == null || text.Length > 1024) return;
+						FinishPanel(text);
+						Dispose();
+					} catch (COMException) { Dispose(); }
+				};
+				core.NavigationCompleted += (s,e) => {
+					if (disposed) return;
+					if (!e.IsSuccess) { Dispose(); return; }
+					ready = true;
+					ShowReady();
+				};
+				Place();
+				controller.DefaultBackgroundColor = Color.Transparent;
+				core.NavigateToString(document);
+				follow.Start();
+			}
+
+			private void FinishPanel(string text)
+			{
+				if (panelNonce == null) return;
+				string answer = Path.ChangeExtension(sessionFile,"answer");
+				try {
+					File.WriteAllText(answer + ".part",panelNonce + "\n" + text);
+					File.Move(answer + ".part",answer);
+				} catch (IOException) { } catch (UnauthorizedAccessException) { }
+				panelNonce = null;
+			}
+
+			internal static string PanelDocument(string html)
+			{
+				const string policy = "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'\">";
+				const string api = "<script>window.Brokestar={close:v=>parent.postMessage(String(v??'').slice(0,1024),'*')};addEventListener('keydown',e=>{if(e.key==='Escape')Brokestar.close()})</script>";
+				return "<!doctype html><style>body{margin:0}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style>"
+					+ "<script>addEventListener('message',e=>{if(e.source===frames[0]&&typeof e.data==='string'&&e.data.length<=1024)chrome.webview.postMessage(e.data)})</script>"
+					+ "<iframe sandbox=\"allow-scripts\" srcdoc=\"" + System.Net.WebUtility.HtmlEncode(policy + api + html) + "\"></iframe>";
+			}
+
 			private void Place()
 			{
 				Rectangle area;
@@ -214,6 +310,7 @@ namespace Foxhound
 					if (!PageNative.GDown()) gReleased = true;
 					if (waitForRelease && !PageNative.CloseKeyDown()) {
 						waitForRelease = false;
+						if (login) { Dispose(); return; }
 						PageNative.Release(Window);
 					}
 					Place();
@@ -222,7 +319,11 @@ namespace Foxhound
 					// to the page while it shows, so the focus goes back into it.
 					if (visible && PageNative.IsForeground(Window) && PageNative.FocusOf(Window) == Window)
 						controller.MoveFocus(CoreWebView2MoveFocusReason.Programmatic);
-					if (Joining) CheckJoin();
+					if (panel) {
+						if (DateTime.UtcNow > panelExpiry || !File.Exists(Path.ChangeExtension(sessionFile,"panel"))
+							|| (PageNative.IsForeground(Window) && PageNative.EscapeDown())) Dispose();
+					}
+					else if (Joining) CheckJoin();
 					else if (visible && DateTime.UtcNow >= nextHeader) Header();
 				} catch (COMException ex) { Failed(ex); }
 			}
@@ -376,21 +477,28 @@ namespace Foxhound
 					Place(); controller.DefaultBackgroundColor=Color.Transparent;
 					controller.CoreWebView2.Navigate(owner.AccountUrl(destination));
 				}
-				else if (!Joining && visible && (text=="acct-close" || text=="acct-back" || (text=="menu-g" && gReleased))) Finish();
+				else if (!Joining && visible && (text=="acct-close" || text=="acct-back" || (text=="menu-g" && gReleased))) {
+					if (login) owner.BeginInvoke((Action)Finish);
+					else Finish();
+				}
 				else if (text=="session-header") Header();
 			}
 
 			private void Finish()
 			{
 				if (disposed) return;
-				if (Joining || login) Dispose();
+				if (Joining) Dispose();
 				else {
 					closedAt=Stopwatch.GetTimestamp();
 					wanted=false; visible=false; controller.IsVisible=false;
 					PageNative.ClearShop(Window);
 					waitForRelease=PageNative.CloseKeyDown();
-					if (!waitForRelease) PageNative.Release(Window);
-					Reply("{\"shopClosed\":true}");
+					if (login) {
+						if (!waitForRelease) Dispose();
+					} else {
+						if (!waitForRelease) PageNative.Release(Window);
+						Reply("{\"shopClosed\":true}");
+					}
 				}
 				if (PageNative.IsWindow(Window) && PageNative.IsForeground(Window)) PageNative.SetForegroundWindow(Window);
 			}
@@ -405,6 +513,7 @@ namespace Foxhound
 			{
 				if (disposed) return;
 				disposed=true;
+				if (panel) FinishPanel("");
 				if (PageNative.IsWindow(Window)) PageNative.Release(Window);
 				if (!login && PageNative.IsWindow(Window)) PageNative.ClearShop(Window);
 				if (owner.gamePage == this) owner.gamePage=null;
@@ -430,6 +539,7 @@ namespace Foxhound
 		internal static void Release(IntPtr game) { RemoveProp(game, "BrokestarPageInput"); }
 		[DllImport("user32.dll")] private static extern short GetAsyncKeyState(int code);
 		internal static bool GDown() { return GetAsyncKeyState(0x47) < 0; }
+		internal static bool EscapeDown() { return GetAsyncKeyState(0x1B) < 0; }
 		internal static bool CloseKeyDown() { return GDown() || GetAsyncKeyState(0x1B) < 0 || GetAsyncKeyState(0x01) < 0; }
 		private delegate bool EnumWindowsProc(IntPtr hwnd, IntPtr lParam);
 

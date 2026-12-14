@@ -484,7 +484,7 @@ namespace Foxhound
 		// is for.
 		private string NewTicketFile(string server)
 		{
-			string dir = Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Brokestar"), "join");
+			string dir = Store.LocalLab ? Path.Combine(Store.Dir, "join") : Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Brokestar"), "join");
 			byte[] random = new byte[12];
 			using (RandomNumberGenerator rng = RandomNumberGenerator.Create())
 			{

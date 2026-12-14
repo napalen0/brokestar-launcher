@@ -7,7 +7,10 @@ namespace Foxhound
 {
 	internal class Store
 	{
-		public static readonly string Dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "foxhound");
+		public static readonly bool LocalLab = File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Brokestar.local.lab"));
+		public static readonly string Dir = LocalLab
+			? Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "lab-profile")
+			: Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "foxhound");
 
 		public static readonly string LogDir = Path.Combine(Dir, "logs");
 
