@@ -16,7 +16,7 @@
 
 ## Multiplayer
 
-**The multiplayer core is live.** You can join **Brokestar 1** today or run a dedicated server with the [Brokestar Server Kit](https://github.com/napalen0/brokestar-server-kit/releases/latest). The Windows launcher includes the multiplayer client and a Brokestar build of [VODKA 0.7.0](https://github.com/skuza-oss/vodka/releases/tag/v0.7.0).
+**The multiplayer core is live.** You can join **Brokestar 1** today or run a dedicated server with the [Brokestar Server Kit](https://github.com/napalen0/brokestar-server-kit/releases/latest). The Windows launcher includes the multiplayer client and a Brokestar build of [VODKA 0.7.2](https://github.com/skuza-oss/vodka/releases/tag/v0.7.2).
 
 | Available now | What you can do |
 | --- | --- |

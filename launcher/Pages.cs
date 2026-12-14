@@ -70,6 +70,10 @@ namespace Foxhound
 			private readonly bool panel;
 			private string panelNonce;
 			private DateTime panelExpiry;
+			private bool panelReady;
+			private readonly System.Collections.Generic.List<string> panelEvents = new System.Collections.Generic.List<string>();
+			private long panelSecond;
+			private int panelSent;
 			private bool waitForRelease;
 			private long closedAt;
 			private Rectangle bounds;
@@ -230,6 +234,11 @@ namespace Foxhound
 				string packet = File.ReadAllText(file);
 				if (packet.Length < 17 || packet[16] != '\n') { Dispose(); return; }
 				panelNonce = packet.Substring(0,16);
+				if (!System.Text.RegularExpressions.Regex.IsMatch(panelNonce, @"\A[0-9a-f]{16}\z")) {
+					panelNonce = null;
+					Dispose();
+					return;
+				}
 				panelExpiry = DateTime.UtcNow.AddSeconds(120);
 				core.Settings.AreHostObjectsAllowed = false;
 				core.Settings.AreDevToolsEnabled = false;
@@ -257,9 +266,18 @@ namespace Foxhound
 					if (disposed || e.Source != "about:blank") return;
 					try {
 						string text = e.TryGetWebMessageAsString();
-						if (text == null || text.Length > 1024) return;
-						FinishPanel(text);
-						Dispose();
+						if (text == null || text.Length == 0 || text.Length > 4162) return;
+						if (text[0] == 'C' && text.Length <= 1025) {
+							FinishPanel(text.Substring(1));
+							Dispose();
+						} else if (text == "R" && !panelReady) {
+							panelReady = true;
+							panelEvents.Add(text);
+						} else if (panelReady && panelEvents.Count < 16 && PanelMessage(text)) {
+							long sec = Stopwatch.GetTimestamp() / Stopwatch.Frequency;
+							if (sec != panelSecond) { panelSecond = sec; panelSent = 0; }
+							if (++panelSent <= 60) panelEvents.Add(text);
+						}
 					} catch (COMException) { Dispose(); }
 				};
 				core.NavigationCompleted += (s,e) => {
@@ -274,11 +292,70 @@ namespace Foxhound
 				follow.Start();
 			}
 
+			private static bool PanelMessage(string text)
+			{
+				if (text.Length < 3 || text.Length > 4162 || text[0] != 'M' || text.IndexOf('\0') >= 0) return false;
+				int split = text.IndexOf('\n');
+				return split >= 2 && split <= 65
+					&& System.Text.RegularExpressions.Regex.IsMatch(text.Substring(1, split-1), @"\A[A-Za-z0-9_.:-]+\z")
+					&& System.Text.Encoding.UTF8.GetByteCount(text.Substring(split + 1)) <= 4096;
+			}
+
+			// A new panel may have taken the same game ticket since the last timer tick.
+			private bool CurrentPanel()
+			{
+				if (panelNonce == null || sessionFile != owner.mpTicketFile) return false;
+				try {
+					using (var file = new FileStream(Path.ChangeExtension(sessionFile,"panel"), FileMode.Open,
+						FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) {
+						byte[] header = new byte[17];
+						return file.Read(header,0,17) == 17 && System.Text.Encoding.ASCII.GetString(header) == panelNonce + "\n";
+					}
+				} catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
+			}
+
+			private string Mailbox(string channel)
+			{
+				return Path.ChangeExtension(sessionFile, "nui-" + panelNonce + "-" + channel);
+			}
+
+			private void FlushEvents(string channel)
+			{
+				if (panelEvents.Count == 0) return;
+				string file = Mailbox(channel);
+				if (File.Exists(file)) return;
+				File.WriteAllText(file + ".part", string.Join("\0",panelEvents));
+				File.Move(file + ".part",file);
+				panelEvents.Clear();
+			}
+
+			private void PumpPanel()
+			{
+				if (!panelReady || !ready || disposed) return;
+				try {
+					FlushEvents("from");
+					string file = Mailbox("to");
+					if (!File.Exists(file)) return;
+					if (new FileInfo(file).Length > 71000) { Dispose(); return; }
+					string batch = File.ReadAllText(file);
+					File.Delete(file);
+					int count = 0;
+					foreach (string item in batch.Split('\0')) {
+						if (++count > 17) break;
+						if (item == "C") { Dispose(); return; }
+						if (PanelMessage(item)) controller.CoreWebView2.PostWebMessageAsString(item);
+					}
+				} catch (IOException) { } catch (UnauthorizedAccessException) { Dispose(); }
+			}
+
 			private void FinishPanel(string text)
 			{
-				if (panelNonce == null) return;
+				if (!CurrentPanel()) { panelNonce = null; return; }
 				string answer = Path.ChangeExtension(sessionFile,"answer");
 				try {
+					// Before publishing the close callback, flush anything queued
+					// since the preceding tick, even if "from" has not been read.
+					FlushEvents("last");
 					File.WriteAllText(answer + ".part",panelNonce + "\n" + text);
 					File.Move(answer + ".part",answer);
 				} catch (IOException) { } catch (UnauthorizedAccessException) { }
@@ -288,9 +365,56 @@ namespace Foxhound
 			internal static string PanelDocument(string html)
 			{
 				const string policy = "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; frame-src 'none'\">";
-				const string api = "<script>window.Brokestar={close:v=>parent.postMessage(String(v??'').slice(0,1024),'*')};addEventListener('keydown',e=>{if(e.key==='Escape')Brokestar.close()})</script>";
+				const string api = @"<script>(()=>{
+const listeners=new Map(), enc=new TextEncoder(), valid=t=>typeof t==='string'&&/^[A-Za-z0-9_.:-]{1,64}$/.test(t);
+let closed=false, ready=false, pending=[];
+function post(s){parent.postMessage(s,'*')}
+window.Brokestar=Object.freeze({
+  on(topic,fn){
+    if(!valid(topic)||typeof fn!=='function')throw new TypeError('Invalid panel subscription');
+    let set=listeners.get(topic);if(!set)listeners.set(topic,set=new Set());
+    set.add(fn);return ()=>{set.delete(fn);if(!set.size&&listeners.get(topic)===set)listeners.delete(topic)};
+  },
+  send(topic,text){
+    if(closed||!valid(topic)||typeof text!=='string'||text.length>4096||text.includes('\0')||enc.encode(text).length>4096)return false;
+    const packet='M'+topic+'\n'+text;
+    if(ready)post(packet);else if(pending.length<15)pending.push(packet);else return false;
+    return true;
+  },
+  close(value){if(!closed){closed=true;post('C'+String(value??'').slice(0,1024))}}
+});
+addEventListener('DOMContentLoaded',()=>{
+  if(closed)return;ready=true;post('R');pending.forEach(post);pending=[];
+},{once:true});
+addEventListener('message',e=>{
+  if(closed||e.source!==parent||typeof e.data!=='string'||e.data[0]!=='M')return;
+  const i=e.data.indexOf('\n'), topic=e.data.slice(1,i), value=e.data.slice(i+1);
+  if(i<2||!valid(topic))return;
+  for(const fn of [...(listeners.get(topic)||[])]){try{fn(value)}catch(error){console.error(error)}}
+});
+addEventListener('keydown',e=>{if(e.key==='Escape')Brokestar.close()});
+})()</script>";
+				const string host = @"<script>(()=>{
+let second=0, sent=0, ready=false, closed=false;
+addEventListener('message',e=>{
+  if(closed||!frames[0]||e.source!==frames[0]||typeof e.data!=='string')return;
+  const s=e.data;
+  if(s[0]==='C'&&s.length<=1025)closed=true;
+  else if(s==='R'&&!ready)ready=true;
+  else if(ready&&s[0]==='M'&&s.length<=4162&&!s.includes('\0')){
+    const now=Math.floor(performance.now()/1000);
+    if(now!==second){second=now;sent=0}
+    if(++sent>60)return;
+  }else return;
+  chrome.webview.postMessage(s);
+});
+chrome.webview.addEventListener('message',e=>{
+  if(ready&&!closed&&frames[0]&&typeof e.data==='string'&&e.data[0]==='M'&&e.data.length<=4162)
+    frames[0].postMessage(e.data,'*');
+});
+})()</script>";
 				return "<!doctype html><style>body{margin:0}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style>"
-					+ "<script>addEventListener('message',e=>{if(e.source===frames[0]&&typeof e.data==='string'&&e.data.length<=1024)chrome.webview.postMessage(e.data)})</script>"
+					+ host
 					+ "<iframe sandbox=\"allow-scripts\" srcdoc=\"" + System.Net.WebUtility.HtmlEncode(policy + api + html) + "\"></iframe>";
 			}
 
@@ -320,8 +444,9 @@ namespace Foxhound
 					if (visible && PageNative.IsForeground(Window) && PageNative.FocusOf(Window) == Window)
 						controller.MoveFocus(CoreWebView2MoveFocusReason.Programmatic);
 					if (panel) {
-						if (DateTime.UtcNow > panelExpiry || !File.Exists(Path.ChangeExtension(sessionFile,"panel"))
+						if (DateTime.UtcNow > panelExpiry || !CurrentPanel()
 							|| (PageNative.IsForeground(Window) && PageNative.EscapeDown())) Dispose();
+						else PumpPanel();
 					}
 					else if (Joining) CheckJoin();
 					else if (visible && DateTime.UtcNow >= nextHeader) Header();

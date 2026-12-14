@@ -36,7 +36,7 @@ Copy-Component (Join-Path $repo 'crates\larp-gpu\d3d12ma\LICENSE.txt') 'licenses
 Copy-Component (Join-Path $repo 'crates\larp-gpu\d3d12ma\NOTICES.txt') 'licenses\D3D12MA-NOTICES.txt'
 Copy-Component (Join-Path $repo 'crates\larp-ultrawide\CREDITS.txt') 'licenses\VI-Ultrawide-CREDITS.txt'
 
-# Shader selection and freshness checks adapted from VODKA v0.7.0 scripts/build-release.ps1 (GPL-3.0).
+# Shader selection and freshness checks adapted from VODKA v0.7.2 scripts/build-release.ps1 (GPL-3.0).
 # build.rs writes shader output below the checkout, independent of CARGO_TARGET_DIR.
 $shaderSource = Join-Path $repo 'shaders\replace'
 $shaderOutput = Join-Path $repo 'target\shader-replace'
@@ -59,7 +59,7 @@ $latestInclude = Get-ChildItem -LiteralPath (Join-Path $repo 'shaders') -File -R
     Sort-Object LastWriteTimeUtc -Descending |
     Select-Object -First 1
 $sources = @(Get-ChildItem -LiteralPath $shaderSource -File |
-    Where-Object Extension -In '.hlsl', '.views', '.interface' |
+    Where-Object Extension -In '.hlsl', '.views', '.interface', '.cbvs', '.srvs', '.tsrvs', '.tuavs' |
     Where-Object {
         $stem = [IO.Path]::GetFileNameWithoutExtension($_.Name).ToLowerInvariant()
         $retiredShaders -notcontains $stem
@@ -101,14 +101,31 @@ foreach ($inputShader in $sources) {
         $shaderFiles[$odName] = $od
     }
 }
-foreach ($key in $shaderFiles.Keys) {
-    Copy-Component $shaderFiles[$key].FullName "shader-replace\$key"
+# The multiplayer fork does not modify shader sources. Pin the complete
+# upstream shader set: the compiler and checkout line endings vary by host.
+$archive = Join-Path $RuntimeFolder 'vodka-win64-0.7.2.zip'
+if (-not (Test-Path -LiteralPath $archive)) {
+    Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/skuza-oss/vodka/releases/download/v0.7.2/vodka-win64.zip' -OutFile $archive
 }
+if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ine '1409b689d96a380bb0b36298226e581eb538212732ccae8a753325f211e23760') {
+    throw 'Unexpected upstream VODKA 0.7.2 archive.'
+}
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$bundle = [IO.Compression.ZipFile]::OpenRead($archive)
+try {
+    foreach ($key in $shaderFiles.Keys) {
+        $entry = $bundle.GetEntry("shader-replace/$key")
+        if (-not $entry) { throw "Missing upstream shader: $key" }
+        $dest = Join-Path $out "shader-replace\$key"
+        [void][IO.Directory]::CreateDirectory((Split-Path -Parent $dest))
+        [IO.Compression.ZipFileExtensions]::ExtractToFile($entry,$dest,$false)
+    }
+} finally { $bundle.Dispose() }
 $commit = (& git -C $repo rev-parse --short HEAD).Trim()
 if ($LASTEXITCODE -ne 0) { throw 'Cannot identify VODKA source revision.' }
 Set-Content -LiteralPath (Join-Path $out 'BUILD-upstream.txt') -Encoding ascii -Value @(
-    "VODKA v0.7.0 (Brokestar $commit)",
-    'https://github.com/skuza-oss/vodka/releases/tag/v0.7.0',
-    'https://github.com/napalen0/brokestar-larp/tree/brokestar-vodka-0.7.0'
+    "VODKA v0.7.2 (Brokestar $commit)",
+    'https://github.com/skuza-oss/vodka/releases/tag/v0.7.2',
+    'Brokestar changes against v0.7.2: ../source/vodka-brokestar.patch'
 )
 Copy-Component $Exe 'vodka.exe'

@@ -987,9 +987,7 @@ window.BACKEND = (() => {
     });
     try { B.send("session-header"); } catch {}
   }
-  // В игре: заставка → Enter → «С возвращением» → «Играть» (сам вход по сохранённой сессии убран 2026-12-07 по
-  // просьбе: «вход почему-то автоматически прожался»). autoJoin остаётся для вызова вручную.
-  let autoJoin = null;
+  // Сохранённая сессия показывает профиль. Вход — только по нажатию «Играть».
   if (B.inLauncher && new URLSearchParams(location.search).get("ingame") === "1") {
     // Ошибка билета — строкой ошибки формы над «Играть».
     const err = document.createElement("div");
@@ -1018,8 +1016,6 @@ window.BACKEND = (() => {
       timeout = setTimeout(unavailable, 15000);
       try { B.send("acct-ingame"); } catch { unavailable(); }
     };
-    let auto = false;
-    autoJoin = () => { auto = true; ask(); };
     window.chrome.webview.addEventListener("message", (e) => {
       const r = e.data && e.data.ingame;
       if (!r) return;
@@ -1043,7 +1039,6 @@ window.BACKEND = (() => {
       }
       finish();
       $("stage").classList.remove("leaving");
-      if (auto) { auto = false; openAuth(true); }
       const text = typeof L === "object"
         ? (r.status === 0 ? L.t("io_down") : (r.body && r.body.message) || L.t("err_status", { status: r.status }))
         : (r.body && r.body.message) || String(r.status);

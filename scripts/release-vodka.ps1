@@ -11,17 +11,17 @@ param(
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
 $vodka = Join-Path $Src 'vodka'
-if (-not $RuntimeFolder) { $RuntimeFolder = Join-Path $Src 'work\vodka-runtimes-0.7.0' }
+if (-not $RuntimeFolder) { $RuntimeFolder = Join-Path $Src 'work\vodka-runtimes-0.7.2' }
 if (-not $RuntimeExe) { $RuntimeExe = Join-Path $vodka 'target\release\vodka.exe' }
 if (-not $AgentExe) { $AgentExe = Join-Path $Src 'target\release\brokestar-agent.exe' }
 if ($Setup -and -not $Zip) { throw 'Setup requires -Zip.' }
 if (-not (Test-Path -LiteralPath $AgentExe -PathType Leaf)) { throw "Missing agent: $AgentExe" }
 if ((Test-Path -LiteralPath $OutputFolder) -and (Get-ChildItem -LiteralPath $OutputFolder -Force)) { throw "Choose an empty release directory: $OutputFolder" }
-$tag = 'v0.7.0'
+$tag = 'v0.7.2'
 # Pin the upstream commit so a clone of our fork needs no upstream tags.
-$baseline = 'ad61e45734ef790fe2de3f16e425eb566e48fc2d'
+$baseline = 'eeb86aeed707beb080e1be68b2aec411ac8d9cbd'
 git -C $vodka merge-base --is-ancestor $baseline HEAD
-if ($LASTEXITCODE -ne 0) { throw 'Expected a VODKA 0.7.0 checkout.' }
+if ($LASTEXITCODE -ne 0) { throw "Expected a VODKA $tag checkout." }
 $pending = git -C $vodka status --porcelain -- Cargo.toml Cargo.lock crates apps shaders
 if ($LASTEXITCODE -ne 0 -or $pending) { throw "Commit runtime changes before packaging: $pending" }
 $out = [IO.Directory]::CreateDirectory($OutputFolder).FullName
