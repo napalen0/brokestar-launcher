@@ -7,6 +7,10 @@ namespace Foxhound
 		internal static void Run()
 		{
 			Check(AccountOrigin.Resolve("", "") == "https://api.redsuns.ru");
+			Check(AccountOrigin.OfficialTicket("https://api.redsuns.ru", true));
+			Check(!AccountOrigin.OfficialTicket("https://accounts.example", true));
+			Check(!AccountOrigin.OfficialTicket("https://api.redsuns.ru", "true"));
+			Check(!AccountOrigin.OfficialTicket("https://api.redsuns.ru", false));
 			Check(AccountOrigin.Resolve("", "localhost:7789") == "https://api.redsuns.ru");
 			Check(AccountOrigin.Resolve("", "127.0.0.1:7789") == "https://api.redsuns.ru");
 			Check(AccountOrigin.Resolve("", "old-invalid-master") == "https://api.redsuns.ru");

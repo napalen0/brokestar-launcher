@@ -31,6 +31,11 @@ namespace Foxhound
 			return PublicApi;
 		}
 
+		internal static bool OfficialTicket(string api, object official)
+		{
+			return api == PublicApi && true.Equals(official);
+		}
+
 		internal static bool MatchesSession(string storedOrigin, string api)
 		{
 			return !string.IsNullOrEmpty(api) && string.Equals(Normalize(storedOrigin), api, StringComparison.OrdinalIgnoreCase);

@@ -32,7 +32,7 @@ namespace Foxhound
 		private void OpenGamePage(int page, int pid)
 		{
 			if (page < 1 || page > 6 || game == null || game.HasExited || mpTicketFile == null) return;
-			if ((page == 1 || page == 5) && IsDriftLab) return;
+			if (page != 4 && page != 6 && (!mpOfficial || IsDriftLab)) return;
 			if (page == 5 && AccountToken().Length == 0) return;
 			IntPtr window = PageNative.MainWindowOf(pid);
 			if (window == IntPtr.Zero || PageNative.IsIconic(window)) return;

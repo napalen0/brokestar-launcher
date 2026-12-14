@@ -36,6 +36,8 @@ namespace Foxhound
 
 		private string mpTicketServer;
 
+		private bool mpOfficial;
+
 		private string ingameTicketPendingFile;
 
 		private static bool IsAccountPage(string uri)
@@ -511,6 +513,7 @@ namespace Foxhound
 			}
 			mpTicketFile = file;
 			mpTicketServer = server;
+			mpOfficial = false;
 			return file;
 		}
 
@@ -549,7 +552,7 @@ namespace Foxhound
 					{
 						if (ingameTicketPendingFile == file) ingameTicketPendingFile = null;
 						if (!AccountOrigin.MatchesSession(api, AccountsApi()) || token != AccountToken()) return;
-						IngameTicketed(view, file, res, submitted);
+						IngameTicketed(view, file, api, res, submitted);
 					});
 				}
 				catch (Exception)
@@ -558,7 +561,7 @@ namespace Foxhound
 			});
 		}
 
-		private void IngameTicketed(Action<string> view, string file, KeyValuePair<int, string> res, Action<string> submitted)
+		private void IngameTicketed(Action<string> view, string file, string api, KeyValuePair<int, string> res, Action<string> submitted)
 		{
 			if (file != mpTicketFile || game == null || game.HasExited) return;
 			if (res.Key == 200)
@@ -581,7 +584,16 @@ namespace Foxhound
 					try
 					{
 						string attempt = Guid.NewGuid().ToString("N");
+						// Publish only the address, before the agent can consume the ticket.
+						// A game server's name, events and LAN metadata grant no UI privileges.
+						object verified;
+						bool official = d.TryGetValue("official", out verified) && AccountOrigin.OfficialTicket(api, verified);
+						mpOfficial = false;
+						string marker = Path.ChangeExtension(file, "official");
+						if (official) WriteTicket(marker, mpTicketServer);
+						else File.Delete(marker);
 						WriteTicket(file, ticket.Trim() + "\n" + attempt);
+						mpOfficial = official;
 						Updater.Log("accounts: join ticket for " + mpTicketServer + " written for the game");
 						submitted(Path.ChangeExtension(file, attempt + ".result"));
 						return;
