@@ -17,16 +17,16 @@
 ## Multiplayer
 
 > [!NOTE]
-> The official server is offline while we work on a large update.
+> The open beta has started: **Server 1 OBT**, our official role-play server, needs Launcher 1.8.0. Its game mode is in Russian for now.
 
-Play on community servers or run a dedicated one with the [Brokestar Server Kit](https://github.com/napalen0/brokestar-server-kit/releases/latest). The Windows launcher includes the multiplayer client and a Brokestar build of [VODKA 0.7.2](https://github.com/skuza-oss/vodka/releases/tag/v0.7.2).
+Play on community servers or run a dedicated one with the [Brokestar Server Kit](https://github.com/napalen0/brokestar-server-kit/releases/latest). The Windows launcher includes the multiplayer client and a Brokestar build of VODKA 1.1.3.
 
 | Available now | What you can do |
 | --- | --- |
 | **Server browser** | Find official and community servers in the same list. Compare modes, player counts and ping, save favourites or connect by address. |
 | **Player and vehicle sync** | See nearby players move, enter cars and ride together. The server reserves seats during entry and transfers control when the driver sits down. |
 | **Voice, chat and maps** | Talk to players nearby, send text messages and find teammates using overhead names and map markers. Hosts can set the voice range and player visibility. |
-| **Official Drift server** (offline for an update) | Choose a vehicle from your garage, visit tuning shops and chain drifts for a higher score. |
+| **Official role-play server** (open beta) | Create a character, take a job, buy cars and clothes and play with other people on Server 1 OBT. |
 | **Community servers** | Run a dedicated Windows or Linux server, set your own rules and build a game mode with Lua 5.4. |
 
 ## Join a server
@@ -35,29 +35,26 @@ Play on community servers or run a dedicated one with the [Brokestar Server Kit]
 2. Select your game folder when prompted. **Game files are not included.** You need your own copy.
 3. Choose **Grand Theft Auto Online II** in **My library**. Open **All**, pick a server, then select **Connect**. You can also connect by address.
 
-<img src="docs/server-browser.png" alt="Brokestar server browser showing the official Brokestar 1 Drift server, player count, ping and Connect button" width="100%">
+<img src="docs/server-browser.png" alt="Brokestar server browser with a server, its player count, ping and Connect button" width="100%">
 
 Use **Recent** to rejoin a session or **LAN** to look for servers on your local network. For single player, select **Grand Theft Auto VI** in the same library.
 
-## Brokestar 1: Official Drift Server
+## Server 1 OBT: the official server
 
-**Brokestar 1 is our playable demo of what you can build with the [Brokestar Server Kit](https://github.com/napalen0/brokestar-server-kit).** It is offline for an update at the moment. The section below describes how it works when it is up.
+Server 1 OBT is Brokestar's own role-play server, in open beta. Pick it in the server list (it has the official mark), sign in with your Brokestar account or create one, fill in your character and spawn.
 
-Open the garage with **F6**, pick a car and head to a tuning shop marked on the map. Take a friend along as a passenger, chain a few drifts and type `/top` in chat to see how your best run compares with the rest of the session.
+This is a test: expect bugs and restarts, and [tell us](https://github.com/napalen0/brokestar-launcher/issues) what broke. The game mode, its shops and its economy belong to this server and are not bundled with the Server Kit. The kit gives community hosts the same multiplayer core and [server API](https://github.com/napalen0/brokestar-server-kit/blob/main/docs/sdk21/README.md).
 
-**How the leaderboard works:** when a player finishes a drift, the server sends the [`drift` event](https://redsuns.ru/brokestar/wiki/api/server/#event-drift) to Lua with the player, score, multiplier and duration. Our Drift script keeps each player's best run, announces a new leader and answers `/top`. Your own script could use the same event to run timed competitions or team challenges.
-
-The Server Kit gives community hosts the same multiplayer core, the Lua API and a [starter resource](https://github.com/napalen0/brokestar-server-kit/tree/main/resources/welcome). The official Drift mode, its garage and its economy are specific to Brokestar 1 and are not bundled with the kit.
-
-<img src="docs/multiplayer.jpg" alt="Players driving together under an overpass on Brokestar 1, with the multiplayer HUD and minimap visible" width="100%">
+<img src="docs/multiplayer.jpg" alt="Players driving together under an overpass with the multiplayer HUD and minimap visible" width="100%">
 
 | Default key | Action |
 | --- | --- |
 | **V** (hold) | Proximity voice chat |
 | **T** | Text chat |
 | **M** | Map |
-| **F6** | Garage on Brokestar 1 |
-| **G** | Shop on Brokestar 1 |
+| **E** | Action on Server 1 OBT |
+| **B** | Inventory on Server 1 OBT |
+| **F6** | Menu on Server 1 OBT |
 | **F10** | Graphics settings |
 
 Vehicle contacts, seating transitions and character animations can still look different between clients. [Report an issue](https://github.com/napalen0/brokestar-launcher/issues) with your launcher version, GPU, server name and steps to reproduce it.
@@ -66,7 +63,7 @@ Vehicle contacts, seating transitions and character animations can still look di
 
 1. Download the [Windows or Linux x64 Server Kit](https://github.com/napalen0/brokestar-server-kit/releases/latest). No game files or GPU are needed on the server.
 2. Register your server in [Keymaster](https://redsuns.ru/dev/). Put the key in your private `server.cfg` and follow the [hosting guide](https://redsuns.ru/brokestar/wiki/hosting/) to configure the network and start the server.
-3. Try `/online` in the included [welcome resource](https://github.com/napalen0/brokestar-server-kit/tree/main/resources/welcome). It replies in the player's launcher language. Use the [Lua API](https://redsuns.ru/brokestar/wiki/api/) to handle joins, create commands, share game state and add [map blips](https://redsuns.ru/brokestar/wiki/api/#catalog).
+3. The kit starts an empty world. Try `/online` with the sample [welcome resource](https://github.com/napalen0/brokestar-server-kit/tree/main/resources/welcome). It replies in the player's launcher language. Use the [Lua API](https://redsuns.ru/brokestar/wiki/api/) to handle joins, create commands, share game state and add [map blips](https://redsuns.ru/brokestar/wiki/api/#catalog).
 
 The launcher updates the client for every server. Hosts [update the server executable separately](https://redsuns.ru/brokestar/wiki/hosting/#upgrade) and keep their own configuration and resources.
 
@@ -106,8 +103,10 @@ Every donation goes into testing, optimisation and new builds.
 
 ## Building
 
+The `launcher` folder still holds the source of 1.7.7. For the source of 1.8.0 [open an issue](https://github.com/napalen0/brokestar-launcher/issues); its engine changes are in the release as `source/vodka-brokestar.patch`.
+
 Build the Windows launcher with `scripts\build-brokestar.ps1 -OutputFolder out\build -Harness`. Run `out\build\harness.exe updater` to check rollback and `out\build\harness.exe vodka` to check migration.
 
 Packaging requires Python 3.10+, Git, a separately built multiplayer agent and a VODKA runtime built with our patch, which ships with each release as `source/vodka-brokestar.patch`. Build each program separately to keep the client and host dependencies apart. Run `scripts\release-vodka.ps1 -OutputFolder out\Brokestar-Launcher-<version> -RuntimeFolder <cache> -AgentExe <agent> -Zip -Setup`. The packaging script checks client build roles, the list of approved files, dependency checksums, the runtime patch and the final ZIP. It does not publish to GitHub.
 
-<sub>GPL-3.0-or-later. Engine: [VODKA](https://github.com/skuza-oss/vodka) by skuza, based on LarpCity. Runtime changes ship with each release (`source/vodka-brokestar.patch`). Third parties include NVIDIA DLSS and Streamline, AMD FidelityFX, SDL3, Microsoft D3D12 and WebView2.</sub>
+<sub>GPL-3.0-or-later. Engine: [VODKA](https://github.com/skuza-oss/vodka) by skuza, based on LarpCity, with changes from [vodka-continued](https://git.gtahub.st/ClemEsBot1/vodka-continued). Runtime changes ship with each release (`source/vodka-brokestar.patch`). Third parties include NVIDIA DLSS and Streamline, AMD FidelityFX, SDL3, Microsoft D3D12 and WebView2.</sub>
