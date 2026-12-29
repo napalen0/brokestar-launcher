@@ -17,7 +17,7 @@
 ## Multiplayer
 
 > [!NOTE]
-> The open beta has started: **Server 1 OBT**, our official role-play server, needs Launcher 1.8.0. Its game mode is in Russian for now.
+> The open beta has started: **Server 1 OBT**, our official role-play server, needs Launcher 1.8.0 or later; 1.8.1 is recommended. Its game mode is in Russian and English.
 
 Play on community servers or run a dedicated one with the [Brokestar Server Kit](https://github.com/napalen0/brokestar-server-kit/releases/latest). The Windows launcher includes the multiplayer client and a Brokestar build of VODKA 1.1.3.
 
@@ -103,7 +103,7 @@ Every donation goes into testing, optimisation and new builds.
 
 ## Building
 
-The `launcher` folder still holds the source of 1.7.7. For the source of 1.8.0 [open an issue](https://github.com/napalen0/brokestar-launcher/issues); its engine changes are in the release as `source/vodka-brokestar.patch`.
+The `launcher` folder still holds the source of 1.7.7. For the source of 1.8.x [open an issue](https://github.com/napalen0/brokestar-launcher/issues); its engine changes are in the release as `source/vodka-brokestar.patch`.
 
 Build the Windows launcher with `scripts\build-brokestar.ps1 -OutputFolder out\build -Harness`. Run `out\build\harness.exe updater` to check rollback and `out\build\harness.exe vodka` to check migration.
 
