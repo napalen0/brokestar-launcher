@@ -17,7 +17,7 @@
 ## Multiplayer
 
 > [!NOTE]
-> The official server is offline while we work on a large update. Community servers and direct connect are not affected.
+> The official server is offline while we work on a large update.
 
 Play on community servers or run a dedicated one with the [Brokestar Server Kit](https://github.com/napalen0/brokestar-server-kit/releases/latest). The Windows launcher includes the multiplayer client and a Brokestar build of [VODKA 0.7.2](https://github.com/skuza-oss/vodka/releases/tag/v0.7.2).
 
