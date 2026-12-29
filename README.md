@@ -2,7 +2,7 @@
 
 # Brokestar MP & Launcher
 
-**Join the official Drift server, play on community servers or host your own GTA VI game mode on PC.**
+**Play on community servers, host your own GTA VI game mode or enjoy single player on PC.**
 
 [![Download](https://img.shields.io/github/v/release/napalen0/brokestar-launcher?style=for-the-badge&color=ffb000&label=Download)](https://github.com/napalen0/brokestar-launcher/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/napalen0/brokestar-launcher/total?style=for-the-badge&color=2b2b33)](https://github.com/napalen0/brokestar-launcher/releases)
@@ -16,21 +16,24 @@
 
 ## Multiplayer
 
-**The multiplayer core is live.** You can join **Brokestar 1** today or run a dedicated server with the [Brokestar Server Kit](https://github.com/napalen0/brokestar-server-kit/releases/latest). The Windows launcher includes the multiplayer client and a Brokestar build of [VODKA 0.7.2](https://github.com/skuza-oss/vodka/releases/tag/v0.7.2).
+> [!NOTE]
+> The official server is offline while we work on a large update. Community servers and direct connect are not affected.
+
+Play on community servers or run a dedicated one with the [Brokestar Server Kit](https://github.com/napalen0/brokestar-server-kit/releases/latest). The Windows launcher includes the multiplayer client and a Brokestar build of [VODKA 0.7.2](https://github.com/skuza-oss/vodka/releases/tag/v0.7.2).
 
 | Available now | What you can do |
 | --- | --- |
 | **Server browser** | Find official and community servers in the same list. Compare modes, player counts and ping, save favourites or connect by address. |
 | **Player and vehicle sync** | See nearby players move, enter cars and ride together. The server reserves seats during entry and transfers control when the driver sits down. |
 | **Voice, chat and maps** | Talk to players nearby, send text messages and find teammates using overhead names and map markers. Hosts can set the voice range and player visibility. |
-| **Official Drift server** | Choose a vehicle from your garage, visit tuning shops and chain drifts for a higher score. |
+| **Official Drift server** (offline for an update) | Choose a vehicle from your garage, visit tuning shops and chain drifts for a higher score. |
 | **Community servers** | Run a dedicated Windows or Linux server, set your own rules and build a game mode with Lua 5.4. |
 
 ## Join a server
 
 1. [Download the latest release](https://github.com/napalen0/brokestar-launcher/releases/latest). Run **Setup.exe**, or extract the **ZIP** to a writable folder and open `Brokestar Launcher.exe`.
 2. Select your game folder when prompted. **Game files are not included.** You need your own copy.
-3. Choose **Grand Theft Auto Online II** in **My library**. Open **All**, find **Brokestar 1** for the official Drift server or pick a community server, then select **Connect**.
+3. Choose **Grand Theft Auto Online II** in **My library**. Open **All**, pick a server, then select **Connect**. You can also connect by address.
 
 <img src="docs/server-browser.png" alt="Brokestar server browser showing the official Brokestar 1 Drift server, player count, ping and Connect button" width="100%">
 
@@ -38,7 +41,7 @@ Use **Recent** to rejoin a session or **LAN** to look for servers on your local 
 
 ## Brokestar 1: Official Drift Server
 
-**Brokestar 1 is our playable demo of what you can build with the [Brokestar Server Kit](https://github.com/napalen0/brokestar-server-kit).** Join the official Drift server to try the multiplayer core and see how a custom game mode uses it.
+**Brokestar 1 is our playable demo of what you can build with the [Brokestar Server Kit](https://github.com/napalen0/brokestar-server-kit).** It is offline for an update at the moment. The section below describes how it works when it is up.
 
 Open the garage with **F6**, pick a car and head to a tuning shop marked on the map. Take a friend along as a passenger, chain a few drifts and type `/top` in chat to see how your best run compares with the rest of the session.
 
@@ -105,6 +108,6 @@ Every donation goes into testing, optimisation and new builds.
 
 Build the Windows launcher with `scripts\build-brokestar.ps1 -OutputFolder out\build -Harness`. Run `out\build\harness.exe updater` to check rollback and `out\build\harness.exe vodka` to check migration.
 
-Packaging requires Python 3.10+, Git, a separately built multiplayer agent and the [Brokestar VODKA runtime](https://github.com/napalen0/brokestar-larp). Build each program separately to keep the client and host dependencies apart. Run `scripts\release-vodka.ps1 -OutputFolder out\Brokestar-Launcher-<version> -RuntimeFolder <cache> -AgentExe <agent> -Zip -Setup`. The packaging script checks client build roles, the list of approved files, dependency checksums, the runtime patch and the final ZIP. It does not publish to GitHub.
+Packaging requires Python 3.10+, Git, a separately built multiplayer agent and a VODKA runtime built with our patch, which ships with each release as `source/vodka-brokestar.patch`. Build each program separately to keep the client and host dependencies apart. Run `scripts\release-vodka.ps1 -OutputFolder out\Brokestar-Launcher-<version> -RuntimeFolder <cache> -AgentExe <agent> -Zip -Setup`. The packaging script checks client build roles, the list of approved files, dependency checksums, the runtime patch and the final ZIP. It does not publish to GitHub.
 
 <sub>GPL-3.0-or-later. Engine: [VODKA](https://github.com/skuza-oss/vodka) by skuza, based on LarpCity. Runtime changes ship with each release (`source/vodka-brokestar.patch`). Third parties include NVIDIA DLSS and Streamline, AMD FidelityFX, SDL3, Microsoft D3D12 and WebView2.</sub>
