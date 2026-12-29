@@ -17,7 +17,7 @@
 ## Multiplayer
 
 > [!NOTE]
-> The open beta has started: **Server 1 OBT**, our official role-play server, needs Launcher 1.8.0 or later; 1.8.2 is recommended. Its game mode is in Russian and English.
+> The open beta has started: **Server 1 OBT**, our official role-play server, needs Launcher 1.8.0 or later; 1.8.2 is recommended. Its game mode is in every language of the launcher.
 
 Play on community servers or run a dedicated one with the [Brokestar Server Kit](https://github.com/napalen0/brokestar-server-kit/releases/latest). The Windows launcher includes the multiplayer client and a Brokestar build of VODKA 1.1.3.
 
